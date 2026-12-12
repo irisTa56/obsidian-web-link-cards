@@ -1,0 +1,34 @@
+# 0003. A card's content is fetched from the linked page itself
+
+- Status: Accepted
+- Date: 2026-12-12
+
+## Context
+
+A card needs the page's title, description, image and icon.
+Services such as jsonlink, microlink and iframely return these for any URL, and to do so each is sent the URL, so every link the person cards would reach a third party.
+
+- Obsidian's `requestUrl` fetches a URL from the plugin without the browser's cross-origin limits ([API reference](https://docs.obsidian.md/Reference/TypeScript+API/requestUrl), checked 2026-12-11); the reference names no platform.
+- Obsidian's [Developer policies](https://docs.obsidian.md/Community+directory/Developer+policies) ask a plugin listed in its community directory that uses the network to say in its README which remote services it uses and why, and call this good practice for any other plugin (checked 2026-12-12).
+
+## Decision
+
+The plugin fetches the linked page with `requestUrl` and reads its Open Graph tags and `<title>`.
+No metadata service receives the link.
+
+- The requests go to the linked page's site and the sites its redirects lead to, to the image and icon URLs the page names, which a card loads each time it is drawn.
+- An external favicon service is not part of this decision; whether to offer one, off by default, is decided by measuring, over the person's bookmarks, how many icons the pages themselves do not give.
+- A link whose page cannot be fetched or read shows as Obsidian shows it without the plugin, rather than as an empty card.
+- The plugin does not present itself as a crawler through its User-Agent.
+
+## Rejected alternatives
+
+- **A metadata API such as microlink, which Link Embed falls back to by default ([`src/settings.ts`](https://github.com/Seraphli/obsidian-link-embed/blob/9912832/src/settings.ts#L44-L45), checked 2026-12-11)**: every carded URL would be sent to it.
+- **A crawler's User-Agent, such as a social network's link-preview bot**: it misstates who is fetching.
+
+## Consequences
+
+- **Dependencies added**: none.
+- **Risks**:
+  - A site that blocks requests without a browser's signature, such as one behind a bot challenge, shows as a plain link; this shows in the share of plain links among the person's bookmarks.
+  - A site may also answer a request from a mobile device with a different, more generic page, which is not checked; this shows as a card with a generic title on the iPad or iPhone, not as a plain link.
