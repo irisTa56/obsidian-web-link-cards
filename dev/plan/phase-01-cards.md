@@ -23,13 +23,12 @@ The person turns a line into a card and back from the editor, and knows from a m
 - **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except, in Live Preview, on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, the list form shows a generic link icon in its place.
-- **R007**: The editor menu offers, on the cursor's line where it is a link-only line outside a code block ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
-  - without the marker, an item that adds a space and `<!-- card -->` at the line's end;
-  - with the marker, an item that removes the marker and the space before it;
-  - with the marker, or in a chosen folder, an item that fetches the card again, whether the line shows as a card or as a plain link, without waiting out a remembered failure;
-  - The two items that add and remove the marker depend on the marker only, not on the folders, so in a chosen folder adding or removing the marker switches the line between the two forms R003 gives.
-  - Adding or removing the marker leaves the rest of the line as it was.
-- **R008**: A card's content is fetched as [0003](../decisions/0003-fetch-pages-directly.md) sets out, from the linked page and the image and icon URLs it names, with no metadata service.
+- **R007**: The editor menu offers these items on the cursor's line where it is a link-only line outside a code block ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
+  - Adding and removing the marker: on a line without the marker, an item that adds a space and `<!-- card -->` at the line's end, and on a line with it, an item that removes the marker and the space before it.
+    - Both leave the rest of the line as it was.
+    - Both depend on the marker only, not on the folders, so in a chosen folder they switch the line between the two forms R003 gives.
+  - Fetching again: on a line with the marker or in a chosen folder, an item that fetches the card again, whether the line shows as a card or as a plain link, without waiting out a remembered failure.
+- **R008**: A card's content is fetched as [0003](../decisions/0003-fetch-pages-directly.md) sets out, from the linked page through `requestUrl`, with no metadata service; the image and icon URLs the page names are loaded by the card as images ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
   - A `HEAD` request comes first, and the body is fetched only where its `Content-Type` is HTML; where the site refuses `HEAD`, a `GET` is sent as for HTML.
   - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
   - A fetch that takes longer than 10 seconds counts as failed.
@@ -44,8 +43,8 @@ The person turns a line into a card and back from the editor, and knows from a m
   - It shows the URL as written, and no description or image, in either form.
 - **R011**: A link whose content cannot be fetched or read, or whose first fetch has not finished, shows as Obsidian shows that link without the plugin, not as an empty card.
 - **R012**: Whether to offer an external favicon service is decided by measuring for how many hosts of the person's bookmarks the plugin fails to get an icon from the page directly, and how many of those Google's s2 service would have answered.
-  - The measurement runs in the plugin on the Mac, through `requestUrl` as the cards do, on a list of the bookmarked URLs the person puts in the vault, since a script outside Obsidian would present a different client to the sites.
-  - Each failure is recorded with its reason, such as DNS, a timeout, HTTP 403, 429 or 503, a bot challenge, or a response that is not an image.
+  - The measurement runs in the plugin on the Mac, fetching each page through `requestUrl` and loading its icons as images, as the cards do, on a list of the bookmarked URLs the person puts in the vault, since a script outside Obsidian would present a different client to the sites.
+  - Each failure is recorded with its reason, such as DNS, a timeout, HTTP 403, 429 or 503, a bot challenge, or an icon that does not load as an image.
   - Only the failed hosts the person approves after reading the list are sent to s2.
   - The decision, with the shares behind it, is recorded in an ADR, which gives shares only, not the hosts or their counts.
   - If the service is built, it is asked only for a host the plugin failed on, it is off by default, and the README names it and what it is sent.
@@ -124,17 +123,17 @@ The person turns a line into a card and back from the editor, and knows from a m
   - With a folder of bookmarks chosen, its unmarked link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them.
   - Switching either form in the settings redraws those cards in the other form, and a fresh install shows the defaults R003 gives.
   - A long URL is cut at its end on one line.
-  - A link to a PDF there shows as a card with a document icon and the file's name, on the iPad as on the Mac.
+  - A link to a PDF there shows as a card with a document icon and the file's name, on the iPad as on the Mac, and so does a link to a file large enough that a `GET` of it could not finish within 10 seconds, which shows that the card came from a `HEAD`.
   - Check: unit tests pick the icon and the form from sample lines and pages; the person looks at the folder and the test note on the Mac and the iPad.
 - **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
   - Check: the person taps each card of the test note on the Mac and the iPad, and on a card that is not on the note's first line presses the button and sees the line's Markdown with the cursor on it.
 - **The editor menu toggles cards on the Mac and the iPad, changing only the marker** — verifies R007, A001.
-  - Check: unit tests rewrite lines, a line inside a code block among them, and compare the result with the expected text; the person uses each item once on each device, reaching a card's line through its button, and compares the line's text before and after.
+  - Check: unit tests rewrite lines, a line inside a code block among them, and compare the result with the expected text; the person uses each item once on each device, reaching a card's line through its button and fetching again a link that failed while the device was offline, and compares the line's text before and after.
 - **Fetching reaches only the hosts [0003](../decisions/0003-fetch-pages-directly.md) names, fetches no body for a link whose `HEAD` answers with a type that is not HTML, and gives up after 10 seconds** — verifies R008, A003, A004.
   - Check: unit tests give the fetcher a fake `requestUrl` and assert the requests it is asked for on sample pages and files, and that a request that never answers fails after the limit.
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
 - **A card shows from the cache after Obsidian restarts, a failure is retried, and the cache can be cleared** — verifies R009, A002.
-  - Check: unit tests drive the cache through R009's rules with a fake clock.
+  - Check: unit tests drive the cache through R009's rules with a fake clock, and through a refetch from the menu inside the 15 minutes after a failure.
   - Check: on the iPad, the person opens the test note, closes Obsidian, turns on airplane mode, reopens the note, and sees the cards' text, with or without their images; after clearing the cache with airplane mode still on, the cards show as plain links.
 - **The decision on an external favicon service is recorded with the shares behind it, and the README says which hosts the plugin contacts** — verifies R012, R013.
   - Check: an ADR gives, over the hosts of the person's bookmarks, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon.
