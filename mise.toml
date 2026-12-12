@@ -1,0 +1,52 @@
+[settings]
+# mise skips a `git::` entry of `task_config.includes` unless this is on
+# (jdx/mise#14114), and every shared task below goes with it. It turns on every
+# feature mise marks experimental, not this one alone.
+experimental = true
+
+[tools]
+lychee = "latest"
+rumdl = "latest"
+
+# The pre-commit hook is regenerated on every install: it only runs the
+# pre-commit task.
+[hooks]
+postinstall = "mise generate git-pre-commit --write --task=pre-commit"
+
+# `links:commit-check` (per commit, lychee over the network) comes from dotfiles'
+# shared task library, whose `tasks/README.md` says why `ref` is a full sha on
+# its `main`.
+[task_config]
+includes = [
+  "git::https://github.com/irisTa56/dotfiles.git//tasks?ref=72f5e4328e3c90ae30ce7cf82ec47c3918266d08",
+]
+
+# CI runs each `qa:` task as a job of its own (.github/workflows/ci.yml), so a new
+# `qa:` task needs a job there too. `**`, not `*`: mise's `*` matches a single
+# task segment and would leave `qa:links:offline` out. The networked link check
+# sits outside `qa:`, since it would gate a pull request on third-party hosts.
+[tasks.pre-commit]
+description = "Run pre-commit checks"
+depends = ["qa:**", "links:commit-check"]
+
+[tasks."qa:md"]
+description = "Lint markdown files"
+run = "rumdl check"
+
+# Offline, so a pull request never waits on a third-party host; the weekly
+# workflow and `links:check` request every link.
+[tasks."qa:links:offline"]
+description = "Check links offline (no network)"
+run = "lychee --offline --no-progress --config lychee.toml ."
+
+[tasks."links:check"]
+description = "Check links in the repo"
+run = "lychee -v --config lychee.toml ."
+
+[tasks."fmt:md"]
+description = "Format markdown files"
+run = "rumdl check --fix"
+
+[tasks.format]
+description = "Format every file the checks cover"
+depends = ["fmt:*"]
