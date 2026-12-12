@@ -6,8 +6,8 @@ exclude_loopback = true
 # link added anywhere is still checked. Only URLs that are unverifiable by
 # construction are skipped.
 exclude = [
-    # RFC 2606 reserved example.com (and any subdomain) is non-routable sample
-    # data; never a real link.
+    # example.com (and any subdomain) is reserved for documentation by RFC 2606,
+    # so a link to it is sample data, never a real link.
     "^https?://([a-z0-9-]+\\.)*example\\.com([:/]|$)",
 ]
 
