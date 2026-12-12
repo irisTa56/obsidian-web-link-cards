@@ -11,7 +11,7 @@ The person turns a line into a card and back from the editor, and knows from a m
 ## Requirements & Constraints
 
 - **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
-  - A link-only line holds the link and, at most, the marker, with nothing before the link, so a line that opens with a list bullet, `>`, `#` or a table's `|` is not one.
+  - A link-only line holds the link and, at most, the marker, with nothing before the link, outside a code block, so a line that opens with a list bullet, `>`, `#` or a table's `|`, and any line inside a code block, is not one.
   - Source mode shows every line as written.
   - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
 - **R002**: In a note under a folder chosen in the settings, every link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
@@ -24,7 +24,7 @@ The person turns a line into a card and back from the editor, and knows from a m
 - **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except, in Live Preview, on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, the list form shows a generic link icon in its place.
-- **R007**: The editor menu offers these items on the cursor's line where it is a link-only line outside a code block ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
+- **R007**: The editor menu offers these items on the cursor's line where it is a link-only line ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
   - Adding and removing the marker: on a line without the marker, an item that adds a space and `<!-- card -->` at the line's end, and on a line with it, an item that removes the marker and the space before it.
     - Both leave the rest of the line as it was.
     - Both depend on the marker only, not on the folders, so in a chosen folder they switch the line between the two forms R003 gives.
@@ -44,7 +44,8 @@ The person turns a line into a card and back from the editor, and knows from a m
   - It shows the URL as written, and no description or image, in either form.
 - **R011**: A link whose content cannot be fetched or read, or whose first fetch has not finished, shows as Obsidian shows that link without the plugin, not as an empty card.
 - **R012**: Whether to offer an external favicon service is decided by measuring for how many hosts of the person's bookmarks the plugin fails to get an icon from the page directly, and how many of those Google's s2 service would have answered.
-  - The measurement runs in the plugin on the Mac, fetching each page through `requestUrl` and loading its icons as images, as the cards do, on a list of the bookmarked URLs the person puts in the vault, since a script outside Obsidian would present a different client to the sites.
+  - The measurement runs from a development build of the plugin on the Mac, fetching each page through `requestUrl` and loading its icons as images, as the cards do, on a list of the bookmarked URLs the person puts in the vault, since a script outside Obsidian would present a different client to the sites.
+  - The measurement's code is left out of the plugin's own build, so the plugin never contacts s2 unless the service is built.
   - Each failure is recorded with its reason, such as DNS, a timeout, HTTP 403, 429 or 503, a bot challenge, or an icon that does not load as an image.
   - Only the failed hosts the person approves after reading the list are sent to s2.
   - The decision, with the shares behind it, is recorded in an ADR, which gives shares only, not the hosts or their counts, and says they were measured on the Mac.
