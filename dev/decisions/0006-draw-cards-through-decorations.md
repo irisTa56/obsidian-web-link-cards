@@ -14,14 +14,15 @@ CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did 
   - The widget showed while the cursor was off the line, and the line's Markdown came back with the cursor on it.
   - The arrow keys moved past the widget to the next line, and a click or a tap on it opened the browser, so the cursor could not be put on the line, except on a note's first line.
   - A button in the widget's corner that moved the cursor to the end of the line turned the card back into its Markdown, and on the iPad the editor menu then showed the line's items.
-- Obsidian's Live Preview gives an embedded block the same control, a button named "Edit this block" ([Embed a PDF](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-12).
+- Obsidian gives an embedded PDF the same control, a button named "Edit this block" ([PDFs](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-12).
+- Obsidian draws a line that holds only an embed by replacing the whole line, its end included, while the cursor is off it, so a widget placed at the end of such a line is hidden (the person's earlier prototype).
 
 ## Decision
 
 In Live Preview, a card is a CodeMirror widget decoration that replaces the link's line while the cursor is off it, given to the editor through `registerEditorExtension`.
 The plugin never adds, moves or removes a node in the editor's DOM itself.
 
-- The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown, as "Edit this block" does for an embed.
+- The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown, as "Edit this block" does for an embedded PDF.
 - A click or a tap anywhere else on the card opens the link.
 - Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch.
 
@@ -35,4 +36,4 @@ The plugin never adds, moves or removes a node in the editor's DOM itself.
 
 - **Dependencies added**: `@codemirror/view` and `@codemirror/state`, which Obsidian supplies at run time; the plugin imports from them and bundles none of their code.
 - **Risks**:
-  - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, as Obsidian hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
+  - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.

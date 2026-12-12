@@ -11,6 +11,7 @@ The person turns a line into a card and back from the editor, and knows from a m
 ## Requirements & Constraints
 
 - **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
+  - Source mode shows every line as written.
   - A link inside a sentence, a list item, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
 - **R002**: In a note under a folder chosen in the settings, every link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
 - **R003**: A card takes one of two forms, chosen in the settings separately for marked lines and for the chosen folders' unmarked lines.
@@ -22,10 +23,11 @@ The person turns a line into a card and back from the editor, and knows from a m
 - **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, the list form shows a generic link icon in its place.
-- **R007**: The editor menu offers, by what the cursor's line holds ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
-  - a link-only line without the marker: make it a card, which adds a space and `<!-- card -->` at the line's end;
-  - a link-only line with the marker: stop making it a card, which removes the marker and the space before it;
-  - a line drawn as a card: fetch the card again.
+- **R007**: The editor menu offers, on the cursor's line ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
+  - on a link-only line without the marker, an item that adds a space and `<!-- card -->` at the line's end;
+  - on a link-only line with the marker, an item that removes the marker and the space before it;
+  - on a link-only line the plugin draws as a card while the cursor is off it, marked or in a chosen folder, an item that fetches the card again.
+  - The items depend on the marker only, not on the folders, so in a chosen folder adding or removing the marker switches the line between the two forms R003 gives.
   - Adding or removing the marker leaves the rest of the line as it was.
 - **R008**: A card's content is fetched as [0003](../decisions/0003-fetch-pages-directly.md) sets out, from the linked page and the image and icon URLs it names, with no metadata service.
   - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
@@ -106,7 +108,8 @@ The person turns a line into a card and back from the editor, and knows from a m
   - In Live Preview and Reading view, the test note's marked bare URL and marked `[name](URL)` show as full cards, titled as R004 says.
   - The same note's inline link, list item, unmarked link-only line and `![](URL)` embed show as without the plugin.
   - A marked link to a host that does not resolve shows as a plain link.
-  - Check: unit tests classify each kind of line and pick the title; the person opens the test note on each device and compares it with the list above.
+  - Source mode shows the note as written.
+  - Check: unit tests classify lines and pick the title; the person opens the test note on each device and compares it with the list above.
 - **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006.
   - With a folder of bookmarks chosen, its unmarked link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card.
   - Switching either form in the settings redraws those cards in the other form, and a fresh install shows the defaults R003 gives.
@@ -115,12 +118,12 @@ The person turns a line into a card and back from the editor, and knows from a m
 - **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
   - Check: the person taps each card of the test note on the Mac and the iPad, and on a card that is not on the note's first line presses the button and sees the line's Markdown with the cursor on it.
 - **The editor menu toggles cards on the Mac and the iPad, changing only the marker** — verifies R007, A001.
-  - Check: unit tests rewrite each kind of line and compare the result with the expected text; the person uses each item once on each device, reaching a card's line through its button, and compares the line's text before and after.
+  - Check: unit tests rewrite lines and compare the result with the expected text; the person uses each item once on each device, reaching a card's line through its button, and compares the line's text before and after.
 - **Fetching reaches only the hosts [0003](../decisions/0003-fetch-pages-directly.md) names and gives up after 10 seconds** — verifies R008, A003, A004.
   - Check: unit tests give the fetcher a fake `requestUrl` and assert the URLs it is asked for on sample pages, and that a request that never answers fails after the limit.
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
 - **A card shows from the cache after Obsidian restarts, a failure is retried, and the cache can be cleared** — verifies R009, A002.
-  - Check: unit tests drive the cache with a fake clock through a stale entry, a failure inside and after 15 minutes, a failed refetch over a success, the key of a URL with a fragment and tracking parameters, and the 2,001st entry.
+  - Check: unit tests drive the cache through R009's rules with a fake clock.
   - Check: on the iPad, the person opens the test note, closes Obsidian, turns on airplane mode, reopens the note, and sees the cards' text, with or without their images; after clearing the cache with airplane mode still on, the cards show as plain links.
 - **The decision on an external favicon service is recorded with the shares behind it, and the README says which hosts the plugin contacts** — verifies R011, R012.
   - Check: an ADR gives, over the hosts of the person's bookmarks, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon.
