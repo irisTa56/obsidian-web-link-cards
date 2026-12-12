@@ -11,8 +11,9 @@ The person turns a line into a card and back from the editor, and knows from a m
 ## Requirements & Constraints
 
 - **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
+  - A link-only line holds the link and, at most, the marker, with nothing before the link, so a line that opens with a list bullet, `>`, `#` or a table's `|` is not one.
   - Source mode shows every line as written.
-  - A link inside a sentence, a list item, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
+  - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
 - **R002**: In a note under a folder chosen in the settings, every link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
 - **R003**: A card takes one of two forms, chosen in the settings separately for marked lines and for the chosen folders' unmarked lines.
   - The full form shows the title, the description and the URL, with the page's image on the right.
@@ -46,7 +47,7 @@ The person turns a line into a card and back from the editor, and knows from a m
   - The measurement runs in the plugin on the Mac, fetching each page through `requestUrl` and loading its icons as images, as the cards do, on a list of the bookmarked URLs the person puts in the vault, since a script outside Obsidian would present a different client to the sites.
   - Each failure is recorded with its reason, such as DNS, a timeout, HTTP 403, 429 or 503, a bot challenge, or an icon that does not load as an image.
   - Only the failed hosts the person approves after reading the list are sent to s2.
-  - The decision, with the shares behind it, is recorded in an ADR, which gives shares only, not the hosts or their counts.
+  - The decision, with the shares behind it, is recorded in an ADR, which gives shares only, not the hosts or their counts, and says they were measured on the Mac.
   - If the service is built, it is asked only for a host the plugin failed on, it is off by default, and the README names it and what it is sent.
 - **R013**: The README says which hosts the plugin contacts and why, as Obsidian's developer policies ask of a listed plugin ([0003](../decisions/0003-fetch-pages-directly.md)), and how to open the editor menu on mobile ([0005](../decisions/0005-toggle-from-the-editor-menu.md)).
 - **R014**: The plugin runs on desktop and mobile, so it calls no Node or Electron API.
@@ -95,7 +96,7 @@ The person turns a line into a card and back from the editor, and knows from a m
 - The build is tried by copying it into the vault's `.obsidian/plugins/web-link-cards/`, rather than through releases, because the vault's sync already carries it to every device.
 - The vault tried in is the person's everyday vault, rather than a vault kept for development as [Obsidian's guide](https://docs.obsidian.md/Plugins/Getting+started/Build+a+plugin) advises (checked 2026-12-12), on the person's judgment, not checked against any source, that the plugin's only write to a note, adding or removing the marker, is small enough to undo by hand.
 - A link that is not HTML is found by a `HEAD` request and drawn as a card with an icon for its kind, rather than read whole or left a plain link, because a file such as a PDF or a video can be far larger than a page, and `requestUrl` would read all of it on every device, while the `Content-Type` alone gives enough for a card, which keeps a folder of bookmarks drawn alike; a site that refuses `HEAD` still gets a `GET`, which reads a file there whole, as the cost of not dropping its pages.
-- At most 2,000 cache entries, rather than no cap or a smaller one, because the person's bookmarks held well under that many URLs when counted on 2026-12-12, so a folder of them fits with room to grow, while the cache stays bounded on a device.
+- At most 2,000 cache entries, rather than no cap or a smaller one, because the person's bookmarks fit within it with room to grow (counted on 2026-12-12; the count is left out of this repository), while the cache stays bounded on a device.
 - Google's s2 is the service measured for R012, rather than DuckDuckGo or icon.horse, because s2 answers a host it has no icon for with 404 and so tells a miss from a hit, icon.horse answers an unknown host with a stand-in image and 200, and DuckDuckGo serves ICO files, which for `github.com` held only 16 and 32 px images that blur on a high-resolution screen (requests for `github.com` and an unregistered host, run 2026-12-11 and 2026-12-12).
   - s2 is undocumented by Google, so its answers hold for the measurement's day only.
 
@@ -115,7 +116,7 @@ The person turns a line into a card and back from the editor, and knows from a m
 
 - **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005.
   - In Live Preview and Reading view, the test note's marked bare URL and marked `[name](URL)` show as full cards, titled as R004 says.
-  - The same note's inline link, list item, link-only line inside a code block, unmarked link-only line and `![](URL)` embed show as without the plugin.
+  - The same note's inline link, list item, quoted link, link-only line inside a code block, unmarked link-only line and `![](URL)` embed show as without the plugin.
   - A marked link to a host that does not resolve shows as a plain link.
   - Source mode shows the note as written.
   - Check: unit tests classify lines and pick the title; the person opens the test note on each device and compares it with the list above.
@@ -139,7 +140,7 @@ The person turns a line into a card and back from the editor, and knows from a m
   - Check: an ADR gives, over the hosts of the person's bookmarks, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon.
   - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0003 names (the linked sites, the sites their redirects lead to, and the hosts of the images and icons the pages name), and s2 with what it is sent if the service is built; that service's setting is off on a fresh install.
 - **The checks pass** — verifies R015.
-  - Check: `mise run pre-commit` locally and the CI run on the phase's last commit both pass.
+  - Check: `mise run pre-commit` and a CI job each run the type-check, the lint, the format check and a non-empty unit-test suite, the CI jobs are required checks for the main branch, and both pass on the phase's last commit.
 
 ## Open questions
 
