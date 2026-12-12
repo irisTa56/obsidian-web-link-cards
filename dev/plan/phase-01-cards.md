@@ -27,7 +27,7 @@ The person turns a line into a card and back from the editor, and knows from a m
   - on a link-only line without the marker, an item that adds a space and `<!-- card -->` at the line's end;
   - on a link-only line with the marker, an item that removes the marker and the space before it;
   - on a link-only line the plugin draws as a card while the cursor is off it, marked or in a chosen folder, an item that fetches the card again.
-  - The items depend on the marker only, not on the folders, so in a chosen folder adding or removing the marker switches the line between the two forms R003 gives.
+  - The two items that add and remove the marker depend on the marker only, not on the folders, so in a chosen folder adding or removing the marker switches the line between the two forms R003 gives.
   - Adding or removing the marker leaves the rest of the line as it was.
 - **R008**: A card's content is fetched as [0003](../decisions/0003-fetch-pages-directly.md) sets out, from the linked page and the image and icon URLs it names, with no metadata service.
   - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
@@ -43,11 +43,11 @@ The person turns a line into a card and back from the editor, and knows from a m
   - The measurement runs in the plugin on the Mac, through `requestUrl` as the cards do, on a list of the bookmarked URLs the person puts in the vault, since a script outside Obsidian would present a different client to the sites.
   - Each failure is recorded with its reason, such as DNS, a timeout, HTTP 403, 429 or 503, a bot challenge, or a response that is not an image.
   - Only the failed hosts the person approves after reading the list are sent to s2.
-  - The decision, with the shares behind it, is recorded in an ADR.
+  - The decision, with the shares behind it, is recorded in an ADR, which gives shares only, not the hosts or their counts.
   - If the service is built, it is asked only for a host the plugin failed on, it is off by default, and the README names it and what it is sent.
 - **R012**: The README says which hosts the plugin contacts and why, as Obsidian's developer policies ask of a listed plugin ([0003](../decisions/0003-fetch-pages-directly.md)), and how to open the editor menu on mobile ([0005](../decisions/0005-toggle-from-the-editor-menu.md)).
 - **R013**: The plugin runs on desktop and mobile, so it calls no Node or Electron API.
-- **R014**: `mise run pre-commit` and every CI job pass on the phase's last commit.
+- **R014**: `mise run pre-commit` and CI type-check, lint, check the formatting of and run the unit tests over the plugin's code, besides the checks they already run, and both pass on the phase's last commit.
 
 ### Out of scope
 
@@ -89,6 +89,7 @@ The person turns a line into a card and back from the editor, and knows from a m
 - ESLint lints with the `recommended` config of Obsidian's `eslint-plugin-obsidianmd`, as [Obsidian's sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin/blob/9bb372b/eslint.config.mts) does (checked 2026-12-12), and Biome only formats, rather than Biome linting beside ESLint, because one linter running Obsidian's own config needs no list of which of its rules to keep.
 - The build is tried by copying it into the vault's `.obsidian/plugins/web-link-cards/`, rather than through releases, because the vault's sync already carries it to every device.
 - The vault tried in is the person's everyday vault, rather than a vault kept for development as [Obsidian's guide](https://docs.obsidian.md/Plugins/Getting+started/Build+a+plugin) advises (checked 2026-12-12), on the person's judgment, not checked against any source, that the plugin's only write to a note, adding or removing the marker, is small enough to undo by hand.
+- At most 2,000 cache entries, rather than no cap or a smaller one, because the person's bookmarks held well under that many URLs when counted on 2026-12-12, so a folder of them fits with room to grow, while the cache stays bounded on a device.
 - Google's s2 is the service measured for R011, rather than DuckDuckGo or icon.horse, because s2 answers a host it has no icon for with 404 and so tells a miss from a hit, icon.horse answers an unknown host with a stand-in image and 200, and DuckDuckGo serves ICO files, which for `github.com` held only 16 and 32 px images that blur on a high-resolution screen (requests for `github.com` and an unregistered host, run 2026-12-11 and 2026-12-12).
   - s2 is undocumented by Google, so its answers hold for the measurement's day only.
 
