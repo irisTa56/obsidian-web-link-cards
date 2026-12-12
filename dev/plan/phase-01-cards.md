@@ -1,0 +1,133 @@
+# Phase 01: Cards for marked links and bookmark folders
+
+- Status: In progress
+- Roadmap: [Cards for marked links and bookmark folders](../ROADMAP.md#phases)
+
+## Goal
+
+On the person's Mac and iPad, a link-only line marked with `<!-- card -->`, and every link-only line in a folder chosen in the settings, shows as a card in Live Preview and Reading view, and opens the link in the browser when tapped.
+The person turns a line into a card and back from the editor, and knows from a measurement over their own bookmarks whether an external favicon service is worth offering.
+
+## Requirements & Constraints
+
+- **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
+  - A link inside a sentence, a list item, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
+- **R002**: In a note under a folder chosen in the settings, every link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
+- **R003**: A card takes one of two forms, chosen in the settings separately for marked lines and for the chosen folders' unmarked lines.
+  - The full form shows the title, the description and the URL, with the page's image on the right.
+  - The list form shows the page's icon on the left, then the title and the URL, with no description and no image.
+  - Both show the URL as written, not only its host, cut at its end to fit one line.
+  - Marked lines default to the full form, and the chosen folders to the list form.
+  - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
+- **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
+- **R005**: A click or a tap on a card opens the link in the system's default browser, except on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
+- **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, the list form shows a generic link icon in its place.
+- **R007**: The editor menu offers, by what the cursor's line holds ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
+  - a link-only line without the marker: make it a card, which adds a space and `<!-- card -->` at the line's end;
+  - a link-only line with the marker: stop making it a card, which removes the marker and the space before it;
+  - a line drawn as a card: fetch the card again.
+  - Adding or removing the marker leaves the rest of the line as it was.
+- **R008**: A card's content is fetched as [0003](../decisions/0003-fetch-pages-directly.md) sets out, from the linked page and the image and icon URLs it names, with no metadata service.
+  - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
+  - A fetch that takes longer than 10 seconds counts as failed.
+- **R009**: What is fetched is cached per device in IndexedDB and drawn from there ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
+  - An entry is keyed by its URL without the fragment and without tracking parameters such as `utm_*`, keeping the parameters that pick the content.
+  - An entry older than seven days is refetched in the background while the card shows the cached one.
+  - A failed fetch is remembered for 15 minutes and never replaces an earlier success.
+  - At most 2,000 entries are kept, dropping the least recently used.
+  - The settings have a button that clears the cache on that device.
+- **R010**: A link whose content cannot be fetched or read, or whose first fetch has not finished, shows as Obsidian shows that link without the plugin, not as an empty card.
+- **R011**: Whether to offer an external favicon service is decided by measuring for how many hosts of the person's bookmarks the plugin fails to get an icon from the page directly, and how many of those Google's s2 service would have answered.
+  - The measurement runs in the plugin on the Mac, through `requestUrl` as the cards do, on a list of the bookmarked URLs the person puts in the vault, since a script outside Obsidian would present a different client to the sites.
+  - Each failure is recorded with its reason, such as DNS, a timeout, HTTP 403, 429 or 503, a bot challenge, or a response that is not an image.
+  - Only the failed hosts the person approves after reading the list are sent to s2.
+  - The decision, with the shares behind it, is recorded in an ADR.
+  - If the service is built, it is asked only for a host the plugin failed on, it is off by default, and the README names it and what it is sent.
+- **R012**: The README says which hosts the plugin contacts and why, as Obsidian's developer policies ask of a listed plugin ([0003](../decisions/0003-fetch-pages-directly.md)), and how to open the editor menu on mobile ([0005](../decisions/0005-toggle-from-the-editor-menu.md)).
+- **R013**: The plugin runs on desktop and mobile, so it calls no Node or Electron API.
+- **R014**: `mise run pre-commit` and every CI job pass on the phase's last commit.
+
+### Out of scope
+
+- Writing a titled link, `[title](URL)`, and offering choices when a URL is pasted: the roadmap's Paste suggestions phase.
+- A list item holding only a link, such as `- URL`, as a card.
+- A marker that carries options, such as one that picks a single card's form.
+- Fetching as a crawler, and storing images to show them offline ([0003](../decisions/0003-fetch-pages-directly.md), [0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
+- Checking on the iPhone beyond what the probes covered: the person checks the phase on the Mac and the iPad.
+- Publishing a release or submitting the plugin to Obsidian's community directory.
+
+## Assumptions & Risks
+
+- **A001**: On the iPad and the iPhone, the editor menu opens through the toolbar command "Show context menu under cursor" and shows an item a plugin adds. Source: the person's run of a probe build, 2026-12-11 ([0005](../decisions/0005-toggle-from-the-editor-menu.md)).
+  - Risk: a later Obsidian release drops plugin items from the mobile menu, noticed by the items missing there.
+- **A002**: A plugin's IndexedDB database survives Obsidian being closed and reopened on the Mac and the iPad. Source: the person's run of a probe build, 2026-12-12.
+  - Risk: the system evicts it under storage pressure, noticed by cards showing as plain links for a moment on a note they showed before.
+- **A003**: `requestUrl` follows a redirect and hands back the page it lands on, on the Mac and the iPad. Source: the person's run of a probe build on a 301 and a 303, 2026-12-12.
+  - Risk: a redirect it does not follow shows that link as a plain link.
+- **A004**: `requestUrl` takes no timeout, so the 10-second limit is the plugin's own ([`RequestUrlParam`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7893), checked 2026-12-11).
+  - Risk: none to the plan; a request past the limit keeps running in the background until Obsidian ends it.
+- **A005**: A widget that replaces a link-only line shows in Live Preview, and a post-processor can read a line's `<!-- card -->` from the note's source through the section it is given, though Reading view does not render comments. Source: the person's run of a probe build on the Mac and the iPad, 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
+  - Risk: a later Obsidian release changes either, noticed by marked lines showing as plain links in that view.
+- **A006**: The cursor cannot be put on a line drawn as a card by the keys or by a tap, and the card's corner button that moves it there makes the line's editor-menu items reachable on the iPad. Source: the person's run of a probe build, 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
+  - Risk: none to the plan while the button works; without it, a card's menu items cannot be reached.
+
+## Decisions
+
+- [0001. A trailing `<!-- card -->` comment marks a link as a card](../decisions/0001-mark-cards-with-a-trailing-comment.md)
+- [0002. Folders whose links are all cards are chosen in the plugin's settings](../decisions/0002-card-folders-chosen-in-settings.md)
+- [0003. A card's content is fetched from the linked page itself](../decisions/0003-fetch-pages-directly.md)
+- [0004. What is fetched is cached per device in IndexedDB, not in `data.json`](../decisions/0004-cache-in-per-device-indexeddb.md)
+- [0005. Cards are toggled from the editor menu, opened on mobile by a toolbar command](../decisions/0005-toggle-from-the-editor-menu.md)
+- [0006. Live Preview draws cards only through CodeMirror decorations, with a button that returns a card to its Markdown](../decisions/0006-draw-cards-through-decorations.md)
+- Two card forms, full for marked lines and list for the chosen folders, rather than one, because a marked link is one the person chose to come back to, where the description and image help, and a folder of bookmarks is a list where a short card keeps many in view (a preference).
+- A marked line takes the marked lines' form in a chosen folder too, rather than the folder's, so the marker means the same wherever it is.
+- The whole page is read and only its `<head>` parsed, rather than capping the size or asking for a byte range, because `requestUrl` cannot stop a download partway ([`RequestUrlParam`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7893)), a page is fetched once per device and then drawn from the cache, and a request for the first 64 KB was answered with the whole page by YouTube and Qiita (requests with curl, run 2026-12-12).
+- List items stay out of this phase rather than in, because a list item is drawn by Obsidian with its bullet, so a card there has to replace only the link's range, a second way of drawing beside the line-only one, and the person's notes hold few of them (the person's account).
+- TypeScript bundled by esbuild into `main.js`, rather than hand-written JavaScript with no build, because Obsidian loads a single file and the plugin spans several parts (line parsing, fetching, the cache, two renderers) that are tested apart, and because the lint's rules that read types, such as the check against APIs newer than `minAppVersion`, need TypeScript.
+- ESLint lints with the `recommended` config of Obsidian's `eslint-plugin-obsidianmd`, as [Obsidian's sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin/blob/9bb372b/eslint.config.mts) does (checked 2026-12-12), and Biome only formats, rather than Biome linting beside ESLint, because one linter running Obsidian's own config needs no list of which of its rules to keep.
+- The build is tried by copying it into the vault's `.obsidian/plugins/web-link-cards/`, rather than through releases, because the vault's sync already carries it to every device.
+- The vault tried in is the person's everyday vault, rather than a vault kept for development as [Obsidian's guide](https://docs.obsidian.md/Plugins/Getting+started/Build+a+plugin) advises (checked 2026-12-12), on the person's judgment, not checked against any source, that the plugin's only write to a note, adding or removing the marker, is small enough to undo by hand.
+- Google's s2 is the service measured for R011, rather than DuckDuckGo or icon.horse, because s2 answers a host it has no icon for with 404 and so tells a miss from a hit, icon.horse answers an unknown host with a stand-in image and 200, and DuckDuckGo serves ICO files, which for `github.com` held only 16 and 32 px images that blur on a high-resolution screen (requests for `github.com` and an unregistered host, run 2026-12-11 and 2026-12-12).
+  - s2 is undocumented by Google, so its answers hold for the measurement's day only.
+
+## Dependencies
+
+- **obsidian**: the API's type definitions, from npm; Obsidian supplies the module at run time.
+- **@codemirror/view and @codemirror/state**: the editor's modules, installed as the obsidian package's peers at the versions it pins; Obsidian supplies them at run time.
+- **esbuild**: bundles `src/` into `main.js`.
+- **typescript**: type-checks `src/` with `tsc`, held below 6.1 because typescript-eslint supports no later release (its peer range `>=4.8.4 <6.1.0`, read 2026-12-12).
+- **eslint, typescript-eslint and eslint-plugin-obsidianmd**: the lint, as above.
+- **Biome**: formats the TypeScript, JSON and CSS.
+- **A DOM for the unit tests**: a package that parses HTML under Node, so the tests can read Open Graph tags the way the plugin does inside Obsidian; chosen while building.
+
+## Done when
+
+- **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R010, R013, A005.
+  - In Live Preview and Reading view, the test note's marked bare URL and marked `[name](URL)` show as full cards, titled as R004 says.
+  - The same note's inline link, list item, unmarked link-only line and `![](URL)` embed show as without the plugin.
+  - A marked link to a host that does not resolve shows as a plain link.
+  - Check: unit tests classify each kind of line and pick the title; the person opens the test note on each device and compares it with the list above.
+- **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006.
+  - With a folder of bookmarks chosen, its unmarked link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card.
+  - Switching either form in the settings redraws those cards in the other form, and a fresh install shows the defaults R003 gives.
+  - A long URL is cut at its end on one line.
+  - Check: unit tests pick the icon and the form from sample lines and pages; the person looks at the folder and the test note on the Mac and the iPad.
+- **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
+  - Check: the person taps each card of the test note on the Mac and the iPad, and on a card that is not on the note's first line presses the button and sees the line's Markdown with the cursor on it.
+- **The editor menu toggles cards on the Mac and the iPad, changing only the marker** — verifies R007, A001.
+  - Check: unit tests rewrite each kind of line and compare the result with the expected text; the person uses each item once on each device, reaching a card's line through its button, and compares the line's text before and after.
+- **Fetching reaches only the hosts [0003](../decisions/0003-fetch-pages-directly.md) names and gives up after 10 seconds** — verifies R008, A003, A004.
+  - Check: unit tests give the fetcher a fake `requestUrl` and assert the URLs it is asked for on sample pages, and that a request that never answers fails after the limit.
+  - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
+- **A card shows from the cache after Obsidian restarts, a failure is retried, and the cache can be cleared** — verifies R009, A002.
+  - Check: unit tests drive the cache with a fake clock through a stale entry, a failure inside and after 15 minutes, a failed refetch over a success, the key of a URL with a fragment and tracking parameters, and the 2,001st entry.
+  - Check: on the iPad, the person opens the test note, closes Obsidian, turns on airplane mode, reopens the note, and sees the cards' text, with or without their images; after clearing the cache with airplane mode still on, the cards show as plain links.
+- **The decision on an external favicon service is recorded with the shares behind it, and the README says which hosts the plugin contacts** — verifies R011, R012.
+  - Check: an ADR gives, over the hosts of the person's bookmarks, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon.
+  - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0003 names (the linked sites, the sites their redirects lead to, and the hosts of the images and icons the pages name), and s2 with what it is sent if the service is built; that service's setting is off on a fresh install.
+- **The checks pass** — verifies R014.
+  - Check: `mise run pre-commit` locally and the CI run on the phase's last commit both pass.
+
+## Open questions
+
+None.
