@@ -9,7 +9,7 @@ Obsidian's editor is CodeMirror 6, and Live Preview is that editor with the Mark
 CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did not make as the user's input.
 
 - An earlier prototype of the person's that added a link to the editor's DOM directly made CodeMirror write text into the note over and over, and the same prototype drawing through a decoration worked on the Mac and the iPad (the person's account).
-- CodeMirror's widget decorations are its own way to put DOM that is not text into the editor ([CodeMirror reference, `WidgetType`](https://codemirror.net/docs/ref/#view.WidgetType)), and Obsidian lets a plugin add them through `registerEditorExtension` ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions)).
+- CodeMirror's widget decorations are its own way to put DOM that is not text into the editor ([CodeMirror reference, `WidgetType`](https://codemirror.net/docs/ref/#view.WidgetType), checked 2026-12-13), and Obsidian lets a plugin add them through `registerEditorExtension` ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), checked 2026-12-13).
 - A probe build that replaced each marked link-only line with a widget was tried by the person on the Mac and the iPad on 2026-12-12:
   - The widget showed while the cursor was off the line, and the line's Markdown came back with the cursor on it.
   - The arrow keys moved past the widget to the next line, and a click or a tap on it opened the browser, so the cursor could not be put on the line, except on a note's first line.
