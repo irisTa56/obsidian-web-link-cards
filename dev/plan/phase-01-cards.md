@@ -23,10 +23,10 @@ The person turns a line into a card and back from the editor, and knows from a m
 - **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except, in Live Preview, on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, the list form shows a generic link icon in its place.
-- **R007**: The editor menu offers, on the cursor's line ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
-  - on a link-only line without the marker, an item that adds a space and `<!-- card -->` at the line's end;
-  - on a link-only line with the marker, an item that removes the marker and the space before it;
-  - on a link-only line the plugin draws as a card while the cursor is off it, marked or in a chosen folder, an item that fetches the card again.
+- **R007**: The editor menu offers, on the cursor's line where it is a link-only line outside a code block ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
+  - without the marker, an item that adds a space and `<!-- card -->` at the line's end;
+  - with the marker, an item that removes the marker and the space before it;
+  - with the marker, or in a chosen folder, an item that fetches the card again, whether the line shows as a card or as a plain link, without waiting out a remembered failure;
   - The two items that add and remove the marker depend on the marker only, not on the folders, so in a chosen folder adding or removing the marker switches the line between the two forms R003 gives.
   - Adding or removing the marker leaves the rest of the line as it was.
 - **R008**: A card's content is fetched as [0003](../decisions/0003-fetch-pages-directly.md) sets out, from the linked page and the image and icon URLs it names, with no metadata service.
@@ -76,6 +76,8 @@ The person turns a line into a card and back from the editor, and knows from a m
   - Risk: a later Obsidian release changes either, noticed by marked lines showing as plain links in that view.
 - **A006**: The cursor cannot be put on a line drawn as a card by a tap, nor by the keys except on a note's first line, and the card's corner button that moves it there makes the line's editor-menu items reachable on the iPad. Source: the person's run of a probe build, 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Risk: none to the plan while the button works; without it, a card's menu items cannot be reached.
+- **A007**: `requestUrl` sends a `HEAD` request and hands back its `Content-Type` on the Mac and the iPad. Unverified: the probe sent only `GET`.
+  - Risk: a `HEAD` that fails sends every link to the `GET` fallback, which reads a file whole; noticed by a link to a PDF showing as a plain link or slowly on the iPad.
 
 ## Decisions
 
@@ -93,7 +95,7 @@ The person turns a line into a card and back from the editor, and knows from a m
 - ESLint lints with the `recommended` config of Obsidian's `eslint-plugin-obsidianmd`, as [Obsidian's sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin/blob/9bb372b/eslint.config.mts) does (checked 2026-12-12), and Biome only formats, rather than Biome linting beside ESLint, because one linter running Obsidian's own config needs no list of which of its rules to keep.
 - The build is tried by copying it into the vault's `.obsidian/plugins/web-link-cards/`, rather than through releases, because the vault's sync already carries it to every device.
 - The vault tried in is the person's everyday vault, rather than a vault kept for development as [Obsidian's guide](https://docs.obsidian.md/Plugins/Getting+started/Build+a+plugin) advises (checked 2026-12-12), on the person's judgment, not checked against any source, that the plugin's only write to a note, adding or removing the marker, is small enough to undo by hand.
-- A link that is not HTML is found by a `HEAD` request and drawn as a card with an icon for its kind, rather than read whole or left a plain link, because a file such as a PDF or a video can be far larger than a page, and `requestUrl` would read all of it on every device, while the `Content-Type` alone gives enough for a card, which keeps a folder of bookmarks drawn alike.
+- A link that is not HTML is found by a `HEAD` request and drawn as a card with an icon for its kind, rather than read whole or left a plain link, because a file such as a PDF or a video can be far larger than a page, and `requestUrl` would read all of it on every device, while the `Content-Type` alone gives enough for a card, which keeps a folder of bookmarks drawn alike; a site that refuses `HEAD` still gets a `GET`, which reads a file there whole, as the cost of not dropping its pages.
 - At most 2,000 cache entries, rather than no cap or a smaller one, because the person's bookmarks held well under that many URLs when counted on 2026-12-12, so a folder of them fits with room to grow, while the cache stays bounded on a device.
 - Google's s2 is the service measured for R012, rather than DuckDuckGo or icon.horse, because s2 answers a host it has no icon for with 404 and so tells a miss from a hit, icon.horse answers an unknown host with a stand-in image and 200, and DuckDuckGo serves ICO files, which for `github.com` held only 16 and 32 px images that blur on a high-resolution screen (requests for `github.com` and an unregistered host, run 2026-12-11 and 2026-12-12).
   - s2 is undocumented by Google, so its answers hold for the measurement's day only.
@@ -118,17 +120,17 @@ The person turns a line into a card and back from the editor, and knows from a m
   - A marked link to a host that does not resolve shows as a plain link.
   - Source mode shows the note as written.
   - Check: unit tests classify lines and pick the title; the person opens the test note on each device and compares it with the list above.
-- **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010.
+- **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007.
   - With a folder of bookmarks chosen, its unmarked link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them.
   - Switching either form in the settings redraws those cards in the other form, and a fresh install shows the defaults R003 gives.
   - A long URL is cut at its end on one line.
-  - A link to a PDF there shows as a card with a document icon and the file's name.
+  - A link to a PDF there shows as a card with a document icon and the file's name, on the iPad as on the Mac.
   - Check: unit tests pick the icon and the form from sample lines and pages; the person looks at the folder and the test note on the Mac and the iPad.
 - **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
   - Check: the person taps each card of the test note on the Mac and the iPad, and on a card that is not on the note's first line presses the button and sees the line's Markdown with the cursor on it.
 - **The editor menu toggles cards on the Mac and the iPad, changing only the marker** — verifies R007, A001.
-  - Check: unit tests rewrite lines and compare the result with the expected text; the person uses each item once on each device, reaching a card's line through its button, and compares the line's text before and after.
-- **Fetching reaches only the hosts [0003](../decisions/0003-fetch-pages-directly.md) names, fetches no body that is not HTML, and gives up after 10 seconds** — verifies R008, A003, A004.
+  - Check: unit tests rewrite lines, a line inside a code block among them, and compare the result with the expected text; the person uses each item once on each device, reaching a card's line through its button, and compares the line's text before and after.
+- **Fetching reaches only the hosts [0003](../decisions/0003-fetch-pages-directly.md) names, fetches no body for a link whose `HEAD` answers with a type that is not HTML, and gives up after 10 seconds** — verifies R008, A003, A004.
   - Check: unit tests give the fetcher a fake `requestUrl` and assert the requests it is asked for on sample pages and files, and that a request that never answers fails after the limit.
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
 - **A card shows from the cache after Obsidian restarts, a failure is retried, and the cache can be cleared** — verifies R009, A002.
