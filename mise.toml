@@ -9,13 +9,21 @@ lychee = "latest"
 rumdl = "latest"
 
 # The pre-commit hook is regenerated on every install: it only runs the
-# pre-commit task.
+# pre-commit task. The push scan is registered in git's config instead, since it
+# needs git's remote argument and ref lines on stdin, which only a hook
+# registered there receives (git 2.54+; see dotfiles' tasks/README.md).
 [hooks]
-postinstall = "mise generate git-pre-commit --write --task=pre-commit"
+postinstall = '''
+mise generate git-pre-commit --write --task=pre-commit
+git config hook.secrets-push-scan.event pre-push
+git config hook.secrets-push-scan.command 'mise run secrets:push-scan'
+git hook list pre-push 2>/dev/null | grep -qx secrets-push-scan || echo "warning: this git ignores hook.* config, so pushes are not scanned; git 2.54 or later runs it" >&2
+'''
 
-# `links:commit-check` (per commit, lychee over the network) comes from dotfiles'
-# shared task library, whose `tasks/README.md` says why `ref` is a full sha on
-# its `main`.
+# `secrets:commit-scan` (per commit, gitleaks), `secrets:push-scan` (per push,
+# trufflehog) and `links:commit-check` (per commit, lychee over the network)
+# come from dotfiles' shared task library, whose `tasks/README.md` says why
+# `ref` is a full sha on its `main`.
 [task_config]
 includes = [
   "git::https://github.com/irisTa56/dotfiles.git//tasks?ref=72f5e4328e3c90ae30ce7cf82ec47c3918266d08",
@@ -23,11 +31,12 @@ includes = [
 
 # CI runs each `qa:` task as a job of its own (.github/workflows/ci.yml), so a new
 # `qa:` task needs a job there too. `**`, not `*`: mise's `*` matches a single
-# task segment and would leave `qa:links:offline` out. The networked link check
-# sits outside `qa:`, since it would gate a pull request on third-party hosts.
+# task segment and would leave `qa:links:offline` out. The shared scans sit
+# outside `qa:`: CI scans a pull request's commits with its own jobs, and a
+# networked link check would gate a pull request on third-party hosts.
 [tasks.pre-commit]
 description = "Run pre-commit checks"
-depends = ["qa:**", "links:commit-check"]
+depends = ["qa:**", "secrets:commit-scan", "links:commit-check"]
 
 [tasks."qa:md"]
 description = "Lint markdown files"

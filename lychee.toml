@@ -3,8 +3,7 @@
 # construction are skipped.
 exclude = [
     # Loopback URLs are reachable only while a local process is running.
-    "^http://127\\.0\\.0\\.1[:/]",
-    "^http://localhost[:/]",
+    "^https?://(127\\.0\\.0\\.1|localhost|\\[::1\\])([:/]|$)",
     # RFC 2606 reserved example.com (and any subdomain) is non-routable sample
     # data; never a real link.
     "^https?://([a-z0-9-]+\\.)*example\\.com([:/]|$)",
