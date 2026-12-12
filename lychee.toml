@@ -1,9 +1,11 @@
+# Loopback URLs (127.0.0.0/8, ::1, localhost) are reachable only while a local
+# process is running.
+exclude_loopback = true
+
 # URL-pattern excludes (not path excludes): every file stays in scope, so a real
 # link added anywhere is still checked. Only URLs that are unverifiable by
 # construction are skipped.
 exclude = [
-    # Loopback URLs are reachable only while a local process is running.
-    "^https?://(127\\.0\\.0\\.1|localhost|\\[::1\\])([:/]|$)",
     # RFC 2606 reserved example.com (and any subdomain) is non-routable sample
     # data; never a real link.
     "^https?://([a-z0-9-]+\\.)*example\\.com([:/]|$)",
