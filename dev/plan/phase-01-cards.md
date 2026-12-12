@@ -12,7 +12,7 @@ The person turns a line into a card and back from the editor, and knows from a m
 
 - **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Source mode shows every line as written.
-  - A link inside a sentence, a list item, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
+  - A link inside a sentence, a list item, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
 - **R002**: In a note under a folder chosen in the settings, every link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
 - **R003**: A card takes one of two forms, chosen in the settings separately for marked lines and for the chosen folders' unmarked lines.
   - The full form shows the title, the description and the URL, with the page's image on the right.
@@ -21,7 +21,7 @@ The person turns a line into a card and back from the editor, and knows from a m
   - Marked lines default to the full form, and the chosen folders to the list form.
   - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
 - **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
-- **R005**: A click or a tap on a card opens the link in the system's default browser, except on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
+- **R005**: A click or a tap on a card opens the link in the system's default browser, except, in Live Preview, on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, the list form shows a generic link icon in its place.
 - **R007**: The editor menu offers, on the cursor's line ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
   - on a link-only line without the marker, an item that adds a space and `<!-- card -->` at the line's end;
@@ -70,7 +70,7 @@ The person turns a line into a card and back from the editor, and knows from a m
   - Risk: none to the plan; a request past the limit keeps running in the background until Obsidian ends it.
 - **A005**: A widget that replaces a link-only line shows in Live Preview, and a post-processor can read a line's `<!-- card -->` from the note's source through the section it is given, though Reading view does not render comments. Source: the person's run of a probe build on the Mac and the iPad, 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Risk: a later Obsidian release changes either, noticed by marked lines showing as plain links in that view.
-- **A006**: The cursor cannot be put on a line drawn as a card by the keys or by a tap, and the card's corner button that moves it there makes the line's editor-menu items reachable on the iPad. Source: the person's run of a probe build, 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
+- **A006**: The cursor cannot be put on a line drawn as a card by a tap, nor by the keys except on a note's first line, and the card's corner button that moves it there makes the line's editor-menu items reachable on the iPad. Source: the person's run of a probe build, 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Risk: none to the plan while the button works; without it, a card's menu items cannot be reached.
 
 ## Decisions
@@ -100,18 +100,20 @@ The person turns a line into a card and back from the editor, and knows from a m
 - **typescript**: type-checks `src/` with `tsc`, held below 6.1 because typescript-eslint supports no later release (its peer range `>=4.8.4 <6.1.0`, read 2026-12-12).
 - **eslint, typescript-eslint and eslint-plugin-obsidianmd**: the lint, as above.
 - **Biome**: formats the TypeScript, JSON and CSS.
+- **A test runner**: runs the unit tests the Done when items name; chosen while building.
+- **An IndexedDB for the unit tests**: a package that provides IndexedDB under Node, so the cache's tests run against the same API the plugin uses; chosen while building.
 - **A DOM for the unit tests**: a package that parses HTML under Node, so the tests can read Open Graph tags the way the plugin does inside Obsidian; chosen while building.
 
 ## Done when
 
 - **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R010, R013, A005.
   - In Live Preview and Reading view, the test note's marked bare URL and marked `[name](URL)` show as full cards, titled as R004 says.
-  - The same note's inline link, list item, unmarked link-only line and `![](URL)` embed show as without the plugin.
+  - The same note's inline link, list item, link-only line inside a code block, unmarked link-only line and `![](URL)` embed show as without the plugin.
   - A marked link to a host that does not resolve shows as a plain link.
   - Source mode shows the note as written.
   - Check: unit tests classify lines and pick the title; the person opens the test note on each device and compares it with the list above.
 - **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006.
-  - With a folder of bookmarks chosen, its unmarked link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card.
+  - With a folder of bookmarks chosen, its unmarked link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them.
   - Switching either form in the settings redraws those cards in the other form, and a fresh install shows the defaults R003 gives.
   - A long URL is cut at its end on one line.
   - Check: unit tests pick the icon and the form from sample lines and pages; the person looks at the folder and the test note on the Mac and the iPad.
