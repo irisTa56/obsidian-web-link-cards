@@ -6,7 +6,7 @@
 ## Context
 
 A card is drawn again every time its note is opened, so what was fetched for it is kept to draw it without fetching.
-The vault, its `.obsidian/` folder included, syncs to the person's Mac, iPad and iPhone, and every device writes to it.
+The vault, its `.obsidian/` folder included, syncs to every device it is opened on, such as a Mac, an iPad and an iPhone, and every device writes to it.
 
 - A plugin's `data.json`, written by `saveData`, sits in `.obsidian/plugins/<id>/` and syncs with the vault.
   - A cache there would be rewritten each time a card is fetched, on each device, and each rewrite would travel through the sync to the other devices.

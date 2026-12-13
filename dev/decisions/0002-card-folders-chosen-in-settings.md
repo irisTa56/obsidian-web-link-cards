@@ -5,11 +5,11 @@
 
 ## Context
 
-The person's bookmarks will live in a few notes, each holding many link-only lines, and every one of them should show as a card.
-Marking each with `<!-- card -->` ([0001](0001-mark-cards-with-a-trailing-comment.md)) would add the marker to every line the person adds.
+Bookmarks kept as notes hold many link-only lines, every one of which should show as a card.
+Marking each with `<!-- card -->` ([0001](0001-mark-cards-with-a-trailing-comment.md)) would add the marker to every line added.
 
-- The person keeps properties (frontmatter) out of their everyday notes (a preference).
-- The bookmark folders are few, so choosing them once is little work.
+- Properties (frontmatter) are kept out of everyday notes (a preference).
+- Bookmarks are kept in a few notes under a few folders, so choosing the folders once is little work (a judgment, not checked against any source).
 
 ## Decision
 
@@ -19,11 +19,11 @@ No marker leaves one line in such a folder out.
 
 ## Rejected alternatives
 
-- **A property in each note, such as `cards: all`**: the person keeps properties out of their notes.
+- **A property in each note, such as `cards: all`**: properties are kept out of everyday notes, as above.
 - **A tag in each note, such as `#bookmarks`**: every note added to the folder would need it too, and one added without it would show its links as plain links.
 - **Writing `<!-- card -->` into every line of those notes**: every bookmark added later would need it too, and a line pasted without it would show as a plain link.
 
 ## Consequences
 
 - **Dependencies added**: none.
-- **Risks**: the list holds folder paths, so a folder renamed or moved leaves the list pointing at the old path until the person picks the folder again; this shows as the folder's links drawn as plain links.
+- **Risks**: the list holds folder paths, so a folder renamed or moved leaves the list pointing at the old path until the user picks the folder again; this shows as the folder's links drawn as plain links.

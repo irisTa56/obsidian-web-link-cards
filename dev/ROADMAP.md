@@ -5,22 +5,22 @@
 A person who keeps their notes in Obsidian on a Mac, an iPad and an iPhone wants two things from the links in them.
 They want a few chosen links, such as a YouTube video or an article worth coming back to, to show as a card with the page's title, description and image, and to open in the browser when tapped.
 They also want to keep their web bookmarks as Obsidian notes, shared across those devices.
-Web Link Cards draws a card for each link the note marks, and for every line holding only a link in folders the person chooses, without writing anything about the page into the note except a titled link the person asks for.
+Web Link Cards draws a card for each link the note marks, and for every line holding only a link in folders the user chooses, without writing anything about the page into the note except a titled link the user asks for.
 
 ## Scope
 
-- A link is shown as a card only where the person asks for it, and the note stays readable without the plugin [0001].
-- Every line holding only a link in a folder the person chooses, such as one for bookmarks, is shown as a card without marking each one [0002].
-- The person can turn a link into a card, or back, from the editor on every device they use, Mac, iPad and iPhone [0005].
+- A link is shown as a card only where the user asks for it, and the note stays readable without the plugin [0001].
+- Every line holding only a link in a folder the user chooses, such as one for bookmarks, is shown as a card without marking each one [0002].
+- The user can turn a link into a card, or back, from the editor on the Mac, the iPad and the iPhone [0005].
 - What a card shows comes from the linked page itself, and no link is sent to a metadata service [0003].
-  - An external favicon service, off by default, is offered only if a measurement over the person's bookmarks shows it would find icons the page itself does not give.
+  - An external favicon service, off by default, is offered only if a measurement over a collection of real bookmarks shows it would find icons the page itself does not give.
 - What a card shows is kept on each device, its image as an address loaded when the card is drawn, so a card shows again without fetching the page, and none of it travels through the vault's sync [0004].
 - Pasting a URL on an empty line offers to turn it into a titled link, a card, or both.
 
 ## Non-goals
 
-- **Cards for every link by default**: the person wants to choose, and carding every line that holds only a link, as Glance does, was turned down for it [0001].
-- **Card content written into the note, other than a titled link the person asks for**: a value fetched wrong, as a generic title and no image on iOS, would stay in the note, and switching a card on or off would rewrite more than a marker [0001].
+- **Cards for every link by default**: carding every line that holds only a link, as Glance does, was turned down for a preference for marking the links that become cards rather than the ones that do not [0001].
+- **Card content written into the note, other than a titled link the user asks for**: a value fetched wrong, as a generic title and no image on iOS, would stay in the note, and switching a card on or off would rewrite more than a marker [0001].
 - **Changing `![](URL)` embeds**: Obsidian's own embed already plays a video or shows a post in place, and is left as it is.
 - **Adding links through the share sheet**: Obsidian's [share sheet](https://obsidian.md/help/Obsidian/Obsidian+for+iOS+and+iPadOS) already captures a web page into a note on iOS and iPadOS (checked 2026-12-12), and this plugin has nothing to add there.
 
