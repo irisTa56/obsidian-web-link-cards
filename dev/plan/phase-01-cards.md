@@ -31,7 +31,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
     - Both leave the rest of the line as it was.
     - Both depend on the marker only, not on the folders, so in a chosen folder they switch the line between the two forms R003 gives.
   - Fetching again: on a line with the marker or in a chosen folder, an item that fetches the card again, whether or not its last fetch succeeded, without waiting out a remembered failure.
-  - On the Mac, a right-click on a card puts the cursor on that card's line before the menu opens, so the items act on the card pointed at.
+  - On the Mac, a right-click on a card opens a menu of the plugin's own with these items for that card's line, leaving the cursor where it is.
 - **R008**: A card's content is fetched as [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) sets out, from the linked page through `requestUrl`, with no metadata service; the image and icon URLs the page names are loaded by the card as images ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
   - A `HEAD` request comes first, and the body is fetched only where its `Content-Type` is HTML; where the site answers `HEAD` with an HTTP error, a `GET` is sent as for HTML, while a `HEAD` that times out or cannot connect fails the fetch.
   - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
@@ -85,10 +85,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Risk: a later Obsidian release changes either, noticed by marked lines showing as plain links in that view.
 - **A006**: The cursor cannot be put on a line drawn as a card by a tap, nor by the keys except on a note's first line, and the card's corner button that moves it there makes the line's editor-menu items reachable on the iPad. Source: a probe build run on 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Risk: none to the plan while the button works; without it, a card's menu items cannot be reached.
-- **A007**: `requestUrl` sends a `HEAD` request and hands back its `Content-Type` on the Mac and the iPad. Unverified: the probe sent only `GET`.
-  - Risk: if `HEAD` gets an HTTP error on every site, every link goes to the `GET` fallback, which reads a file whole; noticed by a link to a PDF showing as a card without its kind's icon, or slowly, on the iPad.
-- **A008**: On the Mac, a right-click on a card opens the editor menu, and the plugin can move the cursor to the card's line before the menu's items are chosen. Unverified: the probe right-clicked plain lines only.
-  - Risk: the menu opens for another line or not at all, noticed by a right-click on a card with the cursor elsewhere; the card's corner button still reaches the line.
+- **A007**: `requestUrl` sends a `HEAD` request and hands back its status and `Content-Type` with no body, on the Mac and the iPad. Source: a probe build run on two PDF links and an HTML page, 2026-12-13.
+- **A008**: On the Mac, a card can open a menu of its own on a right-click, leaving the cursor where it is; moving the cursor to the card's line on the right-click instead turned the card back into Markdown and opened no menu. Source: a probe build run on the Mac, 2026-12-13.
 
 ## Decisions
 
