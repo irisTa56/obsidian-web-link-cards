@@ -49,7 +49,7 @@ depends = ["qa:**", "secrets:commit-scan", "links:commit-check"]
 [tasks.deps]
 description = "Install the locked dev dependencies when the lockfile changed"
 hide = true
-run = "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --ignore-scripts --no-audit --no-fund --silent"
+run = "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --ignore-scripts --no-audit --no-fund --loglevel=error"
 
 # Biome only formats; ESLint lints with Obsidian's own config
 # (eslint.config.mjs). tsc checks the plugin without Node's types, then the
