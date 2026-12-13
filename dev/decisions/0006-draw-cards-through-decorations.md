@@ -18,17 +18,21 @@ CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did 
 - Obsidian's embedded PDF has a control named "Edit this block" for changing the embed's link ([PDFs](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-13).
 - A right-click on a card on the Mac opens the editor menu for the cursor's line, not the card's (a probe build, 2026-12-13).
 - Obsidian draws a line that holds only an embed by replacing the whole line, its end included, while the cursor is off it, so a widget placed at the end of such a line is hidden (a probe build run on the Mac, 2026-12-13).
+- Cards a post-processor drew in a note embedded in another, in Live Preview, left both notes' text as it was, read from their files after the probe runs (Mac, 2026-12-13).
 
 ## Decision
 
-In Live Preview, a card is a CodeMirror widget decoration that replaces the link's line while the cursor is off it, given to the editor through `registerEditorExtension`.
-The plugin never adds, moves or removes a node in the editor's DOM itself.
+In Live Preview, a card for a line of the note being edited is a CodeMirror widget decoration that replaces the link's line while the cursor is off it, given to the editor through `registerEditorExtension`.
+The plugin never adds, moves or removes a node in the editor's lines itself.
+These cards behave as follows:
 
 - The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown.
 - A right-click on a card opens no menu, so that no menu's items act on another line.
 - On a card whose fetch failed, a tap or a click on its broken-link icon shows the failure's reason instead of opening the link.
 - A click or a tap anywhere else on the card opens the link.
-- Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch; it pairs the links of the section Obsidian gives it with the rendered links in order, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
+
+Reading view, embedded notes and hover previews draw cards through the post-processor, whose output CodeMirror does not watch; it pairs the links of the section Obsidian gives it with the rendered links in order, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
+These cards have no corner button and no right-click rule, since no line of the note being edited is theirs; a tap opens the link, except on a failed card's broken-link icon.
 
 ## Rejected alternatives
 
