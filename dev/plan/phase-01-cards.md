@@ -44,8 +44,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Its title is the link's name where the line gives one, and otherwise the file name at the end of the URL's path.
   - It shows the URL as written, and no description or image, in either form.
 - **R011**: A link the plugin draws is always drawn as a card, and what a card lacks is filled the same way in both forms ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)).
-  - Where the page cannot be fetched or read, or its first fetch has not finished, the card's title is the link's name where the line gives one, and otherwise the URL, with a generic link icon and no description or image.
-  - Where the page gives no title, the URL is the title.
+  - Where the page cannot be fetched or read, or its first fetch has not finished, the card's title is the link's name where the line gives one, and otherwise the card has no title and shows only its URL, with a generic link icon and no description or image.
+  - Where the page gives no title either, the card has no title, since the URL already shows below it.
   - Where it gives no description, the full form shows none below the list part, and where it gives no image, or names one that does not load, none on the right.
   - Where it gives no icon, both forms show the generic link icon, as R006 says.
 - **R012**: Whether to offer an external favicon service is decided by measuring for how many hosts of a collection of real bookmarks the plugin fails to get an icon from the page directly, and how many of those Google's s2 service would have answered.
@@ -123,7 +123,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005.
   - In Live Preview and Reading view, the test note's marked bare URL and marked `[name](URL)` show as full cards, titled as R004 says.
   - The same note's inline link, list item, quoted link, link-only line inside a code block, unmarked link-only line and `![](URL)` embed show as without the plugin.
-  - A marked link to a host that does not resolve shows as a full card titled with its URL, with a generic link icon and no description or image.
+  - A marked link to a host that does not resolve shows as a full card with no title, its URL, a generic link icon and no description or image.
   - Source mode shows the note as written.
   - Check: unit tests classify lines and pick the title; the test note is opened on each device and compared with the list above.
 - **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007.
@@ -141,7 +141,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
 - **A card shows from the cache after Obsidian restarts, a failure is retried, and the cache can be cleared** — verifies R009, A002.
   - Check: unit tests drive the cache through R009's rules with a fake clock, and through a refetch from the menu inside the 15 minutes after a failure.
-  - Check: on the iPad, the test note is opened, Obsidian is closed, airplane mode is turned on, and the note is reopened, showing the cards' text, with or without their images; after the cache is cleared with airplane mode still on, the cards show only the link's name or URL.
+  - Check: on the iPad, the test note is opened, Obsidian is closed, airplane mode is turned on, and the note is reopened, showing the cards' text, with or without their images; after the cache is cleared with airplane mode still on, the cards show only the URL, and the link's name where the line gives one.
 - **The decision on an external favicon service is recorded with the shares behind it, and the README says which hosts the plugin contacts** — verifies R012, R013.
   - Check: an ADR gives, over the hosts of the collection, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon.
   - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0007 names (the linked sites, the sites their redirects lead to, and the hosts of the images and icons the pages name), and s2 with what it is sent if the service is built; that service's setting is off on a fresh install.
