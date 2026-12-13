@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  // The plugin runs on mobile, where Node's globals do not exist, so its source
+  // is checked without Node's types; the tests alone add them.
+  "compilerOptions": { "types": ["node"] },
+  "exclude": []
+}

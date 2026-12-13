@@ -5,7 +5,9 @@
 experimental = true
 
 [tools]
+biome = "latest"
 lychee = "latest"
+node = "24"
 rumdl = "latest"
 
 # The pre-commit hook is regenerated on every install: it only runs the
@@ -38,6 +40,41 @@ includes = [
 description = "Run pre-commit checks"
 depends = ["qa:**", "secrets:commit-scan", "links:commit-check"]
 
+# Installs the locked dev dependencies on first use and again whenever
+# package-lock.json is newer than what npm last installed, so a bump a pull
+# brings is checked here too. No install script runs: esbuild takes its binary
+# from its platform package. npm warns at install that two packages
+# eslint-plugin-obsidianmd depends on declare ESLint 9 as their peer; the lint
+# takes ESLint 10, the release ESLint still supports, on which those rules run.
+[tasks.deps]
+description = "Install the locked dev dependencies when the lockfile changed"
+hide = true
+run = "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --ignore-scripts --no-audit --no-fund --loglevel=error"
+
+# Biome only formats; ESLint lints with Obsidian's own config
+# (eslint.config.mjs). tsc checks the plugin without Node's types, then the
+# tests with them (tsconfig.test.json).
+[tasks."qa:ts"]
+description = "Check formatting of, type-check and lint the TypeScript"
+depends = ["deps"]
+run = [
+  "biome ci --error-on-warnings",
+  "node_modules/.bin/tsc -p . && node_modules/.bin/tsc -p tsconfig.test.json",
+  "node_modules/.bin/eslint --max-warnings 0 .",
+]
+
+# Node runs the tests' TypeScript itself by stripping the types, so the tests
+# import modules by their `.ts` path and need no build.
+[tasks."qa:test"]
+description = "Run the unit tests"
+depends = ["deps"]
+run = "node --test 'src/**/*.test.ts'"
+
+[tasks."qa:build"]
+description = "Bundle the plugin into main.js"
+depends = ["deps"]
+run = "node esbuild.config.mjs"
+
 [tasks."qa:md"]
 description = "Lint markdown files"
 run = "rumdl check"
@@ -52,6 +89,10 @@ run = "lychee --offline --no-progress --config lychee.toml ."
 description = "Check links in the repo"
 run = "lychee -v --config lychee.toml ."
 
+[tasks."fmt:ts"]
+description = "Format the TypeScript, JSON and CSS"
+run = "biome format --write"
+
 [tasks."fmt:md"]
 description = "Format markdown files"
 run = "rumdl check --fix"
@@ -59,3 +100,22 @@ run = "rumdl check --fix"
 [tasks.format]
 description = "Format every file the checks cover"
 depends = ["fmt:*"]
+
+[tasks.dev]
+description = "Rebuild main.js on every change"
+depends = ["deps"]
+run = "node esbuild.config.mjs --watch"
+
+# Copies the build into a vault's plugin folder, which is how the plugin is
+# tried on every device the vault syncs to. The vault is the developer's own, so
+# its path comes from WEB_LINK_CARDS_VAULT, set in an untracked mise.local.toml.
+[tasks."vault:install"]
+description = "Build and copy the plugin into $WEB_LINK_CARDS_VAULT/.obsidian/plugins/web-link-cards/"
+depends = ["qa:build"]
+run = '''
+[ -n "${WEB_LINK_CARDS_VAULT:-}" ] || { echo "Set WEB_LINK_CARDS_VAULT in mise.local.toml" >&2; exit 1; }
+dest="$WEB_LINK_CARDS_VAULT/.obsidian/plugins/web-link-cards"
+mkdir -p "$dest"
+cp main.js manifest.json styles.css "$dest/"
+echo "Copied to $dest"
+'''

@@ -9,3 +9,11 @@ mise.lock
 # Tool caches. lychee's is written by the shared `links:commit-check` task.
 .rumdl_cache/
 .lycheecache
+
+node_modules/
+
+# The bundle esbuild writes; it is built, never committed.
+main.js
+
+# The developer's own settings, such as WEB_LINK_CARDS_VAULT.
+mise.local.toml

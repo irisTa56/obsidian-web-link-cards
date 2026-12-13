@@ -1,0 +1,10 @@
+{
+  "id": "web-link-cards",
+  "name": "Web Link Cards",
+  "version": "0.0.1",
+  "minAppVersion": "1.13.0",
+  "description": "Show marked web links, and every link in chosen folders, as preview cards.",
+  "author": "irisTa56",
+  "authorUrl": "https://github.com/irisTa56",
+  "isDesktopOnly": false
+}

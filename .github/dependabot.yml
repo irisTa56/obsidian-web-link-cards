@@ -1,5 +1,17 @@
 version: 2
 updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Version updates move only what the manifest names unless told otherwise.
+    allow:
+      - dependency-type: "all"
+    # One pull request for all of a week's version updates.
+    groups:
+      npm-deps:
+        patterns: ["*"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
