@@ -9,7 +9,7 @@ Supersedes [0003](0003-fetch-pages-directly.md).
 0003 showed a link whose page cannot be fetched or read as Obsidian shows it without the plugin; a card is now drawn for it from what the line gives, so that every card fills what it lacks the same way, and a folder of bookmarks is drawn alike whatever each fetch returned (a preference).
 The rest of 0003 holds and is carried here, with one more host: the site a page names as its canonical address, asked for a relative image or icon that does not load from the linked site.
 
-A card needs the page's description, image and icon, and making a card of a bare URL needs its title.
+A card needs the page's description, image and icon, and the editor menu needs its title to write a link's name.
 Services such as jsonlink, microlink and iframely return these for any URL, and to do so each is sent the URL, so every link made a card would reach a third party.
 
 - Obsidian's `requestUrl` fetches a URL from the plugin without the browser's cross-origin limits ([API reference](https://docs.obsidian.md/Reference/TypeScript+API/requestUrl), checked 2026-12-11); the reference names no platform.
@@ -37,4 +37,4 @@ No metadata service receives the link.
 - **Dependencies added**: none.
 - **Risks**:
   - A site that blocks requests without a browser's signature, such as one behind a bot challenge, shows as a card with only the link's name and URL; this shows in the share of such cards among the links of a bookmark collection.
-  - A site may also answer a mobile device with a different page: YouTube's page for an iPad gives a generic `<title>` and description but the video's own Open Graph title, description and image (requests with curl giving an iPad's and the Mac app's user agents, 2026-12-13), so the Open Graph tags, read first, answer it there; a site whose page for a mobile device is generic in its Open Graph tags too shows as a card with a generic description and image on the iPad or iPhone, and as a generic title written into the note where a bare URL is made a card there.
+  - A site may also answer a mobile device with a different page: YouTube's page for an iPad gives a generic `<title>` and description but the video's own Open Graph title, description and image (requests with curl giving an iPad's and the Mac app's user agents, 2026-12-13), so the Open Graph tags, read first, answer it there; a site whose page for a mobile device is generic in its Open Graph tags too shows as a card with a generic description and image on the iPad or iPhone, and as a generic title written into the note where the menu writes a link's name there.

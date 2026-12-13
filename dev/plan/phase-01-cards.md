@@ -10,7 +10,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 ## Requirements & Constraints
 
-- **R001**: A line that holds only a link written as `[name](URL)`, with a name whose text, read as R004 says, is not empty, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view; Obsidian applies the post-processor that draws Reading view to a note embedded in another and to a hover preview as well, so cards show there too, and keeping them out would take code of its own ([0008](../decisions/0008-card-only-titled-links.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
+- **R001**: A line that holds only a link written as `[name](URL)`, a titled link whose name may be empty, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view; Obsidian applies the post-processor that draws Reading view to a note embedded in another and to a hover preview as well, so cards show there too, and keeping them out would take code of its own ([0008](../decisions/0008-card-only-titled-links.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
   - A bare URL is never drawn as a card; the editor menu turns one into a titled link when it makes a card of it (R007).
   - Only an `http` or `https` URL makes a link; a link to a note in the vault, `obsidian://`, `mailto:` or `file:` shows as Obsidian shows it.
   - A link-only line holds the link and, at most, the marker, with nothing before the link, and stands in a paragraph at the note's top level; the plugin decides this by parsing the note's source, the same way in both views.
@@ -31,7 +31,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Both show the URL as written, not only its host, cut at its end to fit one line.
   - Marked lines default to the full form, and the chosen folders to the list form.
   - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
-- **R004**: The card's title is the link's name as Markdown reads it, with its escapes resolved, any markup in it shown as plain text and an image in it counting as no text, as Obsidian's rendered link holds none, the same in both views ([0008](../decisions/0008-card-only-titled-links.md)).
+- **R004**: The card's title is the link's name as Markdown reads it, with its escapes resolved, any markup in it shown as plain text and an image in it counting as no text, as Obsidian's rendered link holds none, the same in both views; where that is empty, the card has no title ([0008](../decisions/0008-card-only-titled-links.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except on two controls: in Live Preview, the card's corner button, a small translucent square holding a code icon, which puts the cursor on the card's line and so shows its Markdown, and, on a card whose fetch failed, its broken-link icon, which shows the reason as R011 says ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - On the Mac, a right-click on any card opens no menu, since the editor menu it opens on a card in Live Preview acts on the cursor's line rather than the card's, and a card is handled alike wherever it is drawn; the card's line is reached through its corner button.
   - On the iPad, a single tap on a card opens the link: a plugin drawing cards the same way needed two or three taps there until it stopped updating the editor between a touch's end and the click iOS sends after it, which the update swallowed ([Link Card Preview, issue #4](https://github.com/groundfic/link-card-preview/issues/4) and [its fix](https://github.com/groundfic/link-card-preview/blob/7175f4c/main.js#L1490-L1501), checked 2026-12-13).
@@ -39,11 +39,11 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, both forms show a generic link icon in its place.
   - Relative image and icon URLs, and `/favicon.ico`, resolve against the page's `<base href>` where it gives one; otherwise they are tried against the URL as written, and where that does not load, against the page's canonical link or `og:url` where either is absolute and on another host, since `requestUrl` does not say where a redirect landed ([`RequestUrlResponse`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7944-L7975), checked 2026-12-13).
 - **R007**: The editor menu offers these items on the cursor's line where it holds only a link, bare or titled, as R001 has it otherwise ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
-  - Making a card of a bare URL: on a line that holds only a bare URL, an item that writes the page's title as the link's name, as [0008](../decisions/0008-card-only-titled-links.md) sets out.
+  - Making a card of a bare URL: on a line that holds only a bare URL, an item that rewrites it as `[](URL)`, adds the marker where the line is not in a chosen folder and has none, and then writes the page's title as the next item does, as [0008](../decisions/0008-card-only-titled-links.md) sets out.
+  - Writing the page's title: on a line R001 or R002 makes a card, an item that fetches the page and writes its title as the link's name.
     - The title has its whitespace collapsed to single spaces and is escaped as Markdown and Obsidian's own inline syntax, such as `%%` comments and `$` math, need.
-    - The item adds the marker where the line is not in a chosen folder and has none.
     - Its fetch neither waits out nor records a remembered failure (R009).
-    - The title is written only where the line still holds the same bare URL when the fetch returns, and the line to be written is, by R001's rule, one titled link-only line to the same URL whose name reads as the page's title, as R004 reads it; otherwise, and where the fetch fails or gives no title, a notice says so and the line is left as it was.
+    - The title is written only where the line still holds the same link when the fetch returns, and the line to be written is, by R001's rule, one titled link-only line to the same URL whose name reads as the page's title, as R004 reads it; otherwise, and where the fetch fails or gives no title, a notice says so and the line is left as it was.
   - Adding and removing the marker: on a line that holds only a titled link, an item that adds a space and `<!-- card -->` at the line's end where it has no marker, and one that removes the marker and the space before it where it has one.
     - Both leave the rest of the line as it was.
     - Both depend on the marker only, not on the folders, so in a chosen folder they switch the line between the two forms R003 gives.
@@ -63,7 +63,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **R010**: A link whose `Content-Type` is not HTML shows as a card with an icon for its kind, such as a document for a PDF, an image, a video, or a file for the rest, taken from Obsidian's built-in icons ([`setIcon`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L8245-L8248)).
   - It shows the URL as written, and no description or image, in either form.
 - **R011**: A link the plugin draws is always drawn as a card, and what a card lacks is filled the same way in both forms ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)).
-  - Where the page cannot be fetched or read, or its first fetch has not finished, the card shows the link's name and its URL, with no description or image.
+  - Where the page cannot be fetched or read, or its first fetch has not finished, the card shows the link's name, if any, and its URL, with no description or image.
   - Its icon is a loading icon while the first fetch runs, and a broken-link icon once it has failed, which shows a notice giving the reason, such as a timeout or the HTTP status, when tapped or clicked on any device (R005).
   - Where it gives no description, the full form shows none below the list part, and where it gives no image, or names one that does not load, none on the right.
   - Where it gives no icon, both forms show the generic link icon, as R006 says.
@@ -113,7 +113,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 ## Decisions
 
-- [0008. Only a titled link is drawn as a card, and marking a bare URL writes the page's title](../decisions/0008-card-only-titled-links.md), which supersedes 0001
+- [0008. Only a titled link is drawn as a card, and the editor menu writes the page's title as its name](../decisions/0008-card-only-titled-links.md), which supersedes 0001
 - [0002. Folders whose links are all cards are chosen in the plugin's settings](../decisions/0002-card-folders-chosen-in-settings.md)
 - [0004. What is fetched is cached per device in IndexedDB, not in `data.json`](../decisions/0004-cache-in-per-device-indexeddb.md)
 - [0005. Cards are toggled from the editor menu, opened on mobile by a toolbar command](../decisions/0005-toggle-from-the-editor-menu.md)
@@ -148,9 +148,9 @@ The user turns a line into a card and back from the editor, and a measurement ov
 ## Done when
 
 - **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009.
-  - In Live Preview and Reading view, the test note's marked `[name](URL)` shows as a full card titled with its name, and so does a marked line directly followed by a line of text.
+  - In Live Preview and Reading view, the test note's marked `[name](URL)` shows as a full card titled with its name, and so does a marked line directly followed by a line of text, while a marked link whose name is empty or only an image shows as a full card with no title and its URL.
   - A marked link to a page whose description holds HTML shows that description as written, as text, in the full form.
-  - The same note's marked bare URL, inline link, list item, quoted link, link-only line inside a code block, link-only line inside a comment spanning lines, marked line directly under a list item or a quote line, marked line directly above `---`, unmarked link-only line, marked link whose name is only an image, and `![](URL)` embed show as without the plugin.
+  - The same note's marked bare URL, inline link, list item, quoted link, link-only line inside a code block, link-only line inside a comment spanning lines, marked line directly under a list item or a quote line, marked line directly above `---`, unmarked link-only line and `![](URL)` embed show as without the plugin.
   - A note that embeds the test note shows its marked lines as cards too, in Live Preview and Reading view, and a tap on an embedded card opens the link, and both notes' text is unchanged after their cards draw.
   - A marked link to a host that does not resolve shows as a full card with its name, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
   - A marked link whose name holds markup or an escape shows the same plain-text title in both views.
@@ -167,7 +167,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
   - Check: each card of the test note is tapped on the Mac and the iPad, opening the link at the first tap, and on a card that is not on the note's first line the button is pressed and the line's Markdown shows with the cursor on it.
 - **The editor menu toggles cards on the Mac and the iPad, changing the line only as R007 says** — verifies R007, A001, A008.
-  - Making a card of a bare URL writes the page's title as the link's name, and the card shows the page's title with its whitespace collapsed, including a title holding Markdown, HTML or Obsidian syntax or line breaks; while offline, it shows a notice and leaves the line unchanged, and run again at once after going back online, it writes the title.
+  - Making a card of a bare URL turns the line into a card titled with the page's title with its whitespace collapsed, including a title holding Markdown, HTML or Obsidian syntax or line breaks; while offline, it turns the line into a card with no title and shows a notice.
+  - Writing the page's title on that card at once after going back online titles it, and on a card with a name of the user's own replaces the name with the page's title.
   - Adding and removing the marker change only the marker.
   - Fetching again a link that failed while the device was offline draws its card, and fetching again, while offline, a link that has a cached card shows the failure's notice.
   - On the Mac, a right-click on a card, an embedded one included, while the cursor sits on another link-only line opens no menu, and neither does one on a card in Reading view.
