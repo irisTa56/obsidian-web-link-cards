@@ -19,7 +19,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
     - Obsidian draws these as Markdown does: it draws link-only lines that follow one another with no blank line as one paragraph holding their links, a line continuing a list item inside that item, one continuing a quote inside the quote, and one above `---` as a heading, in Reading view, and its editor marks the last two as a quote and a heading too (a probe build run on the Mac, 2026-12-13).
   - Source mode shows every line as written.
   - In Reading view, the post-processor pairs the links of the section Obsidian gives it, in the order the source holds them, with the rendered links in the order they appear, and replaces each rendered link whose source line is one R001 or R002 makes a card.
-    - Only `http` and `https` links are paired, on either side.
+    - Only `http` and `https` links are paired, on either side, bare URLs and `<URL>` links included, since Reading view renders them as links too.
     - Where the two counts differ, or a pair's URLs differ, no link in that section is replaced.
     - Where Obsidian gives no section, which its API allows ([`getSectionInfo`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L5917-L5923), checked 2026-12-13), no line can be told, so the links show as Obsidian shows them.
   - A bare URL, a link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
@@ -158,7 +158,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Check: unit tests over R001's line rules, Reading-view pairing and R004's title; the test note is opened on each device and compared with the list above.
 - **Every titled link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007, A009.
   - A note outside the chosen folders that embeds a note inside one shows the embedded note's titled link-only lines as cards, and a note inside one that embeds a note outside them does not.
-  - With a folder of bookmarks chosen, its unmarked titled link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them, with the strict line breaks setting off and on.
+  - With a folder of bookmarks chosen, its unmarked titled link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them, a bare URL line among them, with the strict line breaks setting off and on.
   - Switching either form in the settings redraws those cards in the other form, and a fresh install shows the defaults R003 gives.
   - A long URL is cut at its end on one line.
   - A bare URL there shows as without the plugin.
@@ -170,7 +170,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Making a card of a bare URL writes the page's title as the link's name, and the card shows the page's title with its whitespace collapsed, including a title holding Markdown, HTML or Obsidian syntax or line breaks; while offline, it shows a notice and leaves the line unchanged, and run again at once after going back online, it writes the title.
   - Adding and removing the marker change only the marker.
   - Fetching again a link that failed while the device was offline draws its card, and fetching again, while offline, a link that has a cached card shows the failure's notice.
-  - On the Mac, a right-click on a card, an embedded one included, while the cursor sits on another link-only line opens no menu.
+  - On the Mac, a right-click on a card, an embedded one included, while the cursor sits on another link-only line opens no menu, and neither does one on a card in Reading view.
   - Check: unit tests over R007's rewriting of lines and its check of the line to be written; each item is used once on each device, reaching a card's line through its button, and the line's text is compared before and after.
 - **Fetching reaches only the hosts [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) names, fetches no body for a link whose `HEAD` answers with a type that is not HTML, and gives up after 10 seconds** — verifies R006, R008, A003, A004.
   - Check: unit tests over the fetcher, given a fake `requestUrl`, for R008's requests, limit and schemes, so that an image or icon URL of another scheme such as `file:` is not loaded, and R006's resolution of relative URLs.
