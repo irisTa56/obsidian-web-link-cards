@@ -30,7 +30,7 @@ These cards behave as follows:
 - On a card whose fetch failed, a tap or a click on its broken-link icon shows the failure's reason instead of opening the link.
 - A click or a tap anywhere else on the card opens the link.
 
-Reading view, embedded notes and hover previews draw cards through a Markdown post-processor, whose output CodeMirror does not watch; it pairs the links of the section Obsidian gives it with the rendered links in order, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
+Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch, and Obsidian applies the same post-processor to embedded notes and hover previews, so cards show there too; it pairs the links of the section Obsidian gives it with the rendered links in order, replacing them only where the counts and every pair's URLs agree, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
 These cards have no corner button, since no line of the note being edited is theirs; a tap opens the link, except on a failed card's broken-link icon.
 
 A right-click on any card opens no menu, so that no menu's items act on another line; a card in an embedded note sits inside the editor of the note showing it.
