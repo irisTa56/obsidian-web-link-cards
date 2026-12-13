@@ -18,4 +18,11 @@ export default [
       },
     },
   },
+  {
+    // node:test's test(), describe() and it() return promises that the runner
+    // itself awaits and reports, so the rule against unawaited ones guards
+    // nothing in a test file.
+    files: ["**/*.test.ts"],
+    rules: { "@typescript-eslint/no-floating-promises": "off" },
+  },
 ];
