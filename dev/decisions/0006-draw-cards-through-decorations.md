@@ -39,7 +39,9 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 
 - **Adding the card to the editor's DOM after Obsidian renders the line**: CodeMirror writes such a node into the note, as the probe showed.
 - **Keeping the line's Markdown visible and drawing the card below it**: the cursor reaches the line as any other, but every card shows its link twice, and a folder of bookmarks takes twice the height.
-- **Letting the arrow keys stop on the card's line**: it does not reach the line by a tap, which the iPad needs.
+- **Letting the arrow keys stop on the card's line**: the corner button already reaches the line on every device, so the keys would be a second route to it, and editing a card's line from the keyboard alone is not needed (a preference).
+- **Replacing only the link and the marker with a widget inside the line, which stays an ordinary editor line**: a probe build run on the Mac and the iPad on 2026-12-13 found that a tap beside the card and the arrow keys put the cursor on the line, that a tap inside the card opened the link once the card kept the editor from placing the cursor there, and that a `[name](URL)` line drew as a card only once the widget took precedence over Obsidian's own drawing of the link.
+  It needs a strip beside every card to tap, where the button keeps the card the line's full width and says what it does (a preference), and fitting that strip to every card would take more adjustment of the look (a judgment, not checked against any source).
 
 ## Consequences
 
