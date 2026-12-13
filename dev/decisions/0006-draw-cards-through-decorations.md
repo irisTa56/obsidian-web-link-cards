@@ -45,7 +45,7 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 
 ## Consequences
 
-- **Dependencies added**: `@codemirror/view`, `@codemirror/state`, and `@codemirror/language` for the syntax tree of the note's Markdown, which Obsidian supplies at run time ([the sample plugin's build](https://github.com/obsidianmd/obsidian-sample-plugin/blob/master/esbuild.config.mjs) leaves them out of the bundle); the plugin imports from them and bundles none of their code.
+- **Dependencies added**: `@codemirror/view` and `@codemirror/state`, which Obsidian supplies at run time; the plugin imports from them and bundles none of their code.
 - **Risks**:
   - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
   - The keys do not reach a card's line except on a note's first line, so editing a card's line takes the corner button, pressed by pointing; this shows to anyone editing notes from the keyboard alone.
