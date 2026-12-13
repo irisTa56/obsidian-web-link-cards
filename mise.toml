@@ -46,7 +46,7 @@ depends = ["qa:**", "secrets:commit-scan", "links:commit-check"]
 # from its platform package. npm warns at install that two packages
 # eslint-plugin-obsidianmd depends on declare ESLint 9 as their peer; the lint
 # takes ESLint 10, the release ESLint still supports, on which those rules run.
-[tasks.deps]
+[tasks."deps:install"]
 description = "Install the locked dev dependencies when the lockfile changed"
 hide = true
 run = "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --ignore-scripts --no-audit --no-fund --loglevel=error"
@@ -56,7 +56,7 @@ run = "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --ign
 # tests with them (tsconfig.test.json).
 [tasks."qa:ts"]
 description = "Check formatting of, type-check and lint the TypeScript"
-depends = ["deps"]
+depends = ["deps:install"]
 run = [
   "biome ci --error-on-warnings",
   "node_modules/.bin/tsc -p . && node_modules/.bin/tsc -p tsconfig.test.json",
@@ -67,12 +67,12 @@ run = [
 # import modules by their `.ts` path and need no build.
 [tasks."qa:test"]
 description = "Run the unit tests"
-depends = ["deps"]
+depends = ["deps:install"]
 run = "node --test 'src/**/*.test.ts'"
 
 [tasks."qa:build"]
 description = "Bundle the plugin into main.js"
-depends = ["deps"]
+depends = ["deps:install"]
 run = "node esbuild.config.mjs"
 
 [tasks."qa:md"]
@@ -101,9 +101,9 @@ run = "rumdl check --fix"
 description = "Format every file the checks cover"
 depends = ["fmt:*"]
 
-[tasks.dev]
+[tasks."build:watch"]
 description = "Rebuild main.js on every change"
-depends = ["deps"]
+depends = ["deps:install"]
 run = "node esbuild.config.mjs --watch"
 
 # Copies the build into a vault's plugin folder, which is how the plugin is
