@@ -40,16 +40,27 @@ includes = [
 description = "Run pre-commit checks"
 depends = ["qa:**", "secrets:commit-scan", "links:commit-check"]
 
-# Installs the locked dev dependencies on first use and again whenever
+# Installs the locked dependencies on first use and again whenever
 # package-lock.json is newer than what npm last installed, so a bump a pull
 # brings is checked here too. No install script runs: esbuild takes its binary
 # from its platform package. npm warns at install that two packages
 # eslint-plugin-obsidianmd depends on declare ESLint 9 as their peer; the lint
 # takes ESLint 10, the release ESLint still supports, on which those rules run.
 [tasks."deps:install"]
-description = "Install the locked dev dependencies when the lockfile changed"
+description = "Install the locked dependencies when the lockfile changed"
 hide = true
 run = "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --ignore-scripts --no-audit --no-fund --loglevel=error"
+
+# package.json's `dependencies` are the packages esbuild bundles into main.js,
+# and `devDependencies` the tools that build and check it, which never reach
+# main.js. So this checks only what the plugin ships: an advisory against one
+# of those packages fails every CI run until the package is updated, while one
+# against a tool reaches the repository through Dependabot alerts instead. Not
+# in `qa:` or pre-commit: npm has no offline copy of the advisories to check
+# against. CI runs it on every pull request and on the weekly schedule.
+[tasks."deps:audit"]
+description = "Check the bundled npm dependencies against published advisories"
+run = "npm audit --omit=dev --audit-level=low"
 
 # Biome only formats; ESLint lints with Obsidian's own config
 # (eslint.config.mjs). tsc checks the plugin without Node's types, then the
