@@ -7,7 +7,7 @@
 
 Supersedes [0003](0003-fetch-pages-directly.md).
 0003 showed a link whose page cannot be fetched or read as Obsidian shows it without the plugin; a card is now drawn for it from what the line gives, so that every card fills what it lacks the same way, and a folder of bookmarks is drawn alike whatever each fetch returned.
-The rest of 0003 holds, and is carried here unchanged.
+The rest of 0003 holds and is carried here, with one more host: the site a page names as its canonical address, asked for a relative image or icon that does not load from the linked site.
 
 A card needs the page's title, description, image and icon.
 Services such as jsonlink, microlink and iframely return these for any URL, and to do so each is sent the URL, so every link made a card would reach a third party.
@@ -22,6 +22,7 @@ No metadata service receives the link.
 
 - The requests go to the linked page's site and the sites its redirects lead to, to the image and icon URLs the page names, which a card loads each time it is drawn, and, for a relative one that does not load from the linked site, to the site the page names as its canonical address.
 - An external favicon service is not part of this decision; whether to offer one, off by default, is decided by measuring, over a collection of real bookmarks, how many icons the pages themselves do not give.
+- A link answered with a type that is not HTML is not a failed fetch: its card is titled with the link's name, else the decoded file name at the end of the URL's path, and has an icon for its kind.
 - A link whose page cannot be fetched or read is still drawn as a card, titled with the link's name where the line gives one and otherwise untitled, showing its URL, with no description or image, and with an icon that tells a failed fetch from one still running.
 - The plugin does not present itself as a crawler through its User-Agent.
 

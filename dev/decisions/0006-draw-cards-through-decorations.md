@@ -13,16 +13,16 @@ CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did 
 - A probe build that replaced each marked link-only line with a widget was run on the Mac and the iPad on 2026-12-12:
   - The widget showed while the cursor was off the line, and the line's Markdown came back with the cursor on it.
   - A click or a tap on the widget opened the browser and never put the cursor on the line, and the arrow keys moved past it to the next line, reaching the line only on a note's first line.
-  - A button in the widget's corner that moved the cursor to the end of the line turned the card back into its Markdown, and on the iPad the editor menu then showed the line's items.
+  - A button in the widget's corner that moved the cursor to the end of the line turned the card back into its Markdown, and on the iPad the editor menu then showed the line's items; this settles what [0005](0005-toggle-from-the-editor-menu.md) left unchecked.
   - In Reading view, which does not render the comment, a Markdown post-processor read the line's `<!-- card -->` from the note's source through the section it was given, and replaced the marked links, as Obsidian points a plugin that changes Reading view to a post-processor ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), checked 2026-12-13); a probe on 2026-12-13 found the same on the Mac and the iPad in a note embedded in another, in Live Preview and Reading view, and on the Mac in a hover preview.
-- Obsidian's embedded PDF has a control named "Edit this block" for changing the embed's link ([PDFs](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-13).
+- Obsidian's embedded PDF has a control named "Edit this block" for changing the embed's link, the precedent for the card's corner button ([PDFs](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-13).
 - A right-click on a card on the Mac opens the editor menu for the cursor's line, not the card's (a probe build, 2026-12-13).
 - Obsidian draws a line that holds only an embed by replacing the whole line, its end included, while the cursor is off it, so a widget placed at the end of such a line is hidden (a probe build run on the Mac, 2026-12-13).
 - Cards a post-processor drew in a note embedded in another, in Live Preview, left both notes' text as it was, read from their files after the probe runs (Mac, 2026-12-13).
 
 ## Decision
 
-In Live Preview, a card for a line of the note being edited is a CodeMirror widget decoration that replaces the link's line while the cursor is off it, given to the editor through `registerEditorExtension`.
+In Live Preview, a card for a line of the note being edited is a CodeMirror block widget decoration that replaces the link's whole line while the cursor is off it, provided from a state field given to the editor through `registerEditorExtension`, since decorations a view plugin computes may not introduce block widgets ([CodeMirror reference, `EditorView.decorations`](https://codemirror.net/docs/ref/#view.EditorView%5Edecorations), checked 2026-12-13).
 The plugin never adds, moves or removes a node in the editor's lines itself.
 These cards behave as follows:
 
@@ -43,7 +43,9 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 
 ## Consequences
 
-- **Dependencies added**: `@codemirror/view` and `@codemirror/state`, which Obsidian supplies at run time; the plugin imports from them and bundles none of their code.
+- **Dependencies added**: `@codemirror/view`, `@codemirror/state`, and `@codemirror/language` for the syntax tree of the note's Markdown, which Obsidian supplies at run time ([the sample plugin's build](https://github.com/obsidianmd/obsidian-sample-plugin/blob/master/esbuild.config.mjs) leaves them out of the bundle); the plugin imports from them and bundles none of their code.
 - **Risks**:
   - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
   - The keys do not reach a card's line except on a note's first line, so editing a card's line takes the corner button, pressed by pointing; this shows to anyone editing notes from the keyboard alone.
+  - A later Obsidian release that opens the editor menu before a card's own handler runs would open it on a right-click on a card; this shows as a menu opening there.
+  - A context in which Obsidian gives the post-processor no section shows its marked links as plain links; this shows in that context on either device.
