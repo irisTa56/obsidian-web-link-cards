@@ -15,7 +15,12 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - A bare URL is never drawn as a card; the editor menu turns one into a titled link when it makes a card of it (R007).
   - Only an `http` or `https` URL makes a link; a link to a note in the vault, `obsidian://`, `mailto:` or `file:` shows as Obsidian shows it.
   - A link-only line holds the link and, at most, the marker, with nothing before the link, and stands in a paragraph at the note's top level; the plugin decides this by parsing the note's source, the same way in both views.
-    - A line Markdown puts in a list item, a quote or callout, a heading, a table or a code block is not one, including a line that continues the list item or quote above it with no blank line, or that a `---` or `===` below it makes a heading.
+    - A line Markdown puts in any of these blocks is not one:
+      - a list item, including a line that continues it with no blank line;
+      - a quote or callout, including a line that continues it with no blank line;
+      - a heading, including a line that a `---` or `===` below it makes one;
+      - a table;
+      - a code block.
     - Neither is a line in the frontmatter, a comment or a math block.
     - Obsidian draws these as Markdown does: it draws link-only lines that follow one another with no blank line as one paragraph holding their links, a line continuing a list item inside that item, one continuing a quote inside the quote, and one above `---` as a heading, in Reading view, and its editor marks the last two as a quote and a heading too (a probe build run on the Mac, 2026-12-13).
   - Source mode shows every line as written.
@@ -23,7 +28,14 @@ The user turns a line into a card and back from the editor, and a measurement ov
     - Only `http` and `https` links are paired, on either side, bare URLs and `<URL>` links included, since Reading view renders them as links too.
     - Where the two counts differ, or a pair's URLs differ, no link in that section is replaced.
     - Where Obsidian gives no section, which its API allows ([`getSectionInfo`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L5917-L5923), checked 2026-12-13), no line can be told, so the links show as Obsidian shows them.
-  - A bare URL, a link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
+  - Among the lines that show as Obsidian shows them without the plugin are:
+    - a bare URL;
+    - a link inside a sentence;
+    - a list item;
+    - a quote or callout line;
+    - a line inside a code block;
+    - a link-only line without the marker outside the chosen folders;
+    - an `![](URL)` embed.
 - **R002**: In a note under a folder chosen in the settings, every titled link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
   - Where a note is embedded in another or shown in a hover preview, the folder of the note the lines belong to decides, not that of the note showing it.
 - **R003**: A card takes one of two forms, chosen in the settings separately for marked lines and for the chosen folders' unmarked lines.
@@ -160,7 +172,18 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009.
   - In Live Preview and Reading view, the test note's marked `[name](URL)` shows as a full card titled with its name, and so does a marked line directly followed by a line of text, while a marked link whose name is empty or only an image shows as a full card with no title and its URL.
   - A marked link to a page whose description holds HTML shows that description as written, as text, in the full form.
-  - The same note's marked bare URL, inline link, list item, quoted link, link-only line inside a code block, link-only line inside a comment spanning lines, marked line directly under a list item or a quote line, marked line directly above `---`, unmarked link-only line and `![](URL)` embed show as without the plugin.
+  - Each of these lines of the same note shows as without the plugin:
+    - a marked bare URL;
+    - an inline link;
+    - a list item;
+    - a quoted link;
+    - a link-only line inside a code block;
+    - a link-only line inside a comment spanning lines;
+    - a marked line directly under a list item;
+    - a marked line directly under a quote line;
+    - a marked line directly above `---`;
+    - an unmarked link-only line;
+    - an `![](URL)` embed.
   - A note that embeds the test note shows its marked lines as cards too, in Live Preview and Reading view, and a tap on an embedded card opens the link, and both notes' text is unchanged after their cards draw.
   - A marked link to a host that does not resolve shows as a full card with its name, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
   - A marked link whose name holds markup or an escape shows the same plain-text title in both views.
