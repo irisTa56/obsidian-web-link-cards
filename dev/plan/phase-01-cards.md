@@ -10,10 +10,11 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 ## Requirements & Constraints
 
-- **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
+- **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view, in a note embedded in another and in a hover preview too ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Only an `http` or `https` URL makes a link; a link to a note in the vault, `obsidian://`, `mailto:` or `file:` shows as Obsidian shows it.
   - A link-only line holds the link and, at most, the marker, with nothing before the link, outside a code block, so a line that opens with a list bullet, `>`, `#` or a table's `|`, and any line inside a code block, is not one.
   - Source mode shows every line as written.
+  - Where Obsidian gives a post-processor no section, which its API allows ([`getSectionInfo`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L5917-L5923), checked 2026-12-13), the marker is read from the source of the note the element came from.
   - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
 - **R002**: In a note under a folder chosen in the settings, every link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
 - **R003**: A card takes one of two forms, chosen in the settings separately for marked lines and for the chosen folders' unmarked lines.
@@ -45,7 +46,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Its title is the link's name where the line gives one, and otherwise the file name at the end of the URL's path, decoded, and where the path ends without one, the card has no title.
   - It shows the URL as written, and no description or image, in either form.
 - **R011**: A link the plugin draws is always drawn as a card, and what a card lacks is filled the same way in both forms ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)).
-  - Where the page cannot be fetched or read, or its first fetch has not finished, the card's title is the link's name where the line gives one, and otherwise the card has no title and shows only its URL, with a generic link icon and no description or image.
+  - Where the page cannot be fetched or read, or its first fetch has not finished, the card's title is the link's name where the line gives one, and otherwise the card has no title and shows only its URL, with no description or image; its icon is a loading icon while the first fetch runs, and a broken-link icon once it has failed, whose tooltip gives the reason, such as a timeout or the HTTP status.
   - Where the page gives no title either, the card has no title, since the URL already shows below it.
   - Where it gives no description, the full form shows none below the list part, and where it gives no image, or names one that does not load, none on the right.
   - Where it gives no icon, both forms show the generic link icon, as R006 says.
@@ -80,7 +81,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Risk: the response does not say where the redirect landed ([`RequestUrlResponse`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7944-L7975), checked 2026-12-13), so a relative image or icon URL, and `/favicon.ico`, resolve against the URL as written; noticed by a link that redirects to another host showing a wrong or generic icon, or no image.
 - **A004**: `requestUrl` takes no timeout, so the 10-second limit is the plugin's own ([`RequestUrlParam`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7893), checked 2026-12-11).
   - Risk: a request past the limit keeps running in the background until Obsidian ends it, so a `GET` of a large file from a site that refuses `HEAD` is repeated whole each time the 15-minute failure memory lapses while the link is on screen; noticed by the iPad slowing or using data on a note with such a link.
-- **A005**: A widget that replaces a link-only line shows in Live Preview, and a post-processor can read a line's `<!-- card -->` from the note's source through the section it is given, though Reading view does not render comments. Source: a probe build run on the Mac and the iPad, 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
+- **A005**: A widget that replaces a link-only line shows in Live Preview, and a post-processor can read a line's `<!-- card -->` from the note's source through the section it is given, though Reading view does not render comments, in Reading view, in a note embedded in another in either view, and in a hover preview. Source: probe builds run on the Mac and the iPad, 2026-12-12 and 2026-12-13, the hover preview on the Mac only ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Risk: a later Obsidian release changes either, noticed by marked lines showing as plain links in that view.
 - **A006**: The cursor cannot be put on a line drawn as a card by a tap, nor by the keys except on a note's first line, and the card's corner button that moves it there makes the line's editor-menu items reachable on the iPad. Source: a probe build run on 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Risk: none to the plan while the button works; without it, a card's menu items cannot be reached.
@@ -124,7 +125,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005.
   - In Live Preview and Reading view, the test note's marked bare URL and marked `[name](URL)` show as full cards, titled as R004 says.
   - The same note's inline link, list item, quoted link, link-only line inside a code block, unmarked link-only line and `![](URL)` embed show as without the plugin.
-  - A marked link to a host that does not resolve shows as a full card with no title, its URL, a generic link icon and no description or image.
+  - A note that embeds the test note, in Live Preview and Reading view, and the test note's hover preview show its marked lines as cards too.
+  - A marked link to a host that does not resolve shows as a full card with no title, its URL, a broken-link icon whose tooltip gives the reason, and no description or image.
   - Source mode shows the note as written.
   - Check: unit tests classify lines and pick the title; the test note is opened on each device and compared with the list above.
 - **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007.

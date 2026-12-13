@@ -9,13 +9,14 @@ Obsidian's editor is CodeMirror 6, and Live Preview is that editor with the Mark
 CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did not make as the user's input.
 
 - An earlier prototype that added a link to the editor's DOM directly made CodeMirror write text into the note over and over, and the same prototype drawing through a decoration worked on the Mac and the iPad (notes kept from that prototype).
-- CodeMirror's widget decorations are its own way to put DOM that is not text into the editor ([CodeMirror reference, `WidgetType`](https://codemirror.net/docs/ref/#view.WidgetType), checked 2026-12-13), and Obsidian lets a plugin add them through `registerEditorExtension` ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), checked 2026-12-13).
+- CodeMirror draws DOM that is not text in the editor through widget decorations ([CodeMirror reference, `WidgetType`](https://codemirror.net/docs/ref/#view.WidgetType), checked 2026-12-13), and Obsidian lets a plugin add decorations through an editor extension given to `registerEditorExtension` ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), [Decorations](https://docs.obsidian.md/Plugins/Editor/Decorations), checked 2026-12-13).
 - A probe build that replaced each marked link-only line with a widget was run on the Mac and the iPad on 2026-12-12:
   - The widget showed while the cursor was off the line, and the line's Markdown came back with the cursor on it.
   - A click or a tap on the widget opened the browser and never put the cursor on the line, and the arrow keys moved past it to the next line, reaching the line only on a note's first line.
   - A button in the widget's corner that moved the cursor to the end of the line turned the card back into its Markdown, and on the iPad the editor menu then showed the line's items.
-  - In Reading view, which does not render the comment, a Markdown post-processor read the line's `<!-- card -->` from the note's source through the section it was given, and replaced the marked links, as Obsidian points a plugin that changes Reading view to a post-processor ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), checked 2026-12-13).
-- Obsidian gives an embedded PDF a control like the probe's corner button, named "Edit this block" ([PDFs](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-12).
+  - In Reading view, which does not render the comment, a Markdown post-processor read the line's `<!-- card -->` from the note's source through the section it was given, and replaced the marked links, as Obsidian points a plugin that changes Reading view to a post-processor ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), checked 2026-12-13); a probe on 2026-12-13 found the same in a note embedded in another, in Live Preview and Reading view, and in a hover preview on the Mac.
+- Obsidian's embedded PDF has a control named "Edit this block" for changing the embed's link ([PDFs](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-13).
+- A right-click on a card on the Mac opens the editor menu for the cursor's line, not the card's (a probe build, 2026-12-13).
 - Obsidian draws a line that holds only an embed by replacing the whole line, its end included, while the cursor is off it, so a widget placed at the end of such a line is hidden (the same earlier prototype).
 
 ## Decision
@@ -23,9 +24,10 @@ CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did 
 In Live Preview, a card is a CodeMirror widget decoration that replaces the link's line while the cursor is off it, given to the editor through `registerEditorExtension`.
 The plugin never adds, moves or removes a node in the editor's DOM itself.
 
-- The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown, as "Edit this block" does for an embedded PDF.
+- The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown.
+- A right-click on a card opens no menu, so that no menu's items act on another line.
 - A click or a tap anywhere else on the card opens the link.
-- Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch.
+- Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch; where Obsidian gives it no section, it reads the marker from the source of the note the element came from.
 
 ## Rejected alternatives
 
