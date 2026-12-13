@@ -6,7 +6,7 @@
 ## Context
 
 Supersedes [0003](0003-fetch-pages-directly.md).
-0003 showed a link whose page cannot be fetched or read as Obsidian shows it without the plugin; a card is now drawn for it from what the line gives, so that every card fills what it lacks the same way, and a folder of bookmarks is drawn alike whatever each fetch returned.
+0003 showed a link whose page cannot be fetched or read as Obsidian shows it without the plugin; a card is now drawn for it from what the line gives, so that every card fills what it lacks the same way, and a folder of bookmarks is drawn alike whatever each fetch returned (a preference).
 The rest of 0003 holds and is carried here, with one more host: the site a page names as its canonical address, asked for a relative image or icon that does not load from the linked site.
 
 A card needs the page's description, image and icon, and making a card of a bare URL needs its title.
@@ -30,7 +30,7 @@ No metadata service receives the link.
 
 - **A metadata API such as microlink, which Link Embed falls back to by default ([`src/settings.ts`](https://github.com/Seraphli/obsidian-link-embed/blob/9912832/src/settings.ts#L44-L45), checked 2026-12-11)**: every carded URL would be sent to it.
 - **A crawler's User-Agent, such as a social network's link-preview bot**: it misstates who is fetching.
-- **Showing a link whose page cannot be fetched as Obsidian shows it without the plugin**, as 0003 did: a folder of bookmarks would mix cards with plain links, by whatever each fetch happened to return.
+- **Showing a link whose page cannot be fetched as Obsidian shows it without the plugin**, as 0003 did: a folder of bookmarks would mix cards with plain links, by whatever each fetch happened to return, where cards drawn alike are preferred.
 
 ## Consequences
 
