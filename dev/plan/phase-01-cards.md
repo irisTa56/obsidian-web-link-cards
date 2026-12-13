@@ -12,7 +12,6 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Only an `http` or `https` URL makes a link; a link to a note in the vault, `obsidian://`, `mailto:` or `file:` shows as Obsidian shows it.
-  - A `[name](URL)` whose name is the URL as written counts as a bare URL, with no name, since the card already shows the URL.
   - A link-only line holds the link and, at most, the marker, with nothing before the link, outside a code block, so a line that opens with a list bullet, `>`, `#` or a table's `|`, and any line inside a code block, is not one.
   - Source mode shows every line as written.
   - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
@@ -31,7 +30,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
     - Both leave the rest of the line as it was.
     - Both depend on the marker only, not on the folders, so in a chosen folder they switch the line between the two forms R003 gives.
   - Fetching again: on a line with the marker or in a chosen folder, an item that fetches the card again, whether or not its last fetch succeeded, without waiting out a remembered failure.
-  - On the Mac, a right-click on a card opens a menu of the plugin's own with these items for that card's line, leaving the cursor where it is.
+  - On the Mac, a right-click on a card opens no menu, since the editor menu it would open acts on the cursor's line rather than the card's; the card's line is reached through its corner button.
 - **R008**: A card's content is fetched as [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) sets out, from the linked page through `requestUrl`, with no metadata service; the image and icon URLs the page names are loaded by the card as images ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
   - A `HEAD` request comes first, and the body is fetched only where its `Content-Type` is HTML; where the site answers `HEAD` with an HTTP error, a `GET` is sent as for HTML, while a `HEAD` that times out or cannot connect fails the fetch.
   - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
@@ -86,7 +85,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **A006**: The cursor cannot be put on a line drawn as a card by a tap, nor by the keys except on a note's first line, and the card's corner button that moves it there makes the line's editor-menu items reachable on the iPad. Source: a probe build run on 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Risk: none to the plan while the button works; without it, a card's menu items cannot be reached.
 - **A007**: `requestUrl` sends a `HEAD` request and hands back its status and `Content-Type` with no body, on the Mac and the iPad. Source: a probe build run on two PDF links and an HTML page, 2026-12-13.
-- **A008**: On the Mac, a card can open a menu of its own on a right-click, leaving the cursor where it is; moving the cursor to the card's line on the right-click instead turned the card back into Markdown and opened no menu. Source: a probe build run on the Mac, 2026-12-13.
+- **A008**: On the Mac, a right-click on a card opens the editor menu for the cursor's line, not the card's, and a handler on the card that stops the event keeps that menu from opening. Source: probe builds run on the Mac, 2026-12-13.
 
 ## Decisions
 
@@ -137,7 +136,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
   - Check: each card of the test note is tapped on the Mac and the iPad, and on a card that is not on the note's first line the button is pressed and the line's Markdown shows with the cursor on it.
 - **The editor menu toggles cards on the Mac and the iPad, changing only the marker** — verifies R007, A001, A008.
-  - Check: unit tests rewrite lines, a line inside a code block among them, and compare the result with the expected text; each item is used once on each device, reaching a card's line through its button, right-clicking a card on the Mac while the cursor sits on another link-only line, and fetching again a link that failed while the device was offline, and the line's text is compared before and after.
+  - Check: unit tests rewrite lines, a line inside a code block among them, and compare the result with the expected text; each item is used once on each device, reaching a card's line through its button, right-clicking a card on the Mac while the cursor sits on another link-only line and seeing no menu open, and fetching again a link that failed while the device was offline, and the line's text is compared before and after.
 - **Fetching reaches only the hosts [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) names, fetches no body for a link whose `HEAD` answers with a type that is not HTML, and gives up after 10 seconds** — verifies R008, A003, A004.
   - Check: unit tests give the fetcher a fake `requestUrl` and assert the requests it is asked for on sample pages and files, and that a request that never answers fails after the limit.
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
