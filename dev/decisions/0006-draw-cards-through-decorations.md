@@ -8,7 +8,7 @@
 Obsidian's editor is CodeMirror 6, and Live Preview is that editor with the Markdown rendered in place.
 CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did not make as the user's input.
 
-- An earlier prototype that added a link to the editor's DOM directly made CodeMirror write text into the note over and over, and the same prototype drawing through a decoration worked on the Mac and the iPad (notes kept from that prototype).
+- A node appended straight into a line's DOM in the editor was written into the note by CodeMirror (a probe build run on the Mac, 2026-12-13).
 - CodeMirror draws DOM that is not text in the editor through widget decorations ([CodeMirror reference, `WidgetType`](https://codemirror.net/docs/ref/#view.WidgetType), checked 2026-12-13), and Obsidian lets a plugin add decorations through an editor extension given to `registerEditorExtension` ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), [Decorations](https://docs.obsidian.md/Plugins/Editor/Decorations), checked 2026-12-13).
 - A probe build that replaced each marked link-only line with a widget was run on the Mac and the iPad on 2026-12-12:
   - The widget showed while the cursor was off the line, and the line's Markdown came back with the cursor on it.
@@ -17,7 +17,7 @@ CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did 
   - In Reading view, which does not render the comment, a Markdown post-processor read the line's `<!-- card -->` from the note's source through the section it was given, and replaced the marked links, as Obsidian points a plugin that changes Reading view to a post-processor ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), checked 2026-12-13); a probe on 2026-12-13 found the same in a note embedded in another, in Live Preview and Reading view, and in a hover preview on the Mac.
 - Obsidian's embedded PDF has a control named "Edit this block" for changing the embed's link ([PDFs](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-13).
 - A right-click on a card on the Mac opens the editor menu for the cursor's line, not the card's (a probe build, 2026-12-13).
-- Obsidian draws a line that holds only an embed by replacing the whole line, its end included, while the cursor is off it, so a widget placed at the end of such a line is hidden (the same earlier prototype).
+- Obsidian draws a line that holds only an embed by replacing the whole line, its end included, while the cursor is off it, so a widget placed at the end of such a line is hidden (a probe build run on the Mac, 2026-12-13).
 
 ## Decision
 
@@ -28,11 +28,11 @@ The plugin never adds, moves or removes a node in the editor's DOM itself.
 - A right-click on a card opens no menu, so that no menu's items act on another line.
 - On a card whose fetch failed, a tap or a click on its broken-link icon shows the failure's reason instead of opening the link.
 - A click or a tap anywhere else on the card opens the link.
-- Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch; where Obsidian gives it no section, it reads the marker from the source of the note the element came from.
+- Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch; it pairs the links of the section Obsidian gives it with the rendered links in order, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
 
 ## Rejected alternatives
 
-- **Adding the card to the editor's DOM after Obsidian renders the line**: this is what wrote text into the note in the prototype.
+- **Adding the card to the editor's DOM after Obsidian renders the line**: CodeMirror writes such a node into the note, as the probe showed.
 - **Keeping the line's Markdown visible and drawing the card below it**: the cursor reaches the line as any other, but every card shows its link twice, and a folder of bookmarks takes twice the height.
 - **Letting the arrow keys stop on the card's line**: it does not reach the line by a tap, which the iPad needs.
 
