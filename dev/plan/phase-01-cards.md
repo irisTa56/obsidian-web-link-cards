@@ -16,14 +16,14 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
 - **R002**: In a note under a folder chosen in the settings, every link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
 - **R003**: A card takes one of two forms, chosen in the settings separately for marked lines and for the chosen folders' unmarked lines.
-  - The full form shows the title, the description and the URL, with the page's image on the right.
   - The list form shows the page's icon on the left, then the title and the URL, with no description and no image.
+  - The full form extends the list form: the same icon, title and URL, the description below them, and the page's image on the right of both.
   - Both show the URL as written, not only its host, cut at its end to fit one line.
   - Marked lines default to the full form, and the chosen folders to the list form.
   - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
 - **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except, in Live Preview, on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
-- **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, the list form shows a generic link icon in its place.
+- **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, both forms show a generic link icon in its place.
 - **R007**: The editor menu offers these items on the cursor's line where it is a link-only line ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
   - Adding and removing the marker: on a line without the marker, an item that adds a space and `<!-- card -->` at the line's end, and on a line with it, an item that removes the marker and the space before it.
     - Both leave the rest of the line as it was.
@@ -45,8 +45,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **R011**: A link the plugin draws is always drawn as a card, and what a card lacks is filled the same way in both forms ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)).
   - Where the page cannot be fetched or read, or its first fetch has not finished, the card's title is the link's name where the line gives one, and otherwise the URL, with a generic link icon and no description or image.
   - Where the page gives no title, the URL is the title.
-  - Where it gives no image, the full form shows none and ends at the description.
-  - Where it gives no icon, the list form shows the generic link icon, as R006 says.
+  - Where it gives no description, the full form shows none below the list part, and where it gives no image, none on the right.
+  - Where it gives no icon, both forms show the generic link icon, as R006 says.
 - **R012**: Whether to offer an external favicon service is decided by measuring for how many hosts of a collection of real bookmarks the plugin fails to get an icon from the page directly, and how many of those Google's s2 service would have answered.
   - The measurement runs from a development build of the plugin on the Mac, fetching each page through `requestUrl` and loading its icons as images, as the cards do, on a list of the collection's URLs put in the vault, since a script outside Obsidian would present a different client to the sites.
   - The measurement's code is left out of the plugin's own build, so the plugin never contacts s2 unless the service is built.
