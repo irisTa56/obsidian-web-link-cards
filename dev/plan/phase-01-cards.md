@@ -73,7 +73,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Each failure is recorded with its reason, such as DNS, a timeout, HTTP 403, 429 or 503, a bot challenge, or an icon that does not load as an image.
   - Only the failed hosts approved after the list of them is read are sent to s2.
   - The decision, with the shares behind it, is recorded in an ADR, which gives shares only, not the hosts or their counts, and says they were measured on the Mac.
-  - If the service is built, it is asked only for a host the plugin failed on, it is off by default, and the README names it and what it is sent.
+  - If the service is built, it is asked only for a host the plugin failed on, it is off by default, and the README names it, the host it redirects to, and what each is sent.
 - **R013**: The README says which hosts the plugin contacts and why, as Obsidian's developer policies ask of a listed plugin ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)), and how to open the editor menu on mobile ([0005](../decisions/0005-toggle-from-the-editor-menu.md)).
 - **R014**: The plugin runs on desktop and mobile, so it calls no Node or Electron API.
 - **R015**: `mise run pre-commit` and CI type-check, lint, check the formatting of and run the unit tests over the plugin's code, besides the checks they already run; each of these CI jobs is a required check of the main branch's ruleset, and both pass on the phase's last commit.
@@ -183,7 +183,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Check: on the iPad, the test note is opened, Obsidian is closed, airplane mode is turned on, and the note is reopened, showing the cards' text, with or without their images; after the cache is cleared with airplane mode still on, the cards show only the link's name and URL.
 - **The decision on an external favicon service is recorded with the shares behind it, and the README says which hosts the plugin contacts** — verifies R012, R013.
   - Check: an ADR gives, over the hosts of the collection, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon; where the service is not built, the plugin's own `main.js` holds no s2 host.
-  - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0007 names (the linked sites, the sites their redirects lead to, the hosts of the images and icons the pages name, and the site a page names as its canonical address), and, if the service is built, s2 with what it is sent, and that service's setting is off on a fresh install.
+  - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0007 names (the linked sites, the sites their redirects lead to, the hosts of the images and icons the pages name, and the site a page names as its canonical address), and, if the service is built, s2 and the host it redirects to, with what each is sent, and that service's setting is off on a fresh install.
 - **The checks pass** — verifies R015.
   - Check: `mise run pre-commit` and a CI job each run the type-check, the lint, the format check and a non-empty unit-test suite, the CI jobs are required checks for the main branch, and both pass on the phase's last commit.
 

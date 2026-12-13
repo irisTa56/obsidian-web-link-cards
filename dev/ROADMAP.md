@@ -15,7 +15,7 @@ Web Link Cards draws a card for each titled link the note marks, and for every l
 - What a card shows comes from the linked page itself, and no link is sent to a metadata service [0007].
   - An external favicon service, off by default, is offered only if a measurement over a collection of real bookmarks shows it would find icons the page itself does not give.
 - What a card shows is kept on each device, its image as an address loaded when the card is drawn, so a card shows again without fetching the page, and none of it travels through the vault's sync [0004].
-- Pasting a URL on an empty line offers to turn it into a titled link, a card, or both.
+- Pasting a URL on an empty line offers to turn it into a titled link, marked as a card or not.
 
 ## Non-goals
 
@@ -27,7 +27,7 @@ Web Link Cards draws a card for each titled link the note marks, and for every l
 ## Phases
 
 - **Phase 01: Cards for marked links and bookmark folders**: marked links and the titled link-only lines of chosen folders show as cards, toggled from the editor — [plan](plan/phase-01-cards.md), in progress
-- **Paste suggestions**: pasting a URL offers the titled link and the card.
+- **Paste suggestions**: pasting a URL offers the titled link, marked as a card or not.
 
 Cards for marked links and bookmark folders comes first, and Paste suggestions follows it.
 
