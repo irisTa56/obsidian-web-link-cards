@@ -17,7 +17,7 @@ Services such as jsonlink, microlink and iframely return these for any URL, and 
 
 ## Decision
 
-The plugin fetches the linked page with `requestUrl` and reads its Open Graph tags and `<title>`.
+The plugin fetches the linked page with `requestUrl` and reads the card's content and the title from the page's own tags, such as its Open Graph tags and `<title>`.
 No metadata service receives the link.
 
 - The requests go to the linked page's site and the sites its redirects lead to, to the image and icon URLs the page names, which a card loads each time it is drawn, and, for a relative one that does not load from the linked site, to the site the page names as its canonical address.
