@@ -23,6 +23,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Marked lines default to the full form, and the chosen folders to the list form.
   - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
 - **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
+  - A name that is the link's URL as written counts as no name, since the card already shows the URL.
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except, in Live Preview, on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, both forms show a generic link icon in its place.
 - **R007**: The editor menu offers these items on the cursor's line where it is a link-only line ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
@@ -34,7 +35,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **R008**: A card's content is fetched as [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) sets out, from the linked page through `requestUrl`, with no metadata service; the image and icon URLs the page names are loaded by the card as images ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
   - A `HEAD` request comes first, and the body is fetched only where its `Content-Type` is HTML; where the site answers `HEAD` with an HTTP error, a `GET` is sent as for HTML, while a `HEAD` that times out or cannot connect fails the fetch.
   - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
-  - A request that takes longer than 10 seconds counts as failed; the limit applies to the `HEAD` and the `GET` each.
+  - A request that takes longer than 10 seconds counts as failed; the limit applies to the `HEAD` and the `GET` each, and counts from when the request is sent, not while it waits behind other cards' fetches.
 - **R009**: What is fetched is cached per device in IndexedDB and drawn from there ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
   - An entry is keyed by its URL without the fragment and without tracking parameters such as `utm_*`, keeping the parameters that pick the content.
   - An entry older than seven days is refetched in the background while the card shows the cached one.
