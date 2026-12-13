@@ -26,6 +26,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except, in Live Preview, on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, both forms show a generic link icon in its place.
 - **R007**: The editor menu offers these items on the cursor's line where it is a link-only line ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
+  - A right-click on a card on the Mac opens the menu for that card's line, wherever the cursor is.
   - Adding and removing the marker: on a line without the marker, an item that adds a space and `<!-- card -->` at the line's end, and on a line with it, an item that removes the marker and the space before it.
     - Both leave the rest of the line as it was.
     - Both depend on the marker only, not on the folders, so in a chosen folder they switch the line between the two forms R003 gives.
@@ -135,7 +136,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
   - Check: each card of the test note is tapped on the Mac and the iPad, and on a card that is not on the note's first line the button is pressed and the line's Markdown shows with the cursor on it.
 - **The editor menu toggles cards on the Mac and the iPad, changing only the marker** — verifies R007, A001.
-  - Check: unit tests rewrite lines, a line inside a code block among them, and compare the result with the expected text; each item is used once on each device, reaching a card's line through its button and fetching again a link that failed while the device was offline, and the line's text is compared before and after.
+  - Check: unit tests rewrite lines, a line inside a code block among them, and compare the result with the expected text; each item is used once on each device, reaching a card's line through its button, right-clicking a card on the Mac while the cursor sits on another link-only line, and fetching again a link that failed while the device was offline, and the line's text is compared before and after.
 - **Fetching reaches only the hosts [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) names, fetches no body for a link whose `HEAD` answers with a type that is not HTML, and gives up after 10 seconds** — verifies R008, A003, A004.
   - Check: unit tests give the fetcher a fake `requestUrl` and assert the requests it is asked for on sample pages and files, and that a request that never answers fails after the limit.
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
