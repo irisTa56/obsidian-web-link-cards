@@ -38,7 +38,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **R008**: A card's content is fetched as [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) sets out, from the linked page through `requestUrl`, with no metadata service; the image and icon URLs the page names are loaded by the card as images ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
   - A `HEAD` request comes first, and the body is fetched only where its `Content-Type` is HTML, meaning `text/html` or `application/xhtml+xml`; where the site answers `HEAD` with an HTTP error or with no `Content-Type`, a `GET` is sent as for HTML, while a `HEAD` that times out or cannot connect fails the fetch.
   - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
-  - What a page gives is drawn as text only, never as HTML or Markdown, and an image or icon URL is loaded only where it is `http` or `https`, since a desktop plugin runs with Node's access to the machine.
+  - What a page gives is drawn as text only, never as HTML or Markdown, and an image or icon URL is loaded only where it is `http`, `https` or a `data:` image, since a desktop plugin runs with Node's access to the machine and other schemes such as `file:` reach it.
   - A request that takes longer than 10 seconds counts as failed; the limit applies to the `HEAD` and the `GET` each, and counts from when the request is sent, not while it waits behind other cards' fetches.
 - **R009**: What is fetched is cached per device in IndexedDB and drawn from there ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
   - An entry is keyed by its URL without the fragment and without tracking parameters such as `utm_*`, keeping the parameters that pick the content.
@@ -123,6 +123,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **obsidian**: the API's type definitions, from npm; Obsidian supplies the module at run time.
 - **@codemirror/view and @codemirror/state**: the editor's modules, installed as the obsidian package's peers at the versions it pins; Obsidian supplies them at run time.
+- **@codemirror/language**: the syntax tree of the note's Markdown, which R001's line rules read in Live Preview; it is not among the obsidian package's peers, so it is installed at a release whose own `@codemirror/state` and `@codemirror/view` ranges the pinned versions satisfy (6.13.1 asks `^6.0.0` and `^6.23.0`, read 2026-12-13); Obsidian supplies it at run time.
 - **esbuild**: bundles `src/` into `main.js`.
 - **typescript**: type-checks `src/` with `tsc`, held below 6.1 because typescript-eslint supports no later release (its peer range `>=4.8.4 <6.1.0`, read 2026-12-12).
 - **eslint, typescript-eslint and eslint-plugin-obsidianmd**: the lint, as above.
