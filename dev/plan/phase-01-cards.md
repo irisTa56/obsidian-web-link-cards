@@ -12,6 +12,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Only an `http` or `https` URL makes a link; a link to a note in the vault, `obsidian://`, `mailto:` or `file:` shows as Obsidian shows it.
+  - A `[name](URL)` whose name is the URL as written counts as a bare URL, with no name, since the card already shows the URL.
   - A link-only line holds the link and, at most, the marker, with nothing before the link, outside a code block, so a line that opens with a list bullet, `>`, `#` or a table's `|`, and any line inside a code block, is not one.
   - Source mode shows every line as written.
   - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
@@ -23,7 +24,6 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Marked lines default to the full form, and the chosen folders to the list form.
   - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
 - **R004**: The card's title is the link's name where the line gives one, and otherwise the page's `og:title`, and otherwise its `<title>` ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md)).
-  - A name that is the link's URL as written counts as no name, since the card already shows the URL.
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except, in Live Preview, on the card's corner button, which puts the cursor on the card's line and so shows its Markdown ([0006](../decisions/0006-draw-cards-through-decorations.md)).
 - **R006**: The page's icon is the largest the page declares, among `<link rel="icon">` and `apple-touch-icon`, and `/favicon.ico` where it declares none; where none of these yields an image, both forms show a generic link icon in its place.
 - **R007**: The editor menu offers these items on the cursor's line where it is a link-only line ([0005](../decisions/0005-toggle-from-the-editor-menu.md)):
@@ -43,7 +43,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - At most 2,000 entries are kept, dropping the least recently used.
   - The settings have a button that clears the cache on that device.
 - **R010**: A link whose `Content-Type` is not HTML shows as a card with an icon for its kind, such as a document for a PDF, an image, a video, or a file for the rest, taken from Obsidian's built-in icons ([`setIcon`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L8245-L8248)).
-  - Its title is the link's name where the line gives one, and otherwise the file name at the end of the URL's path.
+  - Its title is the link's name where the line gives one, and otherwise the file name at the end of the URL's path, decoded, and where the path ends without one, the card has no title.
   - It shows the URL as written, and no description or image, in either form.
 - **R011**: A link the plugin draws is always drawn as a card, and what a card lacks is filled the same way in both forms ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)).
   - Where the page cannot be fetched or read, or its first fetch has not finished, the card's title is the link's name where the line gives one, and otherwise the card has no title and shows only its URL, with a generic link icon and no description or image.

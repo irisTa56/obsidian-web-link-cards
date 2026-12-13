@@ -38,3 +38,4 @@ The plugin never adds, moves or removes a node in the editor's DOM itself.
 - **Dependencies added**: `@codemirror/view` and `@codemirror/state`, which Obsidian supplies at run time; the plugin imports from them and bundles none of their code.
 - **Risks**:
   - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
+  - The keys do not reach a card's line except on a note's first line, so editing a card's line takes the corner button, pressed by pointing; this shows to anyone editing notes from the keyboard alone.
