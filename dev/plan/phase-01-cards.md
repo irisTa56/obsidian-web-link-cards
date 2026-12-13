@@ -38,7 +38,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Adding and removing the marker: on a line that holds only a titled link, an item that adds a space and `<!-- card -->` at the line's end where it has no marker, and one that removes the marker and the space before it where it has one.
     - Both leave the rest of the line as it was.
     - Both depend on the marker only, not on the folders, so in a chosen folder they switch the line between the two forms R003 gives.
-  - Fetching again: on a line drawn as a card, an item that fetches the card again, whether or not its last fetch succeeded, without waiting out a remembered failure; where that fetch fails, a notice gives the reason, whatever the cache holds.
+  - Fetching again: on a line R001 or R002 makes a card, an item that fetches the card again, whether or not its last fetch succeeded, without waiting out a remembered failure; where that fetch fails, a notice gives the reason, whatever the cache holds.
 - **R008**: A card's content is fetched as [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) sets out, from the linked page through `requestUrl`, with no metadata service; the image and icon URLs the page names are loaded by the card as images ([0004](../decisions/0004-cache-in-per-device-indexeddb.md)).
   - A `HEAD` request comes first, and the body is fetched only where its `Content-Type` is HTML, meaning `text/html` or `application/xhtml+xml`; where the site answers `HEAD` with an HTTP error or with no `Content-Type`, a `GET` is sent as for HTML, while a `HEAD` that times out or cannot connect fails the fetch.
   - The whole page is read, with no limit on its size, and only its `<head>` is parsed.
@@ -127,7 +127,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **obsidian**: the API's type definitions, from npm; Obsidian supplies the module at run time.
 - **@codemirror/view and @codemirror/state**: the editor's modules, installed as the obsidian package's peers at the versions it pins; Obsidian supplies them at run time.
-- **@lezer/markdown**: parses the note to decide which lines are link-only; bundled into `main.js` with the `@lezer/common` it builds on, rather than taking Obsidian's copy, so its version is the one the tests ran against, since the trees it makes are never handed to the editor.
+- **@lezer/markdown**: parses the note to decide which lines are link-only; bundled into `main.js` with the `@lezer/*` packages it depends on, rather than taking Obsidian's copy, so its version is the one the tests ran against, since the trees it makes are never handed to the editor.
 - **esbuild**: bundles `src/` into `main.js`.
 - **typescript**: type-checks `src/` with `tsc`, held below 6.1 because typescript-eslint supports no later release (its peer range `>=4.8.4 <6.1.0`, read 2026-12-12).
 - **eslint, typescript-eslint and eslint-plugin-obsidianmd**: the lint, as above.
