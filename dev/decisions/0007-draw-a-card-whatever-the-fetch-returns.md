@@ -20,7 +20,7 @@ Services such as jsonlink, microlink and iframely return these for any URL, and 
 The plugin fetches the linked page with `requestUrl` and reads its Open Graph tags and `<title>`.
 No metadata service receives the link.
 
-- The requests go to the linked page's site and the sites its redirects lead to, to the image and icon URLs the page names, which a card loads each time it is drawn.
+- The requests go to the linked page's site and the sites its redirects lead to, to the image and icon URLs the page names, which a card loads each time it is drawn, and, for a relative one that does not load from the linked site, to the site the page names as its canonical address.
 - An external favicon service is not part of this decision; whether to offer one, off by default, is decided by measuring, over a collection of real bookmarks, how many icons the pages themselves do not give.
 - A link whose page cannot be fetched or read is still drawn as a card, titled with the link's name where the line gives one and otherwise untitled, showing its URL, with no description or image, and with an icon that tells a failed fetch from one still running.
 - The plugin does not present itself as a crawler through its User-Agent.
