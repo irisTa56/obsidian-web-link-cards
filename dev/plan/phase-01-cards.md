@@ -11,6 +11,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 ## Requirements & Constraints
 
 - **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
+  - Only an `http` or `https` URL makes a link; a link to a note in the vault, `obsidian://`, `mailto:` or `file:` shows as Obsidian shows it.
   - A link-only line holds the link and, at most, the marker, with nothing before the link, outside a code block, so a line that opens with a list bullet, `>`, `#` or a table's `|`, and any line inside a code block, is not one.
   - Source mode shows every line as written.
   - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
@@ -56,7 +57,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - If the service is built, it is asked only for a host the plugin failed on, it is off by default, and the README names it and what it is sent.
 - **R013**: The README says which hosts the plugin contacts and why, as Obsidian's developer policies ask of a listed plugin ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)), and how to open the editor menu on mobile ([0005](../decisions/0005-toggle-from-the-editor-menu.md)).
 - **R014**: The plugin runs on desktop and mobile, so it calls no Node or Electron API.
-- **R015**: `mise run pre-commit` and CI type-check, lint, check the formatting of and run the unit tests over the plugin's code, besides the checks they already run, and both pass on the phase's last commit.
+- **R015**: `mise run pre-commit` and CI type-check, lint, check the formatting of and run the unit tests over the plugin's code, besides the checks they already run; each of these CI jobs is a required check of the main branch's ruleset, and both pass on the phase's last commit.
 
 ### Out of scope
 
