@@ -14,3 +14,6 @@ node_modules/
 
 # The bundle esbuild writes; it is built, never committed.
 main.js
+
+# The developer's own settings, such as WEB_LINK_CARDS_VAULT.
+mise.local.toml

@@ -17,7 +17,6 @@ const context = await esbuild.context({
   target: "es2021",
   logLevel: "info",
   sourcemap: watch ? "inline" : false,
-  treeShaking: true,
   outfile: "main.js",
 });
 
