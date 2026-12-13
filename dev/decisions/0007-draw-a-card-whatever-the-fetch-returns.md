@@ -22,8 +22,8 @@ No metadata service receives the link.
 
 - The requests go to the linked page's site and the sites its redirects lead to, to the image and icon URLs the page names, which a card loads each time it is drawn, and, for a relative one that does not load from the linked site, to the site the page names as its canonical address.
 - An external favicon service is not part of this decision; whether to offer one, off by default, is decided by measuring, over a collection of real bookmarks, how many icons the pages themselves do not give.
-- A link answered with a type that is not HTML is not a failed fetch: its card is titled with the link's name, else the decoded file name at the end of the URL's path, and has an icon for its kind.
-- A link whose page cannot be fetched or read is still drawn as a card, titled with the link's name where the line gives one and otherwise untitled, showing its URL, with no description or image, and with an icon that tells a failed fetch from one still running.
+- A link answered with a type that is not HTML is not a failed fetch: its card is titled with the link's name and has an icon for its kind.
+- A link whose page cannot be fetched or read is still drawn as a card, titled with the link's name, showing its URL, with no description or image, and with an icon that tells a failed fetch from one still running.
 - The plugin does not present itself as a crawler through its User-Agent.
 
 ## Rejected alternatives
@@ -36,5 +36,5 @@ No metadata service receives the link.
 
 - **Dependencies added**: none.
 - **Risks**:
-  - A site that blocks requests without a browser's signature, such as one behind a bot challenge, shows as a card with only its URL, and the link's name where the line gives one; this shows in the share of such cards among the links of a bookmark collection.
+  - A site that blocks requests without a browser's signature, such as one behind a bot challenge, shows as a card with only the link's name and URL; this shows in the share of such cards among the links of a bookmark collection.
   - A site may also answer a request from a mobile device with a different, more generic page, which is not checked; this shows as a card with a generic title on the iPad or iPhone.

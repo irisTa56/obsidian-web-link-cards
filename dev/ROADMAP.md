@@ -9,7 +9,7 @@ Web Link Cards draws a card for each link the note marks, and for every line hol
 
 ## Scope
 
-- A link is shown as a card only where the user asks for it, and the note stays readable without the plugin [0001].
+- A link is shown as a card only where the user asks for it, and the note stays readable without the plugin [0008].
 - Every line holding only a link in a folder the user chooses, such as one for bookmarks, is shown as a card without marking each one [0002].
 - The user can turn a link into a card, or back, from the editor on the Mac, the iPad and the iPhone [0005].
 - What a card shows comes from the linked page itself, and no link is sent to a metadata service [0007].
@@ -32,6 +32,7 @@ Web Link Cards draws a card for each link the note marks, and for every line hol
 Cards for marked links and bookmark folders comes first, and Paste suggestions follows it.
 
 [0001]: decisions/0001-mark-cards-with-a-trailing-comment.md
+[0008]: decisions/0008-card-only-titled-links.md
 [0002]: decisions/0002-card-folders-chosen-in-settings.md
 [0004]: decisions/0004-cache-in-per-device-indexeddb.md
 [0005]: decisions/0005-toggle-from-the-editor-menu.md

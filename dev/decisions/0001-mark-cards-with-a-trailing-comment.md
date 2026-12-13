@@ -1,6 +1,6 @@
 # 0001. A trailing `<!-- card -->` comment marks a link as a card
 
-- Status: Accepted
+- Status: Superseded by [0008](0008-card-only-titled-links.md)
 - Date: 2026-12-12
 
 ## Context
