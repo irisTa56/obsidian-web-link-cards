@@ -12,7 +12,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **R001**: A line that holds only a link, as a bare URL or as `[name](URL)`, followed by `<!-- card -->`, shows as a card in Live Preview while the cursor is off the line, and in Reading view, in a note embedded in another and in a hover preview too ([0001](../decisions/0001-mark-cards-with-a-trailing-comment.md), [0006](../decisions/0006-draw-cards-through-decorations.md)).
   - Only an `http` or `https` URL makes a link; a link to a note in the vault, `obsidian://`, `mailto:` or `file:` shows as Obsidian shows it.
-  - A link-only line holds the link and, at most, the marker, with nothing before the link, outside a code block, so a line that opens with a list bullet, `>`, `#` or a table's `|`, and any line inside a code block, is not one.
+  - A link-only line holds the link and, at most, the marker, with nothing before the link, outside any block Obsidian does not draw as text, so a line that opens with a list bullet, `>`, `#` or a table's `|`, and any line inside a code block, a comment spanning lines (`%%` or `<!-- -->`), the frontmatter or a `$$` math block, is not one.
   - Source mode shows every line as written.
   - In Reading view, a link is replaced only where it stands alone between line breaks in its paragraph, and the line it comes from is one R001 or R002 makes a card: the post-processor finds that line in the section Obsidian gives it, and where Obsidian gives none, which its API allows ([`getSectionInfo`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L5917-L5923), checked 2026-12-13), in the whole source of the note it names ([`sourcePath`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L5896-L5900), "the path to the associated file", checked 2026-12-13), where every link-only line holding the URL must be one.
   - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
@@ -130,7 +130,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009.
   - In Live Preview and Reading view, the test note's marked bare URL and marked `[name](URL)` show as full cards, titled as R004 says.
-  - The same note's inline link, list item, quoted link, link-only line inside a code block, unmarked link-only line and `![](URL)` embed show as without the plugin.
+  - The same note's inline link, list item, quoted link, link-only line inside a code block, link-only line inside a comment spanning lines, unmarked link-only line and `![](URL)` embed show as without the plugin.
   - A note that embeds the test note shows its marked lines as cards too, in Live Preview and Reading view, and so does the test note's hover preview on the Mac.
   - A marked link to a host that does not resolve shows as a full card with no title, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
   - Source mode shows the note as written.
