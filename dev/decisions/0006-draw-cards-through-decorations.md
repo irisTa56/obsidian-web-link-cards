@@ -33,7 +33,7 @@ These cards behave as follows:
 Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch, and Obsidian applies the same post-processor to embedded notes and hover previews, so cards show there too; it pairs the links of the section Obsidian gives it with the rendered links in order, replacing them only where the counts and every pair's URLs agree, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
 These cards have no corner button, since no line of the note being edited is theirs; a tap opens the link, except on a failed card's broken-link icon.
 
-A right-click on any card opens no menu, so that no menu's items act on another line; a card in an embedded note sits inside the editor of the note showing it.
+A right-click on a card in Live Preview, an embedded one included, opens no menu, so that no menu's items act on another line; a card in an embedded note sits inside the editor of the note showing it. A card in Reading view or a hover preview, where no editor menu opens, is left as Obsidian treats it.
 
 ## Rejected alternatives
 
