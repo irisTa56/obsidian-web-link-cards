@@ -132,6 +132,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - [0005. Cards are toggled from the editor menu, opened on mobile by a toolbar command](../decisions/0005-toggle-from-the-editor-menu.md)
 - [0006. Live Preview draws the lines of the note being edited as CodeMirror decorations, with a button that returns a card to its Markdown](../decisions/0006-draw-cards-through-decorations.md)
 - [0007. A card's content is fetched from the linked page itself, and a card is drawn whatever the fetch returns](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md), which supersedes 0003
+- [0009. No external favicon service is offered](../decisions/0009-no-external-favicon-service.md)
 - Two card forms, full for marked lines and list for the chosen folders, rather than one, because a marked link is one chosen to come back to, where the description and image help, and a folder of bookmarks is a list where a short card keeps many in view (a preference).
 - A marked line takes the marked lines' form in a chosen folder too, rather than the folder's, so the marker means the same wherever it is.
 - The whole page is read, rather than capping the size or asking for a byte range:
