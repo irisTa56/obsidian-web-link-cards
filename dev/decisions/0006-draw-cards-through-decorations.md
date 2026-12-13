@@ -26,6 +26,7 @@ The plugin never adds, moves or removes a node in the editor's DOM itself.
 
 - The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown.
 - A right-click on a card opens no menu, so that no menu's items act on another line.
+- On a card whose fetch failed, a tap or a click on its broken-link icon shows the failure's reason instead of opening the link.
 - A click or a tap anywhere else on the card opens the link.
 - Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch; where Obsidian gives it no section, it reads the marker from the source of the note the element came from.
 
