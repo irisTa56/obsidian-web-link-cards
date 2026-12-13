@@ -54,7 +54,7 @@ run = "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --ign
 # Biome only formats; ESLint lints with Obsidian's own config
 # (eslint.config.mjs). tsc checks the plugin without Node's types, then the
 # tests with them (tsconfig.test.json).
-[tasks."qa:js"]
+[tasks."qa:ts"]
 description = "Check formatting of, type-check and lint the TypeScript"
 depends = ["deps"]
 run = [
@@ -89,7 +89,7 @@ run = "lychee --offline --no-progress --config lychee.toml ."
 description = "Check links in the repo"
 run = "lychee -v --config lychee.toml ."
 
-[tasks."fmt:js"]
+[tasks."fmt:ts"]
 description = "Format the TypeScript, JSON and CSS"
 run = "biome format --write"
 
