@@ -1,4 +1,4 @@
-# 0006. Live Preview draws cards only through CodeMirror decorations, with a button that returns a card to its Markdown
+# 0006. Live Preview draws the lines of the note being edited as CodeMirror decorations, with a button that returns a card to its Markdown
 
 - Status: Proposed
 - Date: 2026-12-12
@@ -27,12 +27,13 @@ The plugin never adds, moves or removes a node in the editor's lines itself.
 These cards behave as follows:
 
 - The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown.
-- A right-click on a card opens no menu, so that no menu's items act on another line.
 - On a card whose fetch failed, a tap or a click on its broken-link icon shows the failure's reason instead of opening the link.
 - A click or a tap anywhere else on the card opens the link.
 
-Reading view, embedded notes and hover previews draw cards through the post-processor, whose output CodeMirror does not watch; it pairs the links of the section Obsidian gives it with the rendered links in order, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
-These cards have no corner button and no right-click rule, since no line of the note being edited is theirs; a tap opens the link, except on a failed card's broken-link icon.
+Reading view, embedded notes and hover previews draw cards through a Markdown post-processor, whose output CodeMirror does not watch; it pairs the links of the section Obsidian gives it with the rendered links in order, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
+These cards have no corner button, since no line of the note being edited is theirs; a tap opens the link, except on a failed card's broken-link icon.
+
+A right-click on any card opens no menu, so that no menu's items act on another line; a card in an embedded note sits inside the editor of the note showing it.
 
 ## Rejected alternatives
 
