@@ -17,6 +17,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - In Reading view, the post-processor pairs the links of the section Obsidian gives it, in the order the source holds them, with the rendered links in the order they appear, and replaces each rendered link whose source line is one R001 or R002 makes a card; only `http` and `https` links are paired on either side, and where the two counts differ, no link in that section is replaced; where Obsidian gives no section, which its API allows ([`getSectionInfo`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L5917-L5923), checked 2026-12-13), no line can be told, so the links show as Obsidian shows them.
   - A link inside a sentence, a list item, a quote or callout line, a line inside a code block, a link-only line without the marker outside the chosen folders, and an `![](URL)` embed show as Obsidian shows them without the plugin.
 - **R002**: In a note under a folder chosen in the settings, every link-only line shows as a card, with or without the marker ([0002](../decisions/0002-card-folders-chosen-in-settings.md)).
+  - Where a note is embedded in another or shown in a hover preview, the folder of the note the lines belong to decides, not that of the note showing it.
 - **R003**: A card takes one of two forms, chosen in the settings separately for marked lines and for the chosen folders' unmarked lines.
   - The list form shows the page's icon on the left, then the title and the URL, with no description and no image.
   - The full form extends the list form: the same icon, title and URL, the description below them, and the page's image on the right of both.
@@ -94,6 +95,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **A009**: A post-processor can read a line's `<!-- card -->` from the note's source through the section it is given, though Reading view does not render comments.
   - On the Mac and the iPad, it was given a section in Reading view and in a note embedded in another in either view. Source: probe builds run on 2026-12-12 and 2026-12-13 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - On the Mac, it was also given one in a hover preview. Source: a probe build run on 2026-12-13.
+  - In an embedded note and a hover preview, the path it is given (`sourcePath`) is that of the embedded or previewed note. Source: a probe build run on the Mac, 2026-12-13.
   - Risk: a context where Obsidian gives no section shows its marked lines as plain links, noticed in that context on either device.
 
 ## Decisions
@@ -138,7 +140,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - A marked link to a host that does not resolve shows as a full card with no title, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
   - Source mode shows the note as written.
   - Check: unit tests over R001's line rules and Reading-view pairing and R004's title; the test note is opened on each device and compared with the list above.
-- **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007.
+- **Every link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007, A009.
+  - A note outside the chosen folders that embeds a note inside one shows the embedded note's link-only lines as cards, and a note inside one that embeds a note outside them does not.
   - With a folder of bookmarks chosen, its unmarked link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them, with the strict line breaks setting off and on.
   - Switching either form in the settings redraws those cards in the other form, and a fresh install shows the defaults R003 gives.
   - A long URL is cut at its end on one line.
