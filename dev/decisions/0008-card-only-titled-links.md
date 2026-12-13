@@ -19,11 +19,10 @@ A link is shown as a card when the line holds only that link, written as `[name]
 
 - A bare URL is never a card, and neither is a link inside a sentence.
 - On a line that holds only a bare URL, the editor menu offers to make it a card: it fetches the page and writes the link as `[title](URL)`, taking the title from `og:title` and then `<title>`, or, for a link that is not HTML, the file name at the end of the URL's path, decoded, and adds the marker where the line is not in a chosen folder and has none.
-  - The title is written on one line with its runs of whitespace collapsed and its `[`, `]` and `\` escaped, so the line stays one titled link.
-  - It is written only where the line still holds the same bare URL when the fetch returns; where the line has changed, the fetch fails or it gives no title, a notice says so and the line is left as it was.
+  - It is written only where the line still holds the same bare URL when the fetch returns, and the line to be written parses as one titled link to the same URL whose name reads as the title; otherwise, and where the fetch fails or gives no title, a notice says so and the line is left as it was.
 - On a line that holds only a titled link, the menu adds or removes the marker, and changes nothing else in the line.
 - What the plugin fetches about the page is never written into the note, except the title written when a bare URL is made a card, which the user sees and can edit as any other text.
-- The card's title is the link's name.
+- The card's title is the link's name as Markdown reads it.
 
 ## Rejected alternatives
 
