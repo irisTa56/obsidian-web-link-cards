@@ -5,7 +5,7 @@
 A person who keeps their notes in Obsidian on a Mac, an iPad and an iPhone wants two things from the links in them.
 They want a few chosen links, such as a YouTube video or an article worth coming back to, to show as a card with the page's title, description and image, and to open in the browser when tapped.
 They also want to keep their web bookmarks as Obsidian notes, shared across those devices.
-Web Link Cards draws a card for each link the note marks, and for every line holding only a titled link in folders the user chooses, without writing anything about the page into the note except a titled link the user asks for.
+Web Link Cards draws a card for each titled link the note marks, and for every line holding only a titled link in folders the user chooses, without writing anything about the page into the note except a titled link the user asks for.
 
 ## Scope
 
