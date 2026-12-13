@@ -45,7 +45,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - **R011**: A link the plugin draws is always drawn as a card, and what a card lacks is filled the same way in both forms ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)).
   - Where the page cannot be fetched or read, or its first fetch has not finished, the card's title is the link's name where the line gives one, and otherwise the URL, with a generic link icon and no description or image.
   - Where the page gives no title, the URL is the title.
-  - Where it gives no description, the full form shows none below the list part, and where it gives no image, none on the right.
+  - Where it gives no description, the full form shows none below the list part, and where it gives no image, or names one that does not load, none on the right.
   - Where it gives no icon, both forms show the generic link icon, as R006 says.
 - **R012**: Whether to offer an external favicon service is decided by measuring for how many hosts of a collection of real bookmarks the plugin fails to get an icon from the page directly, and how many of those Google's s2 service would have answered.
   - The measurement runs from a development build of the plugin on the Mac, fetching each page through `requestUrl` and loading its icons as images, as the cards do, on a list of the collection's URLs put in the vault, since a script outside Obsidian would present a different client to the sites.
@@ -75,6 +75,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Risk: the system evicts it under storage pressure, noticed by cards showing without their page's content for a moment on a note they showed before.
 - **A003**: `requestUrl` follows a redirect and hands back the page it lands on, on the Mac and the iPad. Source: a probe build run on a 301 and a 303, 2026-12-12.
   - Risk: a redirect it does not follow shows that link as a card without its page's content.
+  - Risk: the response does not say where the redirect landed ([`RequestUrlResponse`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7944-L7975), checked 2026-12-13), so a relative image or icon URL, and `/favicon.ico`, resolve against the URL as written; noticed by a link that redirects to another host showing a wrong or generic icon, or no image.
 - **A004**: `requestUrl` takes no timeout, so the 10-second limit is the plugin's own ([`RequestUrlParam`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7893), checked 2026-12-11).
   - Risk: a request past the limit keeps running in the background until Obsidian ends it, so a `GET` of a large file from a site that refuses `HEAD` is repeated whole each time the 15-minute failure memory lapses while the link is on screen; noticed by the iPad slowing or using data on a note with such a link.
 - **A005**: A widget that replaces a link-only line shows in Live Preview, and a post-processor can read a line's `<!-- card -->` from the note's source through the section it is given, though Reading view does not render comments. Source: a probe build run on the Mac and the iPad, 2026-12-12 ([0006](../decisions/0006-draw-cards-through-decorations.md)).
