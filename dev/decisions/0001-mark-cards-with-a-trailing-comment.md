@@ -29,7 +29,7 @@ A link is shown as a card when the line holds only that link, as a bare URL or a
 
 ## Rejected alternatives
 
-- **Card every link-only line by default, with or without a marker to leave one out**: Glance cards every such line with no way to leave one out, and carding every such line was turned down because most links alone on a line are not meant as cards (a preference).
+- **Card every link-only line by default, with or without a marker to leave one out**: Glance cards every such line with no way to leave one out, and carding every such line was turned down for a preference for marking the links that become cards rather than the ones that do not.
 - **A code block holding the card**: the note no longer reads as a link without the plugin, and the fetched content is fixed in the note.
 - **A callout around the link that holds the fetched title, description and image**: the fetched content is fixed in the note, as Auto Card Link's code blocks fix it, with the iOS failure above, and switching it on or off rewrites the lines around the link rather than a few characters.
 - **An Obsidian comment, `%%card%%`**: other apps, which do not know the syntax, show it as text beside the link, where an HTML comment is hidden, and standard Markdown is preferred (a preference).

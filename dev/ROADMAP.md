@@ -19,7 +19,7 @@ Web Link Cards draws a card for each link the note marks, and for every line hol
 
 ## Non-goals
 
-- **Cards for every link by default**: the user chooses which links become cards, and carding every line that holds only a link, as Glance does, was turned down for it [0001].
+- **Cards for every link by default**: carding every line that holds only a link, as Glance does, was turned down for a preference for marking the links that become cards rather than the ones that do not [0001].
 - **Card content written into the note, other than a titled link the user asks for**: a value fetched wrong, as a generic title and no image on iOS, would stay in the note, and switching a card on or off would rewrite more than a marker [0001].
 - **Changing `![](URL)` embeds**: Obsidian's own embed already plays a video or shows a post in place, and is left as it is.
 - **Adding links through the share sheet**: Obsidian's [share sheet](https://obsidian.md/help/Obsidian/Obsidian+for+iOS+and+iPadOS) already captures a web page into a note on iOS and iPadOS (checked 2026-12-12), and this plugin has nothing to add there.

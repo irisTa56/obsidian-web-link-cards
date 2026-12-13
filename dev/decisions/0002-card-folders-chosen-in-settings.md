@@ -5,11 +5,11 @@
 
 ## Context
 
-The plugin is built for bookmarks kept in a few notes, each holding many link-only lines, every one of which should show as a card.
+Bookmarks kept as notes hold many link-only lines, every one of which should show as a card.
 Marking each with `<!-- card -->` ([0001](0001-mark-cards-with-a-trailing-comment.md)) would add the marker to every line added.
 
 - Properties (frontmatter) are kept out of everyday notes (a preference).
-- Bookmark folders are few, so choosing them once is little work (a judgment, not checked against any source).
+- Bookmarks are kept in a few notes under a few folders, so choosing the folders once is little work (a judgment, not checked against any source).
 
 ## Decision
 
