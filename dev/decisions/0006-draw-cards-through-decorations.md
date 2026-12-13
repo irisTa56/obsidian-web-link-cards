@@ -8,15 +8,15 @@
 Obsidian's editor is CodeMirror 6, and Live Preview is that editor with the Markdown rendered in place.
 CodeMirror owns the editor's DOM: it watches that DOM and reads a change it did not make as the user's input.
 
-- An earlier prototype of the person's that added a link to the editor's DOM directly made CodeMirror write text into the note over and over, and the same prototype drawing through a decoration worked on the Mac and the iPad (the person's account).
+- An earlier prototype that added a link to the editor's DOM directly made CodeMirror write text into the note over and over, and the same prototype drawing through a decoration worked on the Mac and the iPad (notes kept from that prototype).
 - CodeMirror's widget decorations are its own way to put DOM that is not text into the editor ([CodeMirror reference, `WidgetType`](https://codemirror.net/docs/ref/#view.WidgetType), checked 2026-12-13), and Obsidian lets a plugin add them through `registerEditorExtension` ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), checked 2026-12-13).
-- A probe build that replaced each marked link-only line with a widget was tried by the person on the Mac and the iPad on 2026-12-12:
+- A probe build that replaced each marked link-only line with a widget was run on the Mac and the iPad on 2026-12-12:
   - The widget showed while the cursor was off the line, and the line's Markdown came back with the cursor on it.
   - A click or a tap on the widget opened the browser and never put the cursor on the line, and the arrow keys moved past it to the next line, reaching the line only on a note's first line.
   - A button in the widget's corner that moved the cursor to the end of the line turned the card back into its Markdown, and on the iPad the editor menu then showed the line's items.
   - In Reading view, which does not render the comment, a Markdown post-processor read the line's `<!-- card -->` from the note's source through the section it was given, and replaced the marked links, as Obsidian points a plugin that changes Reading view to a post-processor ([Editor extensions](https://docs.obsidian.md/Plugins/Editor/Editor+extensions), checked 2026-12-13).
 - Obsidian gives an embedded PDF a control like the probe's corner button, named "Edit this block" ([PDFs](https://obsidian.md/help/Linking+notes+and+files/PDFs), checked 2026-12-12).
-- Obsidian draws a line that holds only an embed by replacing the whole line, its end included, while the cursor is off it, so a widget placed at the end of such a line is hidden (the person's earlier prototype).
+- Obsidian draws a line that holds only an embed by replacing the whole line, its end included, while the cursor is off it, so a widget placed at the end of such a line is hidden (the same earlier prototype).
 
 ## Decision
 

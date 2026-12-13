@@ -1,6 +1,6 @@
 # 0003. A card's content is fetched from the linked page itself
 
-- Status: Accepted
+- Status: Superseded by [0007](0007-draw-a-card-whatever-the-fetch-returns.md)
 - Date: 2026-12-12
 
 ## Context
