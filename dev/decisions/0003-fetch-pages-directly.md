@@ -17,7 +17,7 @@ The plugin fetches the linked page with `requestUrl` and reads its Open Graph ta
 No metadata service receives the link.
 
 - The requests go to the linked page's site and the sites its redirects lead to, to the image and icon URLs the page names, which a card loads each time it is drawn.
-- An external favicon service is not part of this decision; whether to offer one, off by default, is decided by measuring, over real bookmarks, how many icons the pages themselves do not give.
+- An external favicon service is not part of this decision; whether to offer one, off by default, is decided by measuring, over a collection of real bookmarks, how many icons the pages themselves do not give.
 - A link whose page cannot be fetched or read shows as Obsidian shows it without the plugin, rather than as an empty card.
 - The plugin does not present itself as a crawler through its User-Agent.
 
@@ -30,5 +30,5 @@ No metadata service receives the link.
 
 - **Dependencies added**: none.
 - **Risks**:
-  - A site that blocks requests without a browser's signature, such as one behind a bot challenge, shows as a plain link; this shows in the share of plain links among bookmarked links.
+  - A site that blocks requests without a browser's signature, such as one behind a bot challenge, shows as a plain link; this shows in the share of plain links among the links of a bookmark collection.
   - A site may also answer a request from a mobile device with a different, more generic page, which is not checked; this shows as a card with a generic title on the iPad or iPhone, not as a plain link.

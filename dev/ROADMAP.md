@@ -11,9 +11,9 @@ Web Link Cards draws a card for each link the note marks, and for every line hol
 
 - A link is shown as a card only where the user asks for it, and the note stays readable without the plugin [0001].
 - Every line holding only a link in a folder the user chooses, such as one for bookmarks, is shown as a card without marking each one [0002].
-- The user can turn a link into a card, or back, from the editor on desktop and on mobile, the Mac, the iPad and the iPhone included [0005].
+- The user can turn a link into a card, or back, from the editor on the Mac, the iPad and the iPhone [0005].
 - What a card shows comes from the linked page itself, and no link is sent to a metadata service [0003].
-  - An external favicon service, off by default, is offered only if a measurement over real bookmarks shows it would find icons the page itself does not give.
+  - An external favicon service, off by default, is offered only if a measurement over a collection of real bookmarks shows it would find icons the page itself does not give.
 - What a card shows is kept on each device, its image as an address loaded when the card is drawn, so a card shows again without fetching the page, and none of it travels through the vault's sync [0004].
 - Pasting a URL on an empty line offers to turn it into a titled link, a card, or both.
 

@@ -5,7 +5,7 @@
 
 ## Context
 
-Bookmarks kept as Obsidian notes live in a few notes, each holding many link-only lines, and every one of them should show as a card.
+The plugin is built for bookmarks kept in a few notes, each holding many link-only lines, every one of which should show as a card.
 Marking each with `<!-- card -->` ([0001](0001-mark-cards-with-a-trailing-comment.md)) would add the marker to every line added.
 
 - Properties (frontmatter) are kept out of everyday notes (a preference).
