@@ -7,7 +7,9 @@ experimental = true
 [tools]
 biome = "latest"
 lychee = "latest"
-node = "24"
+# An LTS line, moved by hand, since Dependabot does not read this file. Merge a
+# major of @types/node only together with the line it types.
+node = "26"
 rumdl = "latest"
 
 # The pre-commit hook is regenerated on every install: it only runs the
