@@ -72,7 +72,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - An entry is keyed by its URL without the fragment and without tracking parameters such as `utm_*`, keeping the parameters that pick the content.
   - An entry older than seven days is refetched in the background while the card shows the cached one.
   - A failed fetch is remembered for 15 minutes and never replaces an earlier success.
-    - A fetch that fails while the device is offline is remembered for the session alone, and the cards on screen fetch the link again once the device is back online, since an offline failure says nothing of the site.
+    - A fetch that fails while the device reports no network connection is remembered for the session alone, and the cards on screen fetch the link again once the device is back online, since an offline failure says nothing of the site.
   - These rules apply whenever a card is drawn, a card drawn again in the same session included.
   - At most 2,000 entries are kept, dropping the least recently used.
   - The settings have a button that clears the cache on that device.
@@ -83,13 +83,12 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Its icon is a loading icon while the first fetch runs, and a broken-link icon once it has failed, which shows a notice giving the reason, such as a timeout or the HTTP status, when tapped or clicked on any device (R005).
   - Where it gives no description, the full form shows none below the list part, and where it gives no image, or names one that does not load, none on the right.
   - Where it gives no icon, both forms show the generic link icon, as R006 says.
-- **R012**: Whether to offer an external favicon service is decided by measuring for how many hosts of a collection of real bookmarks the plugin fails to get an icon from the page directly, and how many of those Google's s2 service would have answered.
+- **R012**: Whether to offer an external favicon service is decided by measuring for how many hosts of a collection of real bookmarks the plugin fails to get an icon from the page directly, and how many of those Google's s2 service would have answered; none is offered ([0009](../decisions/0009-no-external-favicon-service.md)).
   - The measurement runs from a development build of the plugin on the Mac, fetching each page through `requestUrl` and loading its icons as images, as the cards do, on a list of the collection's URLs put in the vault, since a script outside Obsidian would present a different client to the sites.
-  - The measurement's code is left out of the plugin's own build, so the plugin never contacts s2 unless the service is built.
+  - The measurement's code is left out of the plugin's own build, so the plugin never contacts s2.
   - Each failure is recorded with its reason, such as DNS, a timeout, HTTP 403, 429 or 503, a bot challenge, or an icon that does not load as an image.
   - Only the failed hosts approved after the list of them is read are sent to s2.
   - The decision, with the shares behind it, is recorded in an ADR, which gives shares only, not the hosts or their counts, and says they were measured on the Mac.
-  - If the service is built, it is asked only for a host the plugin failed on, it is off by default, and the README names it, the host it redirects to, and what each is sent.
 - **R013**: The README says which hosts the plugin contacts and why, as Obsidian's developer policies ask of a listed plugin ([0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md)), and how to open the editor menu on mobile ([0005](../decisions/0005-toggle-from-the-editor-menu.md)).
 - **R014**: The plugin runs on desktop and mobile, so it calls no Node or Electron API.
 - **R015**: `mise run pre-commit` and CI type-check, lint, check the formatting of and run the unit tests over the plugin's code, besides the checks they already run; each of these CI jobs is a required check of the main branch's ruleset, and both pass on the phase's last commit.
@@ -203,6 +202,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Check: unit tests pick the icon and the form from sample lines and pages; the folder and the test note are looked at on the Mac and the iPad.
 - **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
   - Check: each card of the test note is tapped on the Mac and the iPad, opening the link at the first tap, and on a card that is not on the note's first line the button is pressed and the line's Markdown shows with the cursor on it.
+  - Check: a card's text, selected by dragging on the Mac in Live Preview and Reading view and by a long press on the iPad, opens nothing and is copied, and a click on the card after that opens the link.
 - **The editor menu toggles cards on the Mac and the iPad, changing the line only as R007 says** — verifies R007, A001, A008.
   - Making a card of a bare URL turns the line into a card titled with the page's title with its whitespace collapsed, including a title holding Markdown, HTML or Obsidian syntax or line breaks; while offline, it turns the line into a card titled with its URL and shows a notice.
   - Making a card of a bare URL that links to a PDF titles the card with the file's name.
@@ -217,10 +217,10 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Check: a marked link to a page in Shift_JIS shows its description as the page gives it, not garbled.
 - **A card shows from the cache after Obsidian restarts, a failure is retried, and the cache can be cleared** — verifies R009, A002.
   - Check: unit tests over R009's rules, with a fake clock.
-  - Check: on the iPad, the test note is opened, Obsidian is closed, airplane mode is turned on, and the note is reopened, showing the cards' text, with or without their images; after the cache is cleared with airplane mode still on, the cards show only the link's name and URL, except those whose page the system's HTTP cache still holds, since `requestUrl` on the iPad is answered from it while the page's `Cache-Control` allows.
+  - Check: on the iPad, the test note is opened, Obsidian is closed, airplane mode is turned on, and the note is reopened, showing the cards' text, with or without their images; after the cache is cleared with airplane mode still on, the cards of the pages that forbid reuse, such as GitHub's (`Cache-Control: max-age=0, private`), of which the test note holds at least one, show only the link's name and URL, while a card whose page allows reuse may still draw, as the iPad answered `requestUrl` for such pages from its HTTP cache when this was checked; then airplane mode is turned off with the note on screen, and the cards that failed draw without Obsidian restarting.
 - **The decision on an external favicon service is recorded with the shares behind it, and the README says which hosts the plugin contacts** — verifies R012, R013.
-  - Check: an ADR gives, over the hosts of the collection, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon; where the service is not built, the plugin's own `main.js` holds no s2 host.
-  - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0007 names (the linked sites, the sites their redirects lead to, the hosts of the images and icons the pages name, and the site a page names as its canonical address), and, if the service is built, s2 and the host it redirects to, with what each is sent, and that service's setting is off on a fresh install.
+  - Check: an ADR gives, over the hosts of the collection, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon; the plugin's own `main.js` holds no s2 host.
+  - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0007 names (the linked sites, the sites their redirects lead to, the hosts of the images and icons the pages name, and the site a page names as its canonical address), with what each is sent, and names no favicon service.
 - **The checks pass** — verifies R015.
   - Check: `mise run pre-commit` and a CI job each run the type-check, the lint, the format check and a non-empty unit-test suite, the CI jobs are required checks for the main branch, and both pass on the phase's last commit.
 

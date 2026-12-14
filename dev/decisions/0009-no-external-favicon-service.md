@@ -20,7 +20,7 @@ Every share below is of hosts.
   - HTTP 403: 6.0%;
   - HTTP 401: 4.8%;
   - HTTP 429: 2.4%;
-  - other errors, each a single host (a TLS error, a client certificate asked for, HTTP 402 and HTTP 503): 4.8%.
+  - other errors (a TLS error, a client certificate asked for, HTTP 402 and HTTP 503): 4.8%.
 - s2 was asked only for the failed hosts approved after the list of them was read, 94.0% of them, and answered 50.6% of those with an icon, which is 10.3% of the web-page hosts.
   - s2 answers a host it has no icon for with a stand-in image and HTTP 404, so a hit was told from a miss by the status; an `<img>` element loads the stand-in all the same.
 - Among the bookmarks not filed as archived, the plugin got no icon from the page for 9.3% of the hosts, and s2 answered none of them; every host s2 answered lies among the archived bookmarks.
@@ -33,9 +33,9 @@ A host whose page gives no icon shows the generic link icon, as [R006](../plan/p
 
 ## Rejected alternatives
 
-- **Offering s2, off by default, for a host the plugin got no icon for**: it would have found an icon for about a tenth of the hosts, none of them among the bookmarks not archived, while sending each such host's name to Google and adding a second way of loading an icon, through `requestUrl` with the status checked, since an `<img>` element would show s2's stand-in for a miss.
+- **Offering s2, off by default, for a host the plugin got no icon for**: it would have found an icon for about a tenth of the web-page hosts, none of them among the bookmarks not archived, while sending each such host's name to Google and adding a second way of loading an icon, through `requestUrl` with the status checked, since an `<img>` element would show s2's stand-in for a miss.
 
 ## Consequences
 
 - **Dependencies added**: none.
-- **Risks**: a card for a host whose page gives no icon, about a fifth of the hosts measured, shows the generic link icon; this shows as cards with that icon.
+- **Risks**: a card for a host whose page gives no icon, about a fifth of the web-page hosts measured and about a tenth of those among the bookmarks not archived, shows the generic link icon; this shows as cards with that icon.
