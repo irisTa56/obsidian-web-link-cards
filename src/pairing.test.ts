@@ -106,6 +106,32 @@ describe("pairSection", () => {
   });
 });
 
+describe("pairSection with inline math", () => {
+  // The section is the whole note, as Obsidian gives a note of one section.
+  const urls = (note: string, rendered: string[]) => {
+    const section = { lineStart: 0, lineEnd: note.split("\n").length - 1 };
+    return pairSection(note, "n.md", settings, section, rendered).map((card) => card?.url);
+  };
+
+  it("does not count a link inside inline math as one of the section's web links", () => {
+    const note = "x $[q](https://q.com)$ y\n\n[A](https://a.com) <!-- card -->";
+    assert.deepEqual(urls(note, ["https://a.com/"]), ["https://a.com"]);
+  });
+
+  it("does not count a link inside inline math that runs across lines", () => {
+    const note = "x $a\n[q](https://q.com) y$ z\n\n[A](https://a.com) <!-- card -->";
+    assert.deepEqual(urls(note, ["https://a.com/"]), ["https://a.com"]);
+  });
+
+  it("counts the link whose name holds the math, not the one inside it", () => {
+    const note = "[a $[q](https://q.com)$ b](https://x.com/10)\n\n[A](https://a.com) <!-- card -->";
+    assert.deepEqual(urls(note, ["https://x.com/10", "https://a.com/"]), [
+      undefined,
+      "https://a.com",
+    ]);
+  });
+});
+
 describe("renderedLinks", () => {
   const html = (body: string) => new JSDOM(`<body>${body}</body>`).window.document;
 

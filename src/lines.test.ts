@@ -136,6 +136,14 @@ describe("findLinkLines", () => {
     );
   });
 
+  it("closes no comment at a %% in code inside it", () => {
+    const note = "%% a `%%` b %%\n\n[A](https://a.com) <!-- card -->";
+    assert.deepEqual(
+      findLinkLines(note).map(({ line }) => line),
+      [2],
+    );
+  });
+
   it("opens no comment at a %% in the frontmatter", () => {
     const note = "---\ntitle: a %% b\n---\n[A](https://a.com) <!-- card -->";
     assert.deepEqual(
@@ -329,6 +337,54 @@ describe("the marker's text", () => {
   it("is exactly `<!-- card -->`", () => {
     for (const marker of ["<!-- todo -->", "<!--card-->"]) {
       assert.deepEqual(findLinkLines(`[a](https://x.com) ${marker}`), [], marker);
+    }
+  });
+});
+
+describe("Obsidian's highlight and inline math in a link name", () => {
+  const read = (name: string) => findLinkLines(`[${name}](https://x.com/n) <!-- card -->`);
+  const titleOf = (name: string) => read(name)[0]?.title;
+
+  it("reads the text Obsidian renders for a name holding a highlight", () => {
+    const cases: [string, string][] = [
+      ["a ==b== c", "a b c"],
+      ["a==b==c", "abc"],
+      ["==b==c==", "bc=="],
+      ["a ==**b**== c", "a b c"],
+      ["a == b == c", "a == b == c"],
+      ["a ==b c", "a ==b c"],
+      ["a \\==b== c", "a ==b== c"],
+      ["a `==b==` c", "a ==b== c"],
+    ];
+    for (const [name, title] of cases) {
+      assert.equal(titleOf(name), title, name);
+    }
+  });
+
+  it("reads no line where the name holds inline math", () => {
+    for (const name of [
+      "a $h$ i",
+      "$x$y z",
+      "x$a$ b",
+      "a $`x`$ b",
+      "$a\\$b$ c",
+      "a $$h$$ i",
+      "a $[q](https://q.com)$ b",
+    ]) {
+      assert.deepEqual(read(name), [], name);
+    }
+  });
+
+  it("keeps the text title of a name that is not inline math", () => {
+    const cases: [string, string][] = [
+      ["$5 and $6", "$5 and $6"],
+      ["a $ h$ i", "a $ h$ i"],
+      ["a $h $ i", "a $h $ i"],
+      ["a $h$5 i", "a $h$5 i"],
+      ["a \\$h$ i", "a $h$ i"],
+    ];
+    for (const [name, title] of cases) {
+      assert.equal(titleOf(name), title, name);
     }
   });
 });

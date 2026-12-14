@@ -1,7 +1,67 @@
 import type { SyntaxNode } from "@lezer/common";
-import { GFM, parser } from "@lezer/markdown";
+import { GFM, type MarkdownConfig, parser } from "@lezer/markdown";
 
-const markdown = parser.configure(GFM);
+const PUNCTUATION = /[\p{S}\p{P}]/u;
+const SPACE = /\s/;
+/** One object, as the parser pairs delimiters by their type's identity. */
+const HIGHLIGHT = { resolve: "Highlight", mark: "HighlightMark" };
+
+/** Obsidian's inline syntax that Markdown lacks, read as Obsidian's Reading view reads it. */
+const OBSIDIAN: MarkdownConfig = {
+  defineNodes: ["Highlight", "HighlightMark", "InlineMath"],
+  parseInline: [
+    {
+      // `==text==`, delimited as GFM delimits `~~text~~`.
+      name: "Highlight",
+      parse(cx, next, pos) {
+        if (next !== 61 || cx.char(pos + 1) !== 61 || cx.char(pos + 2) === 61) return -1;
+        const before = cx.slice(pos - 1, pos);
+        const after = cx.slice(pos + 2, pos + 3);
+        const spaceBefore = before === "" || SPACE.test(before);
+        const spaceAfter = after === "" || SPACE.test(after);
+        const punctBefore = PUNCTUATION.test(before);
+        const punctAfter = PUNCTUATION.test(after);
+        return cx.addDelimiter(
+          HIGHLIGHT,
+          pos,
+          pos + 2,
+          !spaceAfter && (!punctAfter || spaceBefore || punctBefore),
+          !spaceBefore && (!punctBefore || spaceAfter || punctAfter),
+        );
+      },
+    },
+    {
+      // `$$tex$$`, or `$tex$` where no space follows the opening `$` and the
+      // closing one has no space before it and no digit after it. Math is read
+      // before links and code inside it, and an escaped `$` neither opens nor
+      // closes it.
+      name: "InlineMath",
+      parse(cx, next, pos) {
+        if (next !== 36) return -1;
+        const display = cx.char(pos + 1) === 36;
+        const first = pos + (display ? 2 : 1);
+        if (!display && (first >= cx.end || SPACE.test(cx.slice(first, first + 1)))) return -1;
+        for (let at = first; at < cx.end; at++) {
+          const char = cx.char(at);
+          if (char === 92) {
+            at++;
+            continue;
+          }
+          if (char !== 36) continue;
+          if (display) {
+            if (cx.char(at + 1) !== 36) continue;
+            return cx.addElement(cx.elt("InlineMath", pos, at + 2));
+          }
+          if (SPACE.test(cx.slice(at - 1, at)) || /\d/.test(cx.slice(at + 1, at + 2))) continue;
+          return cx.addElement(cx.elt("InlineMath", pos, at + 1));
+        }
+        return -1;
+      },
+    },
+  ],
+};
+
+const markdown = parser.configure([GFM, OBSIDIAN]);
 
 export interface LinkLine {
   /** The line's index in the note, counting from 0. */
@@ -292,6 +352,7 @@ const SILENT = new Set([
   "EmphasisMark",
   "CodeMark",
   "StrikethroughMark",
+  "HighlightMark",
   "HTMLTag",
   "Comment",
   "Image",
@@ -315,7 +376,10 @@ function nameRange(source: string, link: SyntaxNode): { from: number; to: number
   return open && close ? { from: open.to, to: close.from } : undefined;
 }
 
-/** The text as Markdown reads it; undefined where it holds a named entity the plugin does not know. */
+/**
+ * The text as Markdown reads it; undefined where it holds a named entity the
+ * plugin does not know, or math, which Obsidian renders as no text.
+ */
 function readText(
   source: string,
   parent: SyntaxNode,
@@ -329,6 +393,7 @@ function readText(
     text += source.slice(at, child.from);
     at = child.to;
     if (SILENT.has(child.name)) continue;
+    if (child.name === "InlineMath") return undefined;
     let part: string | undefined;
     if (child.name === "Escape") part = source.slice(child.from + 1, child.to);
     else if (child.name === "URL") part = unescape(source.slice(child.from, child.to));
