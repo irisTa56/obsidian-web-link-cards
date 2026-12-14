@@ -46,6 +46,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
 - **R004**: The card's title is the link's name as Markdown reads it, with its escapes resolved, any markup in it shown as plain text and an image in it counting as no text, as Obsidian's rendered link holds none, the same in both views; where that is empty, the card has no title ([0008](../decisions/0008-card-only-titled-links.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except on two controls: in Live Preview, the card's corner button, a small translucent square holding a code icon, which puts the cursor on the card's line and so shows its Markdown, and, on a card whose fetch failed, its broken-link icon, which shows the reason as R011 says ([0006](../decisions/0006-draw-cards-through-decorations.md)).
+  - A click that ends selecting the card's text opens nothing, so the text can be copied.
   - On the Mac, a right-click on any card opens no menu, since the editor menu it opens on a card in Live Preview acts on the cursor's line rather than the card's, and a card is handled alike wherever it is drawn; the card's line is reached through its corner button.
   - On the iPad, a single tap on a card opens the link: a plugin drawing cards the same way needed two or three taps there until it stopped updating the editor between a touch's end and the click iOS sends after it, which the update swallowed ([Link Card Preview, issue #4](https://github.com/groundfic/link-card-preview/issues/4) and [its fix](https://github.com/groundfic/link-card-preview/blob/7175f4c/main.js#L1490-L1501), checked 2026-12-13).
   - The corner button is for cards of the note being edited; a card in Reading view, an embedded note or a hover preview has none, and a tap on it opens the link, except on a failed card's broken-link icon.
@@ -71,6 +72,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - An entry is keyed by its URL without the fragment and without tracking parameters such as `utm_*`, keeping the parameters that pick the content.
   - An entry older than seven days is refetched in the background while the card shows the cached one.
   - A failed fetch is remembered for 15 minutes and never replaces an earlier success.
+    - A fetch that fails while the device is offline is remembered for the session alone, and the cards on screen fetch the link again once the device is back online, since an offline failure says nothing of the site.
+  - These rules apply whenever a card is drawn, a card drawn again in the same session included.
   - At most 2,000 entries are kept, dropping the least recently used.
   - The settings have a button that clears the cache on that device.
 - **R010**: A link whose `Content-Type` is not HTML shows as a card with an icon for its kind, such as a document for a PDF, an image, a video, or a file for the rest, taken from Obsidian's built-in icons ([`setIcon`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L8245-L8248)).
@@ -214,7 +217,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Check: a marked link to a page in Shift_JIS shows its description as the page gives it, not garbled.
 - **A card shows from the cache after Obsidian restarts, a failure is retried, and the cache can be cleared** — verifies R009, A002.
   - Check: unit tests over R009's rules, with a fake clock.
-  - Check: on the iPad, the test note is opened, Obsidian is closed, airplane mode is turned on, and the note is reopened, showing the cards' text, with or without their images; after the cache is cleared with airplane mode still on, the cards show only the link's name and URL.
+  - Check: on the iPad, the test note is opened, Obsidian is closed, airplane mode is turned on, and the note is reopened, showing the cards' text, with or without their images; after the cache is cleared with airplane mode still on, the cards show only the link's name and URL, except those whose page the system's HTTP cache still holds, since `requestUrl` on the iPad is answered from it while the page's `Cache-Control` allows.
 - **The decision on an external favicon service is recorded with the shares behind it, and the README says which hosts the plugin contacts** — verifies R012, R013.
   - Check: an ADR gives, over the hosts of the collection, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon; where the service is not built, the plugin's own `main.js` holds no s2 host.
   - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0007 names (the linked sites, the sites their redirects lead to, the hosts of the images and icons the pages name, and the site a page names as its canonical address), and, if the service is built, s2 and the host it redirects to, with what each is sent, and that service's setting is off on a fresh install.
