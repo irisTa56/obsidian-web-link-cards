@@ -72,7 +72,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - An entry is keyed by its URL without the fragment and without tracking parameters such as `utm_*`, keeping the parameters that pick the content.
   - An entry older than seven days is refetched in the background while the card shows the cached one.
   - A failed fetch is remembered for 15 minutes and never replaces an earlier success.
-    - A fetch that fails while the device reports no network connection is remembered for the session alone, and the cards on screen fetch the link again once the device is back online, since an offline failure says nothing of the site.
+    - A fetch that fails while the device reports no network connection is remembered for the session alone and only until the device reports one, since an offline failure says nothing of the site; from then on, the cards on screen and any card drawn later fetch the link again.
   - These rules apply whenever a card is drawn, a card drawn again in the same session included.
   - At most 2,000 entries are kept, dropping the least recently used.
   - The settings have a button that clears the cache on that device.
