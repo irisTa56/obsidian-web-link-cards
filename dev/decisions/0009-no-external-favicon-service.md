@@ -23,7 +23,7 @@ Every share below is of hosts.
   - other errors (a TLS error, a client certificate asked for, HTTP 402 and HTTP 503): 4.8%.
 - s2 was asked only for the failed hosts approved after the list of them was read, 94.0% of them, and answered 50.6% of those with an icon, which is 10.3% of the web-page hosts.
   - s2 answers a host it has no icon for with a stand-in image and HTTP 404, so a hit was told from a miss by the status; an `<img>` element loads the stand-in all the same.
-- The collection keeps most of its bookmarks in an archive folder, set apart from the few dozen hosts' worth kept outside it.
+- The collection keeps most of its bookmarks in an archive folder, and a small part of them outside it.
   Among the bookmarks outside the archive folder, the plugin got no icon from the page for 9.3% of the hosts, and s2 answered none of them; every host s2 answered lies among the archived bookmarks.
 - s2 is undocumented by Google, so its answers hold for the measurement's day only.
 
@@ -39,4 +39,4 @@ A host whose page gives no icon shows the generic link icon, as [R006](../plan/p
 ## Consequences
 
 - **Dependencies added**: none.
-- **Risks**: a card for a host whose page gives no icon, about a fifth of the web-page hosts measured and about a tenth of those among the bookmarks outside the archive folder, shows the generic link icon; this shows as cards with that icon.
+- **Risks**: the hosts the plugin got no icon for, about a fifth of the web-page hosts measured and about a tenth of those among the bookmarks outside the archive folder, show the generic link icon where the page was read but gives no icon that loads, and the broken-link icon where the page could not be fetched; this shows as cards with those icons.
