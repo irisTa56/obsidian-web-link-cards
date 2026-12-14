@@ -7,16 +7,22 @@ updates:
     # Version updates move only what the manifest names unless told otherwise.
     allow:
       - dependency-type: "all"
-    # One pull request for all of a week's version updates.
+    # One pull request for a week's minor and patch updates. Each major comes
+    # in a pull request of its own, so one that cannot land yet, such as a
+    # TypeScript major beyond typescript-eslint's peer range, holds back only
+    # itself.
     groups:
       npm-deps:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
-    # One pull request for all of a week's version updates.
+    # One pull request for a week's minor and patch updates; each major comes
+    # in a pull request of its own, as for npm above.
     groups:
       actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
