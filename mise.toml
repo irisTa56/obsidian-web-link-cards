@@ -7,8 +7,9 @@ experimental = true
 [tools]
 biome = "latest"
 lychee = "latest"
-# An LTS line, moved by hand, since Dependabot does not read this file. Merge a
-# major of @types/node only together with the line it types.
+# An LTS line, moved by hand, since Dependabot does not read this file. A major
+# of @types/node still arrives and auto-merges on its own, so the tests can be
+# typed against a newer line than the one they run on.
 node = "26"
 rumdl = "latest"
 
