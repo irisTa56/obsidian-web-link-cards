@@ -133,12 +133,19 @@ function linkLinesOf(
     if (block.name !== "Paragraph") continue;
     const inline: SyntaxNode[] = [];
     for (let child = block.firstChild; child; child = child.nextSibling) inline.push(child);
+    // The inline nodes come in order, so each line's are found from where the
+    // previous line's search stopped.
+    let next = 0;
     let line = lineAt(lineStarts, block.from);
     for (; line < lineStarts.length && lineStarts[line]! < block.to; line++) {
-      if (hidden.has(line)) continue;
       const from = lineStarts[line]!;
       const to = Math.min(endOfLine(source, lineStarts, line), block.to);
-      const onLine = inline.filter((node) => node.from >= from && node.to <= to);
+      while (next < inline.length && inline[next]!.from < from) next++;
+      if (hidden.has(line)) continue;
+      const onLine: SyntaxNode[] = [];
+      for (let i = next; i < inline.length && inline[i]!.from <= to; i++) {
+        if (inline[i]!.to <= to) onLine.push(inline[i]!);
+      }
       const linkLine = readLine(source, line, from, to, onLine);
       if (linkLine) found.push(linkLine);
     }
@@ -205,10 +212,16 @@ function startsOfLines(source: string): number[] {
   return starts;
 }
 
+/** The line holding the offset, found by binary search over the lines' starts. */
 function lineAt(starts: number[], offset: number): number {
-  let line = 0;
-  while (line + 1 < starts.length && starts[line + 1]! <= offset) line++;
-  return line;
+  let low = 0;
+  let high = starts.length - 1;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (starts[mid]! <= offset) low = mid;
+    else high = mid - 1;
+  }
+  return low;
 }
 
 function endOfLine(source: string, starts: number[], line: number): number {
@@ -262,8 +275,8 @@ function hiddenLines(source: string, top: SyntaxNode, lineStarts: number[]): Set
   }
   const lines = new Set<number>();
   for (const [from, to] of ranges) {
-    for (let line = lineAt(lineStarts, from); line <= lineAt(lineStarts, to); line++)
-      lines.add(line);
+    const last = lineAt(lineStarts, to);
+    for (let line = lineAt(lineStarts, from); line <= last; line++) lines.add(line);
   }
   return lines;
 }

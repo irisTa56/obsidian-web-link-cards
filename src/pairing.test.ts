@@ -61,6 +61,28 @@ describe("pairSection", () => {
     );
   });
 
+  it("pairs no line past the section's end", () => {
+    const note = "[A](https://a.com) <!-- card -->\n\n[B](https://b.com) <!-- card -->";
+    const cards = pairSection(note, "n.md", settings, { lineStart: 0, lineEnd: 0 }, [
+      "https://a.com/",
+    ]);
+    assert.deepEqual(
+      cards.map((card) => card?.url),
+      ["https://a.com"],
+    );
+  });
+
+  it("counts no link in a comment, which Reading view renders no anchor for", () => {
+    const note = "%% [C](https://c.com) %%\n[A](https://a.com) <!-- card -->";
+    const cards = pairSection(note, "n.md", settings, { lineStart: 0, lineEnd: 1 }, [
+      "https://a.com/",
+    ]);
+    assert.deepEqual(
+      cards.map((card) => card?.url),
+      ["https://a.com"],
+    );
+  });
+
   it("matches a URL Obsidian renders percent-encoded", () => {
     const note = "[A](<https://a.com/a b?q=é>) <!-- card -->";
     const cards = pairSection(note, "n.md", settings, { lineStart: 0, lineEnd: 0 }, [

@@ -128,6 +128,22 @@ describe("findLinkLines", () => {
     );
   });
 
+  it("reads %% in inline code as code", () => {
+    const note = "Use `%%` for comments\n\n[A](https://a.com) <!-- card -->";
+    assert.deepEqual(
+      findLinkLines(note).map(({ line }) => line),
+      [2],
+    );
+  });
+
+  it("opens no comment at a %% in the frontmatter", () => {
+    const note = "---\ntitle: a %% b\n---\n[A](https://a.com) <!-- card -->";
+    assert.deepEqual(
+      findLinkLines(note).map(({ line }) => line),
+      [3],
+    );
+  });
+
   it("reads a titled link's name as plain text, as Markdown reads it", () => {
     const names = {
       "[Plain name](https://a.com)": "Plain name",
