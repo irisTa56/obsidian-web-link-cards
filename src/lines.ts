@@ -1,17 +1,29 @@
 import type { SyntaxNode } from "@lezer/common";
-import { GFM, type MarkdownConfig, parser } from "@lezer/markdown";
+import { GFM, type InlineContext, type MarkdownConfig, parser } from "@lezer/markdown";
 
-const PUNCTUATION = /[\p{S}\p{P}]/u;
 const SPACE = /\s/;
+/**
+ * Text Markdown reads as nothing around a line's content: spaces and tabs, and
+ * the carriage return that ends a line in a note with Windows line endings.
+ */
+const BLANK = /^[ \t]*\r?$/;
 /** One object, as the parser pairs delimiters by their type's identity. */
 const HIGHLIGHT = { resolve: "Highlight", mark: "HighlightMark" };
+
+/**
+ * Per paragraph, where a scan for the `$` or `$$` closing math found none.
+ * Whether a `$` can close math does not depend on where the math opened, so no
+ * later opener finds one either, and each paragraph is scanned once.
+ */
+const unclosed = new WeakMap<InlineContext, { inline?: number; display?: number }>();
 
 /** Obsidian's inline syntax that Markdown lacks, read as Obsidian's Reading view reads it. */
 const OBSIDIAN: MarkdownConfig = {
   defineNodes: ["Highlight", "HighlightMark", "InlineMath"],
   parseInline: [
     {
-      // `==text==`, delimited as GFM delimits `~~text~~`.
+      // `==text==`, where no whitespace follows the opening `==` or precedes
+      // the closing one; unlike GFM's `~~`, punctuation beside it changes nothing.
       name: "Highlight",
       parse(cx, next, pos) {
         if (next !== 61 || cx.char(pos + 1) !== 61 || cx.char(pos + 2) === 61) return -1;
@@ -19,15 +31,7 @@ const OBSIDIAN: MarkdownConfig = {
         const after = cx.slice(pos + 2, pos + 3);
         const spaceBefore = before === "" || SPACE.test(before);
         const spaceAfter = after === "" || SPACE.test(after);
-        const punctBefore = PUNCTUATION.test(before);
-        const punctAfter = PUNCTUATION.test(after);
-        return cx.addDelimiter(
-          HIGHLIGHT,
-          pos,
-          pos + 2,
-          !spaceAfter && (!punctAfter || spaceBefore || punctBefore),
-          !spaceBefore && (!punctBefore || spaceAfter || punctAfter),
-        );
+        return cx.addDelimiter(HIGHLIGHT, pos, pos + 2, !spaceAfter, !spaceBefore);
       },
     },
     {
@@ -41,6 +45,11 @@ const OBSIDIAN: MarkdownConfig = {
         const display = cx.char(pos + 1) === 36;
         const first = pos + (display ? 2 : 1);
         if (!display && (first >= cx.end || SPACE.test(cx.slice(first, first + 1)))) return -1;
+        const kind = display ? "display" : "inline";
+        const memo = unclosed.get(cx) ?? {};
+        unclosed.set(cx, memo);
+        const none = memo[kind];
+        if (none !== undefined && first >= none) return -1;
         for (let at = first; at < cx.end; at++) {
           const char = cx.char(at);
           if (char === 92) {
@@ -55,6 +64,7 @@ const OBSIDIAN: MarkdownConfig = {
           if (SPACE.test(cx.slice(at - 1, at)) || /\d/.test(cx.slice(at + 1, at + 2))) continue;
           return cx.addElement(cx.elt("InlineMath", pos, at + 1));
         }
+        memo[kind] = first;
         return -1;
       },
     },
@@ -76,7 +86,7 @@ export interface LinkLine {
   marked: boolean;
   /**
    * A titled link's name as Markdown reads it, as plain text with its runs of
-   * whitespace collapsed, an image counting as no text; absent on a bare URL.
+   * ASCII whitespace collapsed, an image counting as no text; absent on a bare URL.
    */
   title?: string;
   /** Offsets in the note of a titled link's name, between its brackets. */
@@ -227,7 +237,7 @@ function readLine(
   }
   const end = marker ? marker.to : link.to;
   const outside = source.slice(from, link.from) + source.slice(link.to, marker?.from ?? link.to);
-  if (outside.trim() !== "" || source.slice(end, to).trim() !== "") return undefined;
+  if (!BLANK.test(outside) || !BLANK.test(source.slice(end, to))) return undefined;
   const kind = KINDS[link.name];
   if (!kind) return undefined;
   const urlNode = urlNodeOf(source, link);
@@ -249,7 +259,8 @@ function readLine(
     // A name the plugin cannot read as Obsidian renders it draws no card.
     if (title === undefined) return undefined;
     linkLine.name = name;
-    linkLine.title = title.replace(/\s+/g, " ").trim();
+    // HTML collapses only ASCII whitespace; a no-break or ideographic space shows as written.
+    linkLine.title = title.replace(/[ \t\n\r\f]+/g, " ").replace(/^ | $/g, "");
   }
   return linkLine;
 }
@@ -310,7 +321,20 @@ function hiddenLines(source: string, top: SyntaxNode, lineStarts: number[]): Set
     }
     return undefined;
   });
-  const inCode = (offset: number) => code.some(([from, to]) => offset >= from && offset < to);
+  // The code ranges come in order and do not overlap, so a binary search finds
+  // the one that could hold an offset.
+  const inCode = (offset: number) => {
+    let low = 0;
+    let high = code.length - 1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      const [from, to] = code[mid]!;
+      if (offset < from) high = mid - 1;
+      else if (offset >= to) low = mid + 1;
+      else return true;
+    }
+    return false;
+  };
   const start = ranges[0]?.[1] ?? 0;
   const delimiters = /%%|\$\$/g;
   delimiters.lastIndex = start;
@@ -343,7 +367,7 @@ function hiddenLines(source: string, top: SyntaxNode, lineStarts: number[]): Set
 
 /** Whether only spaces come before the offset on its line. */
 function startsLine(source: string, offset: number): boolean {
-  return source.slice(source.lastIndexOf("\n", offset - 1) + 1, offset).trim() === "";
+  return BLANK.test(source.slice(source.lastIndexOf("\n", offset - 1) + 1, offset));
 }
 
 /** Inline nodes that add nothing to the text a name reads as. */

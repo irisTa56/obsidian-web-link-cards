@@ -283,6 +283,14 @@ describe("hiddenLines through findLinkLines", () => {
     assert.deepEqual(urls(`$$ price\n\n${card}`), []);
   });
 
+  it("reads a card after a `$$` that an ideographic space puts off the line's start", () => {
+    const note = "\u3000$$ x\n\n[A](https://a.com) <!-- card -->";
+    assert.deepEqual(
+      findLinkLines(note).map(({ line }) => line),
+      [2],
+    );
+  });
+
   it("reads no card after an indented line-start `$$` left unclosed", () => {
     assert.deepEqual(urls(`  $$ price\n\n${card}`), []);
   });
@@ -386,5 +394,58 @@ describe("Obsidian's highlight and inline math in a link name", () => {
     for (const [name, title] of cases) {
       assert.equal(titleOf(name), title, name);
     }
+  });
+});
+
+describe("Obsidian's whitespace around and inside a link name", () => {
+  it("reads no line where a space Markdown does not strip sits beside the link", () => {
+    for (const line of [
+      "\u3000[q](https://q.com) <!-- card -->",
+      "\u00a0[q](https://q.com) <!-- card -->",
+      "[q](https://q.com)\u3000<!-- card -->",
+      "[q](https://q.com)\u00a0<!-- card -->",
+    ]) {
+      assert.deepEqual(findLinkLines(line), [], JSON.stringify(line));
+    }
+  });
+
+  it("still collapses ASCII spaces, tabs and newlines in a name", () => {
+    assert.equal(findLinkLines("[n  \t m](https://x.com) <!-- card -->")[0]?.title, "n m");
+  });
+
+  it("keeps the spaces Obsidian neither collapses nor trims in a name", () => {
+    const cases: [string, string][] = [
+      ["n\u00a0\u00a0m", "n\u00a0\u00a0m"],
+      ["p\u3000\u3000q", "p\u3000\u3000q"],
+      ["\u3000n\u3000", "\u3000n\u3000"],
+    ];
+    for (const [name, title] of cases) {
+      assert.equal(
+        findLinkLines(`[${name}](https://x.com) <!-- card -->`)[0]?.title,
+        title,
+        JSON.stringify(name),
+      );
+    }
+  });
+});
+
+describe("Obsidian's highlight flanking and escaped dollars in a link name", () => {
+  const read = (name: string) => findLinkLines(`[${name}](https://x.com) <!-- card -->`);
+
+  it("highlights beside punctuation as Obsidian does", () => {
+    const cases: [string, string][] = [
+      ["a==(b)== c", "a(b) c"],
+      ["(==b==)", "(b)"],
+      ["x ==(b)== y", "x (b) y"],
+      ["a ==b==. c", "a b. c"],
+    ];
+    for (const [name, title] of cases) {
+      assert.equal(read(name)[0]?.title, title, name);
+    }
+  });
+
+  it("reads an escaped dollar as text, and a lone dollar inside display math as math", () => {
+    assert.equal(read("$a\\$ b")[0]?.title, "$a$ b");
+    assert.deepEqual(read("$$a$b$$ c"), []);
   });
 });
