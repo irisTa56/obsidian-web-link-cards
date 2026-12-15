@@ -369,6 +369,19 @@ describe("fetchCard", () => {
     ]);
   });
 
+  it("tries /favicon.ico against the page's own URL and the canonical address, never against the base href", async () => {
+    const base = '<base href="https://cdn.x.com/s/">';
+    const only = await fetchPage(`<head>${base}</head>`);
+    assert.deepEqual(only.kind === "page" && only.icons, ["https://a.com/favicon.ico"]);
+    const withCanonical = await fetchPage(
+      `<head>${base}<link rel="canonical" href="https://www.b.com/page"></head>`,
+    );
+    assert.deepEqual(withCanonical.kind === "page" && withCanonical.icons, [
+      "https://a.com/favicon.ico",
+      "https://www.b.com/favicon.ico",
+    ]);
+  });
+
   it("keeps a URL resolved against a base href of another scheme from the image and the icons", async () => {
     const card = await fetchPage(`<head><base href="file:///etc/">
       <link rel="icon" href="i.png"><meta property="og:image" content="passwd"></head>`);

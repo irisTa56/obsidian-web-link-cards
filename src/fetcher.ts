@@ -94,11 +94,11 @@ function readPage(doc: Document, href: string): Page {
   if (title !== undefined) page.title = title;
   const description = meta(doc, "og:description") ?? meta(doc, "description");
   if (description !== undefined) page.description = description;
-  const resolve = resolver(doc, href);
+  const { named, ownUrl } = resolvers(doc, href);
   const image = meta(doc, "og:image");
-  if (image !== undefined) page.images = unique(resolve(image));
-  page.icons = unique(declaredIcons(doc).flatMap(resolve));
-  if (page.icons.length === 0) page.icons = unique(resolve("/favicon.ico"));
+  if (image !== undefined) page.images = unique(named(image));
+  page.icons = unique(declaredIcons(doc).flatMap(named));
+  if (page.icons.length === 0) page.icons = unique(ownUrl("/favicon.ico"));
   return page;
 }
 
@@ -108,27 +108,32 @@ function unique(urls: string[]): string[] {
 }
 
 /**
- * Resolves a URL the page names into the URLs to try: against the page's
- * `<base href>` where it gives one; otherwise against the URL as written and
- * then, for a relative one, against the page's canonical address where that is
- * absolute and on another host, since a redirect may have moved the page.
+ * Resolves a URL into the URLs to try. `ownUrl` resolves against the URL as
+ * written and then, for a relative one, against the page's canonical address
+ * where that is absolute and on another host, since a redirect may have moved
+ * the page. `named`, for a URL the page names, resolves against the page's
+ * `<base href>` where it gives one, and otherwise as `ownUrl` does; the
+ * `/favicon.ico` fallback goes through `ownUrl`, as a browser resolves it
+ * against the page's own URL.
  */
-function resolver(doc: Document, href: string): (ref: string) => string[] {
-  const base = doc.querySelector("base[href]")?.getAttribute("href")?.trim();
-  if (base) {
-    const baseUrl = parse(base, href);
-    if (baseUrl) return (ref) => [parse(ref, baseUrl)].filter(isLoadable);
-  }
+function resolvers(
+  doc: Document,
+  href: string,
+): { named: (ref: string) => string[]; ownUrl: (ref: string) => string[] } {
   const canonical = [
     doc.querySelector('link[rel~="canonical"][href]')?.getAttribute("href")?.trim(),
     meta(doc, "og:url"),
   ].find((value) => value && parse(value) !== undefined);
   const other = canonical && new URL(canonical).host !== new URL(href).host ? canonical : undefined;
-  return (ref) => {
+  const ownUrl = (ref: string) => {
     const urls = [parse(ref, href)];
     if (other && parse(ref) === undefined) urls.push(parse(ref, other));
     return urls.filter(isLoadable);
   };
+  const base = doc.querySelector("base[href]")?.getAttribute("href")?.trim();
+  const baseUrl = base ? parse(base, href) : undefined;
+  const named = baseUrl ? (ref: string) => [parse(ref, baseUrl)].filter(isLoadable) : ownUrl;
+  return { named, ownUrl };
 }
 
 /** The URL as an absolute href, or undefined where it does not parse. */
