@@ -1,0 +1,38 @@
+# 0010. A card's title is the text Obsidian renders for the link
+
+- Status: Proposed
+- Date: 2026-12-15
+
+## Context
+
+[0008](0008-card-only-titled-links.md) makes a card's title the link's name as Markdown reads it, an image in it counting as no text, and the [phase plan](../plan/phase-01-cards.md) wants it the same in both views.
+Reading view hands the plugin the link Obsidian has already rendered, while Live Preview draws a card in place of a line it has not rendered as a link, so the title there has to come from somewhere else.
+
+- Obsidian reads a name with syntax CommonMark lacks, each with rules of its own, which a reading of the plugin's own would have to copy one by one and follow as Obsidian changes them (notes rendered in Reading view on the Mac, Obsidian 1.15.1, 2026-12-14 and 2026-12-15):
+  - `==b==` is highlighted even inside a word, `== b ==` is not, and `===b===` shows "=b=";
+  - `$h$` is math only with no space inside its dollars and no digit after the closing one, so `$5 and $6` is text.
+- `MarkdownRenderer.render` is Obsidian's public API for rendering Markdown into an element ([`obsidian.d.ts`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L6081-L6090), checked 2026-12-15).
+  - Given `[name](URL)`, it renders the link as Reading view does: the anchor's text matched Reading view's for a name holding an escape, emphasis, code, HTML, an entity and an image, and it read `a ==b== c` as "a b c" and `x &hellip; y` as "x … y" (calls run on the Mac, Obsidian 1.15.1, 2026-12-15).
+  - The anchor is in the element when the call returns, math included once MathJax has loaded (the same calls).
+- The libraries that read Obsidian's syntax are third-party reimplementations of it, such as `@moritzrs/micromark-extension-ofm` and `obsidian-markdown` (npm search, 2026-12-14).
+
+## Decision
+
+In both views, the card's title is the text of the link as Obsidian's Reading view renders it.
+Reading view takes it from the link it rendered; Live Preview renders `[name](URL)` through `MarkdownRenderer.render` and takes it from the link that gives.
+The title is that text as it is, with nothing added for any one piece of syntax: math in the name is the text MathJax renders, and a name whose tag or footnote Obsidian moves out of the link gives the text left inside it, which may be empty.
+
+## Rejected alternatives
+
+- **A reading of the plugin's own, over the parser that decides link-only lines**: it would copy each rule of Obsidian's syntax, as the context shows, and drift from Reading view wherever a rule was missed or Obsidian changed one.
+- **The name's plain text by a CommonMark library, such as `mdast-util-to-string`**: it knows none of Obsidian's syntax, so `==b==` would keep its `==` on the card while Reading view shows a highlight, and the two views would differ.
+- **Rendering the name alone, without the link around it**: a name such as `1. foo` would render as a list, not as the link's text.
+
+## Consequences
+
+- **Dependencies added**: none.
+- **Risks**:
+  - Live Preview shows some names otherwise than Reading view, such as `[g $h$ i](URL)`, whose math it leaves as written, so a card there can be titled with text the line does not show in Live Preview; noticed by a card's title differing from its line's Markdown.
+  - The title is not covered by the unit tests, which run without Obsidian, and is checked on the devices.
+  - Another plugin's post-processor runs on the rendered link too, so one that changes a link's text changes the title; noticed by a title differing from Reading view's link with that plugin on.
+  - Each name costs a render in Live Preview, 1 to 12 ms per call on the Mac (the calls above); noticed by typing lagging on the iPad in a note with many cards.

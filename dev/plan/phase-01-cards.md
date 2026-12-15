@@ -44,7 +44,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Both show the URL as written, not only its host, cut at its end to fit one line.
   - Marked lines default to the full form, and the chosen folders to the list form.
   - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
-- **R004**: The card's title is the link's name as Markdown reads it, with its escapes resolved, any markup in it shown as plain text and an image in it counting as no text, as Obsidian's rendered link holds none, the same in both views; where that is empty, the card has no title ([0008](../decisions/0008-card-only-titled-links.md)).
+- **R004**: The card's title is the text of the link as Obsidian's Reading view renders it, the same in both views; where that is empty, the card has no title ([0008](../decisions/0008-card-only-titled-links.md), [0010](../decisions/0010-title-from-obsidian-rendering.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except on two controls: in Live Preview, the card's corner button, a small translucent square holding a code icon, which puts the cursor on the card's line and so shows its Markdown, and, on a card whose fetch failed, its broken-link icon, which shows the reason as R011 says ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - A click that ends selecting the card's text opens nothing, so the text can be copied.
   - On the Mac, a right-click on any card opens no menu, since the editor menu it opens on a card in Live Preview acts on the cursor's line rather than the card's, and a card is handled alike wherever it is drawn; the card's line is reached through its corner button.
@@ -125,6 +125,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - On the Mac, it was also given one in a hover preview. Source: a probe build run on 2026-12-13.
   - In an embedded note and a hover preview, the path it is given (`sourcePath`) is that of the embedded or previewed note. Source: a probe build run on the Mac, 2026-12-13.
   - Risk: a context where Obsidian gives no section shows its marked lines as plain links, noticed in that context on either device.
+- **A010**: `MarkdownRenderer.render`, given `[name](URL)`, puts in the element a link whose text is that of the link Reading view renders, by the time the call returns. Source: calls run on the Mac, 2026-12-15 ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
+  - Risk: a card in Live Preview titled otherwise than in Reading view, or drawn first with no title, noticed on either device.
 
 ## Decisions
 
@@ -135,6 +137,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - [0006. Live Preview draws the lines of the note being edited as CodeMirror decorations, with a button that returns a card to its Markdown](../decisions/0006-draw-cards-through-decorations.md)
 - [0007. A card's content is fetched from the linked page itself, and a card is drawn whatever the fetch returns](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md), which supersedes 0003
 - [0009. No external favicon service is offered](../decisions/0009-no-external-favicon-service.md)
+- [0010. A card's title is the text Obsidian renders for the link](../decisions/0010-title-from-obsidian-rendering.md)
 - Two card forms, full for marked lines and list for the chosen folders, rather than one, because a marked link is one chosen to come back to, where the description and image help, and a folder of bookmarks is a list where a short card keeps many in view (a preference).
 - A marked line takes the marked lines' form in a chosen folder too, rather than the folder's, so the marker means the same wherever it is.
 - The whole page is read, rather than capping the size or asking for a byte range:
@@ -172,7 +175,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 ## Done when
 
-- **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009.
+- **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009, A010.
   - In Live Preview and Reading view, the test note's marked `[name](URL)` shows as a full card titled with its name, and so does a marked line directly followed by a line of text, while a marked link whose name is empty or only an image shows as a full card with no title and its URL.
   - A marked link to a page whose description holds HTML shows that description as written, as text, in the full form.
   - Each of these lines of the same note shows as without the plugin:
@@ -191,7 +194,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - A marked link to a host that does not resolve shows as a full card with its name, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
   - A marked link whose name holds markup or an escape shows the same plain-text title in both views.
   - Source mode shows the note as written.
-  - Check: unit tests over R001's line rules, Reading-view pairing and R004's title; the test note is opened on each device and compared with the list above.
+  - Check: unit tests over R001's line rules and Reading-view pairing; the test note is opened on each device and compared with the list above.
 - **Every titled link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007, A009.
   - A note outside the chosen folders that embeds a note inside one shows the embedded note's titled link-only lines as cards, and a note inside one that embeds a note outside them does not.
   - With a folder of bookmarks chosen, its unmarked titled link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them, a bare URL line among them, with the strict line breaks setting off and on.
