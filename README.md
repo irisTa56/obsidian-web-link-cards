@@ -18,7 +18,7 @@ In a folder chosen in the plugin's settings, every line that holds only a titled
 The settings also pick the form of each kind of card, full or list, and clear the cache of what the cards fetched on the device.
 
 A click or a tap on a card opens the link in the browser.
-In Live Preview, the button in a card's corner shows the line's Markdown.
+In Live Preview, the button in a card's corner shows the line's Markdown and puts the cursor on it; a card opens no menu of its own, so this is how its line reaches the editor menu.
 
 The editor menu on a line that holds only a link turns it into a card and back:
 
