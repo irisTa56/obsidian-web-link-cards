@@ -17,7 +17,7 @@ Reading view hands the plugin the link Obsidian has already rendered, while Live
   - The link's text is in the element, as it stays, when the call returns, for a name with no math, and for one with math once MathJax has loaded: Obsidian renders math in a post-processor that runs at once where MathJax has loaded and otherwise waits for it to load, so until then the link holds the TeX as written (the calls above, and Obsidian 1.15.1's `MarkdownRenderer.render` and math post-processor, read 2026-12-15).
   - `loadMathJax` is Obsidian's public API for loading MathJax ([`obsidian.d.ts`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L5709-L5714), checked 2026-12-15).
 - In Reading view, a post-processor registered at the default order reads that same text in the link Obsidian rendered, a tag and a footnote included, and math once MathJax has loaded, for the same reason (a post-processor registered on the Mac, Obsidian 1.15.1, 2026-12-15).
-- The libraries that read Obsidian's syntax are third-party reimplementations of it, such as `@moritzrs/micromark-extension-ofm` and `obsidian-markdown` (npm search, 2026-12-14), and `@mnaoumov/obsidian-markdown-parser`, which says it reproduces Reading view's HTML as measured against Obsidian 1.15.1; its repository was created in October 2026 and is kept by one person ([its README and repository](https://github.com/mnaoumov/obsidian-markdown-parser), checked 2026-12-15).
+- The libraries that read Obsidian's syntax are third-party reimplementations of it, such as `@moritzrs/micromark-extension-ofm` and `obsidian-markdown` (npm search, 2026-12-14), and `@mnaoumov/obsidian-markdown-parser`, which says it reproduces Reading view's HTML as measured against Obsidian 1.15.1 ([its README](https://github.com/mnaoumov/obsidian-markdown-parser), checked 2026-12-15).
 
 ## Decision
 
@@ -30,7 +30,7 @@ The title is that text as it is, with nothing added for any one piece of syntax:
 
 - **A reading of the plugin's own, over the parser that decides link-only lines**: it would copy each rule of Obsidian's syntax, as the context shows, and drift from Reading view wherever a rule was missed or Obsidian changed one.
 - **The name's plain text as CommonMark alone reads it**: it knows none of Obsidian's syntax, so the title would differ from the link Reading view renders, such as by keeping the `==` of `==b==` where Reading view shows a highlight.
-- **A third-party library that copies Obsidian's syntax, such as `@mnaoumov/obsidian-markdown-parser`**: it follows Obsidian only as its maintainer measures each release again, cannot give the text MathJax renders, and adds a dependency, where Obsidian's own renderer is already at hand.
+- **A third-party library that copies Obsidian's syntax, such as `@mnaoumov/obsidian-markdown-parser`**: it follows Obsidian only as its maintainer measures each release again, and cannot give the text MathJax renders, where Obsidian's own renderer gives the text Reading view shows.
 - **Rendering the name alone, without the link around it**: a name such as `1. foo` would render as a list, not as the link's text.
 
 ## Consequences

@@ -144,10 +144,11 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - `requestUrl` cannot stop a download partway ([`RequestUrlParam`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7893));
   - a page whose fetches succeed is read once per device, and again at most weekly, and drawn from the cache in between (a link that keeps failing is read again as A004's risk says);
   - a request for the first 64 KB was answered with the whole page by YouTube and Qiita (requests with curl, run 2026-12-12).
-- Which lines are link-only is decided by parsing the note with a bundled `@lezer/markdown`, the same way in both views, rather than from Obsidian's editor syntax tree or its metadata cache:
+- Which lines are link-only is decided by parsing the note with a bundled `@lezer/markdown` that reads Obsidian's syntax, the same way in both views, rather than from Obsidian's editor syntax tree or its metadata cache:
   - the editor's tree holds per-line token classes with no paragraph or list nodes, and the metadata cache's sections arrive about a second after an edit (probe builds run on the Mac, 2026-12-13);
   - [Links with Icons](https://github.com/radegast546/links-with-icons/blob/2a7af12/main.ts#L346-L347) parses the note itself for the same reason (checked 2026-12-13).
-  - The frontmatter, `%%` comments and `$$` math, which the parser does not know, are found by the plugin itself.
+  - Obsidian's syntax, such as the frontmatter, `%%` comments and `$$` math, is read by the `@lezer/markdown` extensions of `@mnaoumov/obsidian-markdown-parser`, which its README says are measured against Obsidian's editor ([its README](https://github.com/mnaoumov/obsidian-markdown-parser), checked 2026-12-15), rather than by code of the plugin's own, which would copy each of Obsidian's rules.
+    - Like Live Preview, it reads no inline math across lines, so a link there counts as a link, while Reading view renders that math and no link, so the section's pairing draws no card there (a build of the line parser with it, 2026-12-15).
 - List items stay out of this phase rather than in, because a list item is drawn by Obsidian with its bullet, so a card there has to replace only the link's range, a second way of drawing beside the line-only one.
 - TypeScript bundled by esbuild into `main.js`, rather than hand-written JavaScript with no build, because Obsidian loads a single file and the plugin spans several parts (line parsing, fetching, the cache, two renderers) that are tested apart, and because the lint's rules that read types, such as the check against APIs newer than `minAppVersion`, need TypeScript.
 - ESLint lints with the `recommended` config of Obsidian's `eslint-plugin-obsidianmd`, as [Obsidian's sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin/blob/9bb372b/eslint.config.mts) does (checked 2026-12-12), and Biome only formats, rather than Biome linting beside ESLint, because one linter running Obsidian's own config needs no list of which of its rules to keep.
@@ -164,6 +165,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **obsidian**: the API's type definitions, from npm; Obsidian supplies the module at run time.
 - **@codemirror/view and @codemirror/state**: the editor's modules, installed as the obsidian package's peers at the versions it pins; Obsidian supplies them at run time.
+- **@mnaoumov/obsidian-markdown-parser**: its `lezer` entry, Obsidian's syntax as extensions of `@lezer/markdown`, as above; bundled into `main.js`.
 - **@lezer/markdown**: parses the note to decide which lines are link-only; bundled into `main.js` with the `@lezer/*` packages it depends on, rather than taking Obsidian's copy, so its version is the one the tests ran against, since the trees it makes are never handed to the editor.
 - **esbuild**: bundles `src/` into `main.js`.
 - **typescript**: type-checks `src/` with `tsc`, held below 6.1 because typescript-eslint supports no later release (its peer range `>=4.8.4 <6.1.0`, read 2026-12-12).
