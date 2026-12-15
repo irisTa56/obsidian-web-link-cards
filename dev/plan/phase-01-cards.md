@@ -125,7 +125,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - On the Mac, it was also given one in a hover preview. Source: a probe build run on 2026-12-13.
   - In an embedded note and a hover preview, the path it is given (`sourcePath`) is that of the embedded or previewed note. Source: a probe build run on the Mac, 2026-12-13.
   - Risk: a context where Obsidian gives no section shows its marked lines as plain links, noticed in that context on either device.
-- **A010**: `MarkdownRenderer.render`, given `[name](URL)`, puts in the element, by the time the call returns, a link whose text is that of the link Reading view renders, which a post-processor in Reading view reads as it stays. Source: calls and a post-processor run on the Mac, 2026-12-15 ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
+- **A010**: `MarkdownRenderer.render`, given `[name](URL)`, puts in the element a link whose text is that of the link Reading view renders, which a post-processor in Reading view reads as it stays: by the time the call returns for a name with no math, and once MathJax has loaded for one with math. Source: calls and a post-processor run on the Mac, and Obsidian 1.15.1's math post-processor read, 2026-12-15 ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
   - Risk: a card in Live Preview titled otherwise than in Reading view, or drawn first with no title, noticed on either device.
 
 ## Decisions
@@ -192,7 +192,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
     - an `![](URL)` embed.
   - A note that embeds the test note shows its marked lines as cards too, in Live Preview and Reading view, and a tap on an embedded card opens the link, and both notes' text is unchanged after their cards draw.
   - A marked link to a host that does not resolve shows as a full card with its name, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
-  - A marked link whose name holds markup, an escape, an entity, Obsidian's highlight or math, or a tag is titled in both views with the text of the link Reading view renders for it.
+  - A marked link whose name holds markup, an escape, an entity, Obsidian's highlight or math, or a tag is titled in both views with the text of the link Reading view renders for it, the one with math also when the note is the first opened after Obsidian starts.
   - Source mode shows the note as written.
   - Check: unit tests over R001's line rules and Reading-view pairing; the test note is opened on each device and compared with the list above.
 - **Every titled link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007, A009.
