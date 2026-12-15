@@ -15,15 +15,10 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import { editorInfoField, editorLivePreviewField } from "obsidian";
+import { cacheKey } from "./cache.ts";
 import { type CardUi, renderCard } from "./card.ts";
 import { type CardLine, type CardSettings, cardLines } from "./cards.ts";
-import type { CardService, CardState } from "./service.ts";
-
-/**
- * Draws the cards again, each with its link's state now; a card whose state
- * is unchanged keeps what it drew.
- */
-const redrawCards = StateEffect.define<null>();
+import type { CardService } from "./service.ts";
 
 /** Recomputes which lines are cards, as after the settings change. */
 const recomputeCards = StateEffect.define<null>();
@@ -76,12 +71,14 @@ class Titles {
   }
 }
 
+/** What stops each drawn card's subscription to its link's state, by its holder. */
+const unsubscribes = new WeakMap<HTMLElement, () => void>();
+
 class CardWidget extends WidgetType {
   private readonly line: CardLine;
   /** The line's link as written, `[name](URL)`. */
   private readonly source: string;
   private readonly path: string;
-  private readonly state: CardState;
   private readonly context: LivePreviewContext;
   private readonly titles: Titles;
 
@@ -89,7 +86,6 @@ class CardWidget extends WidgetType {
     line: CardLine,
     source: string,
     path: string,
-    state: CardState,
     context: LivePreviewContext,
     titles: Titles,
   ) {
@@ -97,28 +93,28 @@ class CardWidget extends WidgetType {
     this.line = line;
     this.source = source;
     this.path = path;
-    this.state = state;
     this.context = context;
     this.titles = titles;
   }
 
   override eq(other: CardWidget): boolean {
-    return (
-      other.source === this.source &&
-      other.line.form === this.line.form &&
-      other.state === this.state
-    );
+    return other.source === this.source && other.line.form === this.line.form;
   }
 
+  // CodeMirror builds a widget only where it is drawn, near the viewport, so a
+  // card's link is loaded and fetched as its card is drawn, as in Reading view.
   toDOM(view: EditorView): HTMLElement {
     const doc = view.dom.ownerDocument;
+    const { service, ui } = this.context;
     // Obsidian sets every direct child of the editor's content to
     // `display: block` with no margin, so the card sits inside a holder.
     const holder = doc.createElement("div");
     holder.className = "wlc-holder";
-    const draw = (title: string) => {
-      const link = { url: this.line.url, title, form: this.line.form };
-      const card = renderCard(doc, link, this.state, this.context.ui, {
+    let title = this.titles.known(this.source);
+    const draw = () => {
+      // Until Obsidian has rendered the link, the card has no title.
+      const link = { url: this.line.url, title: title ?? "", form: this.line.form };
+      const card = renderCard(doc, link, service.state(this.line.url), ui, {
         onEdit: () => {
           // Puts the cursor at the end of the card's line, which shows its Markdown.
           const at = view.posAtDOM(holder);
@@ -128,19 +124,27 @@ class CardWidget extends WidgetType {
       });
       holder.replaceChildren(card);
     };
-    const known = this.titles.known(this.source);
-    if (known !== undefined) {
-      draw(known);
-    } else {
-      // Until Obsidian has rendered the link, the card has no title.
-      draw("");
-      void this.titles.get(this.source, this.path).then((title) => {
+    draw();
+    if (title === undefined) {
+      void this.titles.get(this.source, this.path).then((rendered) => {
+        title = rendered;
         if (!holder.isConnected) return;
-        draw(title);
+        draw();
         view.requestMeasure();
       });
     }
+    const key = cacheKey(this.line.url);
+    const unsubscribe = service.subscribe((changed) => {
+      if (changed !== undefined && changed !== key) return;
+      draw();
+      view.requestMeasure();
+    });
+    unsubscribes.set(holder, unsubscribe);
     return holder;
+  }
+
+  override destroy(dom: HTMLElement): void {
+    unsubscribes.get(dom)?.();
   }
 
   // The card handles its own clicks and taps; the editor must not move the
@@ -167,9 +171,8 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
     create: (state) => compute(state, context, titles),
     update(value, transaction) {
       if (needsRecompute(transaction)) return compute(transaction.state, context, titles);
-      const redraw = transaction.effects.some((effect) => effect.is(redrawCards));
       const touched = touchedLines(transaction.state, value.lines);
-      if (!redraw && touched === value.touched) return value;
+      if (touched === value.touched) return value;
       return {
         lines: value.lines,
         touched,
@@ -178,12 +181,10 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
     },
     provide: (cards) => EditorView.decorations.from(cards, (value) => value.decorations),
   });
-  // Each editor redraws its own cards, whichever view Obsidian built it for.
+  // Each editor recomputes its own cards, whichever view Obsidian built it for.
   const relay = ViewPlugin.define((view) => {
-    const redraw = () => view.dispatch({ effects: redrawCards.of(null) });
     const recompute = () => view.dispatch({ effects: recomputeCards.of(null) });
     const stops = [
-      context.service.subscribe(redraw),
       context.onSettingsChange(recompute),
       // A note moved into or out of a chosen folder changes which of its lines are cards.
       context.onRename((path) => {
@@ -243,14 +244,7 @@ function decorate(
   for (const line of lines) {
     if (isTouched(state, line)) continue;
     const source = state.doc.sliceString(line.link.from, line.link.to);
-    const widget = new CardWidget(
-      line,
-      source,
-      path,
-      context.service.state(line.url),
-      context,
-      titles,
-    );
+    const widget = new CardWidget(line, source, path, context, titles);
     builder.add(line.from, line.to, Decoration.replace({ widget, block: true }));
   }
   return builder.finish();

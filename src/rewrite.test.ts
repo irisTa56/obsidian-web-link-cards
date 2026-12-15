@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { obsidianParser } from "@mnaoumov/obsidian-markdown-parser/lezer";
 import { findLinkLines } from "./lines.ts";
 import { addMarker, makeCard, removeMarker, writeTitle } from "./rewrite.ts";
 
@@ -18,6 +19,24 @@ function nameOf(line: string): string {
   return line.slice(name.from, name.to);
 }
 
+/**
+ * The syntax nodes the parser reads inside the name of the titled link a
+ * single line holds, other than escapes: none where the name reads as text.
+ */
+function syntaxInName(line: string): string[] {
+  const name = findLinkLines(line)[0]?.name;
+  assert.ok(name, line);
+  const found: string[] = [];
+  obsidianParser.parse(line).iterate({
+    enter: (node) => {
+      if (node.from < name.from || node.to > name.to) return;
+      if (node.name !== "Escape") found.push(node.name);
+      return false;
+    },
+  });
+  return found;
+}
+
 describe("writeTitle", () => {
   it("writes the title as the link's name, escaped so the name reads as the title", () => {
     const titles = [
@@ -25,6 +44,7 @@ describe("writeTitle", () => {
       "Markdown *em* _u_ `code` [x](y) ~~s~~ ==h== \\ back",
       "HTML <b>bold</b> &amp; entity",
       "Obsidian %%comment%% $math$ [[wiki]] #tag ^block",
+      "Table | cell ![image](z)",
     ];
     for (const title of titles) {
       const note = "Intro\n\n[old](https://a.com/x) <!-- card -->\n\nOutro";
@@ -34,7 +54,7 @@ describe("writeTitle", () => {
       const [read] = findLinkLines(line);
       assert.deepEqual([read?.kind, read?.url], ["titled", "https://a.com/x"], line);
       assert.equal(nameOf(line).replace(/\\(.)/g, "$1"), title, line);
-      assert.doesNotMatch(line.replace(/\\./g, ""), /%%|\$/, "Obsidian's syntax escaped");
+      assert.deepEqual(syntaxInName(line), [], line);
     }
   });
 
