@@ -10,11 +10,12 @@ On a Mac, an iPad and an iPhone, pasting a URL on an empty line offers, at the c
 ## Requirements & Constraints
 
 - **R001**: A paste is offered the choice of R002 where all of these hold, and is left to Obsidian otherwise ([0011](../decisions/0011-paste-menu-at-the-cursor.md)):
+  - no other handler has taken the paste already, as Obsidian asks of a plugin ([`editor-paste`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L11177-L11184), checked 2026-12-15);
   - nothing is selected, and the cursor's line holds only spaces and tabs;
   - what is pasted is one `http` or `https` URL and nothing else, read from the clipboard's text, or from its URI list where the text is empty (A002);
     - where both hold a URL, the text's is taken, since it is the string the user copied;
   - the line with the URL in it reads as a line holding only a bare URL by the rule that decides link-only lines for cards ([phase 01, R001](phase-01-cards.md#requirements--constraints)), so no choice is offered in a list item, a quote, a code block, the frontmatter, a comment or a math block.
-- **R002**: Where R001 holds, the plugin writes the URL as pasted and shows a menu at the cursor with these items, the same in a note under a chosen folder as elsewhere ([0011](../decisions/0011-paste-menu-at-the-cursor.md)):
+- **R002**: Where R001 holds, the plugin writes the URL as pasted and shows a menu at the cursor, or at a fixed place on the screen where it cannot tell the cursor's position, with these items, the same in a note under a chosen folder as elsewhere ([0011](../decisions/0011-paste-menu-at-the-cursor.md)):
   - **Titled link**: rewrites the line as `[URL](URL)` at once, then writes the page's title as the link's name;
   - **Titled link with the card marker**: the same, with a space and `<!-- card -->` at the line's end;
   - **Keep the URL**: leaves the line as it is, as dismissing the menu does.
@@ -43,9 +44,9 @@ On a Mac, an iPad and an iPhone, pasting a URL on an empty line offers, at the c
 - Built into this plugin rather than left to a plugin that already acts on a pasted URL, because none of those read, at each default branch's head on 2026-12-15, writes the card marker, and offering the card marker needs this plugin's rules; the title fetch also reuses the card's cache (R003).
 - The same three items in a chosen folder as elsewhere, rather than leaving out the marker item there, because the marker sets a card's form in a chosen folder too ([phase 01, R003](phase-01-cards.md#requirements--constraints)).
 - No item that marks the bare URL without a title, because only a titled link is drawn as a card ([0008](../decisions/0008-card-only-titled-links.md)), and a card for `[URL](URL)` is titled with the URL ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
-- `[URL](URL)` written at once and its name replaced when the title arrives, rather than the bare URL kept until then, so the line shows the choice took effect within the fetch's 10 seconds, and both items work as the editor menu's "Make a card" does.
+- `[URL](URL)` written at once and its name replaced when the title arrives, rather than the bare URL kept until then, so the line shows the choice took effect within the fetch's 10 seconds, in the same order as the editor menu's "Make a card"; whether the marker is added follows the item picked, not the note's folder as it does for "Make a card".
 - The suggestion offered only where the line reads as a bare link-only line (R001), rather than on any empty line, so it is offered where the titled link it writes is a line the plugin can draw as a card, and its editor menu items reach.
-- No setting to turn the suggestion off, rather than one, because dismissing the menu leaves an ordinary paste and R001 already narrows where it shows (a judgment, not checked against any source, that this keeps it from getting in the way).
+- No setting to turn the suggestion off, rather than one, because dismissing the menu leaves the URL as pasted and R001 already narrows where it shows (a judgment, not checked against any source, that this keeps it from getting in the way).
 
 ## Dependencies
 
@@ -58,16 +59,17 @@ None.
   - "Titled link" leaves `[title](URL)`, and "Titled link with the card marker" leaves the same with `<!-- card -->`, drawn as a full card in a note outside the chosen folders.
   - In a note under a chosen folder, "Titled link" leaves a line drawn as a list card, and the marker item one drawn as a full card.
   - "Keep the URL", Esc on the Mac, and a tap outside the menu leave the URL.
-  - Check: unit tests over the line rewriting; a note is pasted into on each device and its lines compared with the list above.
+  - Where the cursor's position cannot be told, the menu shows at the fixed place and the URL stays in the line.
+  - Check: unit tests over the line rewriting, and over where the menu shows with and without the cursor's position; a note is pasted into on each device and its lines compared with the list above.
 - **On the iPad and the iPhone, a URL copied through Safari's share sheet is offered the same menu** — verifies R001, A002.
   - Check: unit tests read the URL from a clipboard holding only a URI list, and from one holding text and a URI list that differ by a trailing slash; a URL copied through the share sheet is pasted on each device.
 - **Where R001 does not hold, a paste is left as Obsidian makes it** — verifies R001.
-  - A URL pasted in a list item, a quote or a code block, on a line holding text, over a selection, or with other text, shows no menu.
+  - A URL pasted in a list item, a quote or a code block, on a line holding text, over a selection, or with other text, shows no menu, and neither does a paste another handler has taken.
   - Check: unit tests over R001's conditions, given a note, the cursor and the clipboard; a list item and a code block are pasted into on the Mac.
 - **A title that cannot be fetched leaves the link with the URL as its name, and a successful one is fetched once** — verifies R002, R003.
   - A URL to a host that does not resolve, chosen as "Titled link with the card marker", leaves `[URL](URL) <!-- card -->` and a notice with the reason.
-  - A URL chosen as "Titled link with the card marker" is requested once for its title, and its card is drawn without requesting the page again.
-  - Check: unit tests with a stub for `requestUrl` count the requests; the unresolvable host is pasted on the Mac.
+  - A URL chosen as "Titled link with the card marker" is fetched once for its title, as phase 01's fetch reads a link, and its card is drawn without fetching the page again.
+  - Check: unit tests with a stub for `requestUrl` count the requests the title's fetch and the card's drawing make together, against one fetch's; the unresolvable host is pasted on the Mac.
 - **The README describes the paste suggestion** — verifies R004.
   - Check: the README is read.
 
