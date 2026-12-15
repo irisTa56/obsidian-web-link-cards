@@ -241,6 +241,27 @@ describe("writing the title where the page gives none", () => {
     assert.equal(m.lines[0], "[My Report.pdf](https://a.com/My%20Report.pdf) <!-- card -->");
     assert.deepEqual(m.notices, []);
   });
+
+  for (const blank of ["    ", "\u3000", " \t\u3000 "]) {
+    const shown = JSON.stringify(blank);
+    it(`leaves the line as it was and shows a notice for a page title of ${shown}`, async () => {
+      const m = open("[a](https://a.com/) <!-- card -->");
+      m.results.title = { kind: "page", title: blank, images: [], icons: [] };
+      m.clicks.get("Write the page's title")?.();
+      await m.settle();
+      assert.equal(m.lines[0], "[a](https://a.com/) <!-- card -->");
+      assert.equal(m.notices.length, 1);
+    });
+
+    it(`keeps the made card and shows a notice for a file name of ${shown}`, async () => {
+      const m = open("https://a.com/x.pdf");
+      m.results.title = { kind: "file", contentType: "application/pdf", fileName: blank };
+      m.clicks.get("Make a card")?.();
+      await m.settle();
+      assert.equal(m.lines[0], "[https://a.com/x.pdf](https://a.com/x.pdf) <!-- card -->");
+      assert.equal(m.notices.length, 1);
+    });
+  }
 });
 
 describe("items acting on the line as it stands when clicked", () => {

@@ -62,6 +62,18 @@ describe("writeTitle", () => {
     const line = writeTitle("[old](https://a.com)", 0, "  Two\n   lines\t here ");
     assert.equal(line, "[Two lines here](https://a.com)");
   });
+
+  for (const [label, title] of [
+    ["spaces", "    "],
+    ["an ideographic space", "\u3000"],
+    ["mixed whitespace", " \t\n\u3000 "],
+    ["nothing", ""],
+  ] as const) {
+    it(`does not return a line with an empty name for a title of ${label}`, () => {
+      const line = writeTitle("[a](https://a.com/) <!-- card -->", 0, title);
+      if (line !== undefined) assert.equal(nameOf(line), "a", line);
+    });
+  }
 });
 
 describe("makeCard", () => {

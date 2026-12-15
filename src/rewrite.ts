@@ -26,14 +26,15 @@ export function escapeName(text: string): string {
 
 /**
  * The line rewritten with the title as its titled link's name, its whitespace
- * collapsed and escaped; undefined where the line is not a titled link-only
- * line, or the rewritten line would not read as one titled link-only line to
- * the same URL.
+ * collapsed and escaped; undefined where the title holds nothing but
+ * whitespace, the line is not a titled link-only line, or the rewritten line
+ * would not read as one titled link-only line to the same URL.
  */
 export function writeTitle(note: string, lineIndex: number, title: string): string | undefined {
   const target = findLinkLines(note).find((line) => line.line === lineIndex);
   if (target?.kind !== "titled" || !target.name) return undefined;
   const collapsed = title.replace(/\s+/g, " ").trim();
+  if (!collapsed) return undefined;
   const text =
     note.slice(target.from, target.name.from) +
     escapeName(collapsed) +

@@ -11,6 +11,8 @@ export interface ReadingViewContext {
   ui: CardUi;
   /** Calls the listener whenever the settings change; gives the function that stops it. */
   onSettingsChange: (listener: () => void) => () => void;
+  /** Calls the listener with a file's new and old paths whenever one moves or is renamed; gives the function that stops it. */
+  onRename: (listener: (path: string, oldPath: string) => void) => () => void;
 }
 
 /**
@@ -37,15 +39,15 @@ export function readingViewCards(context: ReadingViewContext): MarkdownPostProce
 
 /**
  * A card in rendered Markdown, titled with the text of the link Obsidian
- * rendered and redrawn whenever its link's state, that text or the settings
- * change.
+ * rendered and redrawn whenever its link's state, that text, the settings or
+ * its note's path change.
  */
 class CardChild extends MarkdownRenderChild {
   private readonly line: CardLine;
   /** The link the card replaced, which Obsidian may still render into. */
   private readonly anchor: HTMLAnchorElement;
   /** The note the line belongs to, whose folder decides whether it is a card. */
-  private readonly path: string;
+  private path: string;
   private readonly context: ReadingViewContext;
 
   constructor(
@@ -75,8 +77,16 @@ class CardChild extends MarkdownRenderChild {
     observer.observe(this.anchor, { subtree: true, childList: true, characterData: true });
     this.register(() => observer.disconnect());
     // Obsidian offers no way to render again a note embedded in Live Preview,
-    // so the card follows the settings itself.
+    // so the card follows the settings and its note's moves itself.
     this.register(this.context.onSettingsChange(() => this.draw()));
+    // A note moved into or out of a chosen folder changes whether the line is a card.
+    this.register(
+      this.context.onRename((path, oldPath) => {
+        if (oldPath !== this.path) return;
+        this.path = path;
+        this.draw();
+      }),
+    );
   }
 
   private draw(): void {

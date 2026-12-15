@@ -118,9 +118,10 @@ async function writePageTitle(
 }
 
 function titleOf(fetched: Fetched): string | undefined {
-  if (fetched.kind === "page") return fetched.title;
-  if (fetched.kind === "file") return fetched.fileName || undefined;
-  return undefined;
+  const title =
+    fetched.kind === "page" ? fetched.title : fetched.kind === "file" ? fetched.fileName : "";
+  // A title of whitespace alone names nothing.
+  return title?.trim() ? title : undefined;
 }
 
 async function refetch(url: string, context: MenuContext): Promise<void> {

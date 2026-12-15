@@ -29,7 +29,7 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
   private service: CardService | undefined;
   private cache: CardCache | undefined;
   private readonly settingsListeners = new Set<() => void>();
-  private readonly renameListeners = new Set<(path: string) => void>();
+  private readonly renameListeners = new Set<(path: string, oldPath: string) => void>();
 
   override async onload(): Promise<void> {
     this.settings = readSettings(await this.loadData());
@@ -58,13 +58,14 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
       service,
       ui,
       onSettingsChange: (listener: () => void) => listen(this.settingsListeners, listener),
+      onRename: (listener: (path: string, oldPath: string) => void) =>
+        listen(this.renameListeners, listener),
     };
 
     this.registerEditorExtension(
       livePreviewCards({
         ...context,
         renderTitle: (link, path) => this.renderTitle(link, path),
-        onRename: (listener) => listen(this.renameListeners, listener),
         pathOf: (state) => state.field(editorInfoField, false)?.file?.path,
         isLivePreview: (state) => state.field(editorLivePreviewField, false) ?? false,
       }),
@@ -72,7 +73,7 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
     this.registerMarkdownPostProcessor(readingViewCards(context));
     this.registerEvent(
       this.app.vault.on("rename", (file, oldPath) => {
-        for (const listener of this.renameListeners) listener(file.path);
+        for (const listener of this.renameListeners) listener(file.path, oldPath);
         // Reading view does not render a moved note again, though whether it
         // sits under a chosen folder decides its cards, there and where it is
         // embedded.

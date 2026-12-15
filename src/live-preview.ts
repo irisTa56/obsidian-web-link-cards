@@ -34,8 +34,8 @@ export interface LivePreviewContext {
   pathOf: (state: EditorState) => string | undefined;
   /** Whether an editor is in Live Preview, as Obsidian's editor state gives it. */
   isLivePreview: (state: EditorState) => boolean;
-  /** Calls the listener with a file's new path whenever one moves or is renamed; gives the function that stops it. */
-  onRename: (listener: (path: string) => void) => () => void;
+  /** Calls the listener with a file's new and old paths whenever one moves or is renamed; gives the function that stops it. */
+  onRename: (listener: (path: string, oldPath: string) => void) => () => void;
 }
 
 /** The titles rendered so far, by the link as written, and those being rendered. */
