@@ -315,6 +315,26 @@ describe("CardService", () => {
     assert.deepEqual(restarted.asked, []);
   });
 
+  it("keeps a cached success on show where a refetch made before the card is drawn fails", async () => {
+    const { cache, remote, time } = await setup();
+    await cache.putSuccess("https://a.com/", page("A"));
+    const restarted = new CardService({
+      cache,
+      fetch: remote.fetch,
+      now: () => time.now,
+      online: () => true,
+      concurrency: 4,
+    });
+    const refetching = restarted.refetch("https://a.com/");
+    await settle();
+    await remote.answer("https://a.com/", { kind: "failed", reason: "HTTP 503" });
+    assert.deepEqual(await refetching, { kind: "failed", reason: "HTTP 503" });
+    restarted.state("https://a.com/");
+    await settle();
+    assert.deepEqual(restarted.state("https://a.com/"), { status: "ready", fetched: page("A") });
+    assert.deepEqual((await cache.get("https://a.com/"))?.fetched, page("A"));
+  });
+
   it("fetches for a title without waiting out or recording a failure, caching a success", async () => {
     const { cache, remote, service } = await setup();
     await cache.putFailure("https://a.com/", "HTTP 503");

@@ -146,7 +146,10 @@ export class CardService {
       const offline = !this.deps.online();
       this.times.set(key, { ...this.times.get(key), failure, offline });
       if (!offline) await this.cached(() => this.deps.cache?.putFailure(url, fetched.reason));
-      if (this.states.get(key)?.status !== "ready") {
+      // A link no card has drawn yet is left to `load`, which finds any earlier
+      // success in the cache.
+      const shown = this.states.get(key);
+      if (shown && shown.status !== "ready") {
         this.set(key, { status: "failed", reason: fetched.reason });
       }
     }
