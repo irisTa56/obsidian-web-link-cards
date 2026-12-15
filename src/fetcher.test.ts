@@ -105,6 +105,13 @@ describe("fetchCard", () => {
     assert.ok(blank.kind === "page" && !("title" in blank));
   });
 
+  it("takes the first page title that is not blank, whether the head's is empty or only whitespace", async () => {
+    for (const blank of ["<title></title>", "<title> </title>"]) {
+      const card = await fetchPage(`<head>${blank}</head><body><title>Body</title></body>`);
+      assert.equal(card.kind === "page" ? card.title : "not a page", "Body", blank);
+    }
+  });
+
   it("reads Open Graph tags from the body of a page that closes its head early", async () => {
     const card = await fetchPage(`<html><head><title>YouTube</title></head>
       <body><title>Video - YouTube</title>
@@ -181,6 +188,29 @@ describe("fetchCard", () => {
     await getSent;
     t.mock.timers.tick(10_000);
     assert.deepEqual(await fetching, { kind: "failed", reason: "Timed out after 10 seconds" });
+  });
+
+  it("fails with the error's message as its reason where the GET throws", async () => {
+    const { request } = fakeRequest({
+      "HEAD https://a.com/": response(405, "text/html", ""),
+      "GET https://a.com/": new Error("net::ERR_NAME_NOT_RESOLVED"),
+    });
+    assert.deepEqual(await fetchCard("https://a.com/", { request, parseHtml }), {
+      kind: "failed",
+      reason: "net::ERR_NAME_NOT_RESOLVED",
+    });
+  });
+
+  it("fails with a reason that is not empty where the GET throws an error with no message", async () => {
+    for (const head of [new Error("net::ERR_CONNECTION_RESET"), response(405, "text/html", "")]) {
+      const { request } = fakeRequest({
+        "HEAD https://a.com/": head,
+        "GET https://a.com/": new Error(""),
+      });
+      const card = await fetchCard("https://a.com/", { request, parseHtml });
+      assert.equal(card.kind, "failed");
+      assert.ok(card.kind === "failed" && card.reason !== "", JSON.stringify(card));
+    }
   });
 
   it("draws from the GET where the HEAD fails to connect or times out", async (t) => {
@@ -322,6 +352,27 @@ describe("fetchCard", () => {
       card.icons.filter((url) => !/^https?:/.test(url)),
       [],
     );
+  });
+
+  it("tries no canonical address on the page's own host", async () => {
+    const { request } = fakeRequest({
+      "HEAD https://a.com/blog/post": response(200, "text/html", ""),
+      "GET https://a.com/blog/post": response(
+        200,
+        "text/html",
+        `<head><link rel="canonical" href="https://a.com/">
+        <meta property="og:image" content="img.png"></head>`,
+      ),
+    });
+    const card = await fetchCard("https://a.com/blog/post", { request, parseHtml });
+    assert.deepEqual(card.kind === "page" && card.images, ["https://a.com/blog/img.png"]);
+  });
+
+  it("takes apple-touch-icon-precomposed as an apple-touch-icon", async () => {
+    const card = await fetchPage(
+      `<head><link rel="apple-touch-icon-precomposed" href="/t.png"></head>`,
+    );
+    assert.deepEqual(card.kind === "page" && card.icons, ["https://a.com/t.png"]);
   });
 
   it("keeps only http, https and data: image URLs for the image and the icon", async () => {

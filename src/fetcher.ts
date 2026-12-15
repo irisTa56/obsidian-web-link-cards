@@ -77,7 +77,8 @@ async function send(
   try {
     return await Promise.race([request({ url, method, throw: false }), timeout]);
   } catch (error) {
-    return error instanceof Error ? error.message : String(error);
+    const reason = error instanceof Error ? error.message : String(error);
+    return reason || "The request failed";
   } finally {
     window.clearTimeout(timer);
   }
@@ -184,18 +185,18 @@ function meta(doc: Document, key: string): string | undefined {
 
 const XHTML = "http://www.w3.org/1999/xhtml";
 
-/** The page's `<title>`: the head's, else the body's, never an svg's. */
+/**
+ * The page's first `<title>` that is not blank: the head's, else the body's,
+ * never an svg's.
+ */
 function htmlTitle(doc: Document): string | undefined {
   // An SVG's own <title> is in the SVG namespace, and the head comes first.
-  const title = [...doc.getElementsByTagName("title")].find(
-    (element) => element.namespaceURI === XHTML,
-  );
-  return text(title ?? null);
-}
-
-function text(element: Element | null): string | undefined {
-  const value = element?.textContent?.trim();
-  return value ? value : undefined;
+  for (const element of doc.getElementsByTagName("title")) {
+    if (element.namespaceURI !== XHTML) continue;
+    const value = element.textContent?.trim();
+    if (value) return value;
+  }
+  return undefined;
 }
 
 function header(response: Response, name: string): string | undefined {
