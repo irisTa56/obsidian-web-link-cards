@@ -279,7 +279,7 @@ describe("renderCard", () => {
     assert.equal(reachedEditor, false);
   });
 
-  it("leaves the copy to the host where the selection runs from the card into the content after it, or is empty", () => {
+  it("leaves the copy to the host where the selection runs between the card and the content after it, or is empty", () => {
     const { document, ui } = setup();
     const card = renderCard(
       document,
@@ -299,12 +299,17 @@ describe("renderCard", () => {
     const title = card.querySelector(".wlc-title") as Element;
     const selections: [string, () => void][] = [
       ["past the card", () => document.getSelection()?.setBaseAndExtent(title, 0, after, 1)],
+      ["into the card", () => document.getSelection()?.setBaseAndExtent(after, 0, title, 1)],
       ["empty, in the card", () => document.getSelection()?.collapse(title, 0)],
     ];
     for (const [name, select] of selections) {
       reachedEditor = false;
       select();
-      assert.ok(card.contains(document.getSelection()?.anchorNode ?? null), name);
+      const selection = document.getSelection();
+      assert.ok(
+        card.contains(selection?.anchorNode ?? null) || card.contains(selection?.focusNode ?? null),
+        name,
+      );
       const copied = new Map<string, string>();
       const event = Object.assign(
         new document.defaultView!.Event("copy", { bubbles: true, cancelable: true }),
