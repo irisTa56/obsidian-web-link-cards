@@ -115,6 +115,20 @@ describe("renderCard", () => {
       [
         {
           status: "ready",
+          fetched: { kind: "file", contentType: "audio/mpeg", fileName: "a.mp3" },
+        },
+        "file-audio",
+      ],
+      [
+        {
+          status: "ready",
+          fetched: { kind: "file", contentType: "text/plain", fileName: "a.txt" },
+        },
+        "file-text",
+      ],
+      [
+        {
+          status: "ready",
           fetched: { kind: "file", contentType: "application/zip", fileName: "a.zip" },
         },
         "file",
@@ -265,7 +279,7 @@ describe("renderCard", () => {
     assert.equal(reachedEditor, false);
   });
 
-  it("leaves the copy to the host where the selection runs from the card into the content after it", () => {
+  it("leaves the copy to the host where the selection runs from the card into the content after it, or is empty", () => {
     const { document, ui } = setup();
     const card = renderCard(
       document,
@@ -278,25 +292,31 @@ describe("renderCard", () => {
     after.textContent = "after";
     editor.append(card, after);
     document.body.append(editor);
-    let reachedEditor = false;
+    let reachedEditor: boolean;
     editor.addEventListener("copy", () => {
       reachedEditor = true;
     });
     const title = card.querySelector(".wlc-title") as Element;
-    document.getSelection()?.setBaseAndExtent(title, 0, after, 1);
-    assert.ok(card.contains(document.getSelection()?.anchorNode ?? null));
-    assert.ok(!card.contains(document.getSelection()?.focusNode ?? null));
-    const copied = new Map<string, string>();
-    const event = Object.assign(
-      new document.defaultView!.Event("copy", { bubbles: true, cancelable: true }),
-      {
-        clipboardData: { setData: (type: string, text: string) => copied.set(type, text) },
-      },
-    );
-    title.dispatchEvent(event);
-    assert.ok(reachedEditor, "the host's copy listener runs");
-    assert.equal(event.defaultPrevented, false);
-    assert.equal(copied.size, 0);
+    const selections: [string, () => void][] = [
+      ["past the card", () => document.getSelection()?.setBaseAndExtent(title, 0, after, 1)],
+      ["empty, in the card", () => document.getSelection()?.collapse(title, 0)],
+    ];
+    for (const [name, select] of selections) {
+      reachedEditor = false;
+      select();
+      assert.ok(card.contains(document.getSelection()?.anchorNode ?? null), name);
+      const copied = new Map<string, string>();
+      const event = Object.assign(
+        new document.defaultView!.Event("copy", { bubbles: true, cancelable: true }),
+        {
+          clipboardData: { setData: (type: string, text: string) => copied.set(type, text) },
+        },
+      );
+      title.dispatchEvent(event);
+      assert.ok(reachedEditor, `the host's copy listener runs: ${name}`);
+      assert.equal(event.defaultPrevented, false, name);
+      assert.equal(copied.size, 0, name);
+    }
   });
 
   it("can be reached by Tab, is exposed as a link, and opens its URL on Enter as a click does", () => {
