@@ -1,6 +1,6 @@
 # 0009. No external favicon service is offered
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context

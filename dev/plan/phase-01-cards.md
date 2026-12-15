@@ -1,6 +1,6 @@
 # Phase 01: Cards for marked links and bookmark folders
 
-- Status: In progress
+- Status: Closed 2026-12-15
 - Roadmap: [Cards for marked links and bookmark folders](../ROADMAP.md#phases)
 
 ## Goal
@@ -201,6 +201,12 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - A marked link whose name holds markup, an escape, an entity, Obsidian's highlight or math, a tag or a footnote is titled in both views with the text of the link Reading view renders for it, the one with math also when the note is the first opened after Obsidian starts.
   - Source mode shows the note as written.
   - Check: unit tests over R001's line rules and Reading-view pairing; the test note is opened on each device and compared with the list above.
+  - Evidence: `src/lines.test.ts` (`findLinkLines` and `readNote`, the blocks, frontmatter, comments and math R001 leaves out included), `src/pairing.test.ts` (`pairSection`, `renderedLinks`, `replaceLinkLine`), `src/card.test.ts` and `src/live-preview.test.ts` pass in `mise run qa:test` on 2968e7a, and `tsc` checks `src/` without Node's types in `mise run qa:ts` (R014).
+  - Evidence: on the Mac and the iPad, 2026-12-15, the test note and the note embedding it showed every line as listed above in both views, both notes' text was unchanged, a tap on an embedded card opened its link, and the titles of the markup, highlight and math lines matched Reading view's link, the math one also after Obsidian restarted.
+    - A name holding a tag and a footnote shows, in Reading view, the part Obsidian moves out of the link as text after the card, and Live Preview does not; this was kept, and is in the [architecture overview](../ARCHITECTURE.md#boundaries-and-outside-visible-behavior).
+    - A blank line seen under a marked card in Reading view was fixed and checked again on both devices.
+    - The iPad's checks ran on a build from before the last commits of [#22](https://github.com/irisTa56/obsidian-web-link-cards/pull/22); of those, Live Preview taking the note's path and mode from `main.ts`, and a Reading-view card following its note's move, were checked on the Mac only.
+    - On the Mac only: in Reading view, links to the test note, the folder of bookmarks and an unmarked note showed their cards, or none, in hover previews.
 - **Every titled link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007, A009.
   - A note outside the chosen folders that embeds a note inside one shows the embedded note's titled link-only lines as cards, and a note inside one that embeds a note outside them does not.
   - With a folder of bookmarks chosen, its unmarked titled link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them, a bare URL line among them, with the strict line breaks setting off and on.
@@ -209,9 +215,16 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - A bare URL there shows as without the plugin.
   - A link to a PDF there shows as a card with a document icon, on the iPad as on the Mac, and so does a link to a file large enough that a `GET` of it could not finish within 10 seconds, which shows that the card came from a `HEAD`.
   - Check: unit tests pick the icon and the form from sample lines and pages; the folder and the test note are looked at on the Mac and the iPad.
+  - Evidence: `src/cards.test.ts` (`cardLines`, `readSettings`'s defaults), `src/fetcher.test.ts` (the icons tried, largest first, and a `HEAD` that ends the fetch) and `src/card.test.ts` (the generic icon, the icons for a file's kind, both forms) pass on 2968e7a.
+  - Evidence: on the Mac and the iPad, 2026-12-15, the folder of bookmarks and both embedding notes showed as listed above in both views, with strict line breaks off and on, the PDF and the 1 GB file showed their icons, and switching each form redrew its cards; a fresh install, with `data.json` moved aside, showed the defaults on the Mac.
+    - A note embedded in Live Preview did not follow a form switch at first, and Reading view kept an open note's cards after it moved into or out of the chosen folder; both were fixed and checked again on the Mac.
+    - On the Mac only, after the iPad's checks: the settings applied to the open views before they are saved, an embedded note moved out of and back into the chosen folder lost and regained its cards, and disabling the plugin turned Reading view's cards back into links.
 - **A card opens the link in the browser, and its corner button shows the line's Markdown** — verifies R005, A006.
   - Check: each card of the test note is tapped on the Mac and the iPad, opening the link at the first tap, and on a card that is not on the note's first line the button is pressed and the line's Markdown shows with the cursor on it.
   - Check: a card's text, selected by dragging on the Mac in Live Preview and Reading view and by a long press on the iPad, opens nothing and is copied, and a click on the card after that opens the link.
+  - Evidence: `src/card.test.ts` (opening on a click, the failed card's icon, the corner button, a click ending a selection, copying the card's own selection) and `src/live-preview.test.ts` (the line's Markdown shows with the cursor at either end of it) pass on 2968e7a.
+  - Evidence: on the Mac and the iPad, 2026-12-15, every card of the test note and the folder opened its link at the first tap, and the corner button showed the line's Markdown with the cursor on it.
+  - Evidence: on the Mac, 2026-12-15, a card's description selected by dragging, in Live Preview and Reading view, opened nothing and was copied with Command-C, and a click on the card after that opened the link; on the iPad, text selected by a long press opened nothing and was copied, and a tap on the card after that opened the link.
 - **The editor menu toggles cards on the Mac and the iPad, changing the line only as R007 says** — verifies R007, A001, A008.
   - Making a card of a bare URL turns the line into a card titled with the page's title with its whitespace collapsed, including a title holding Markdown, HTML or Obsidian syntax or line breaks; while offline, it turns the line into a card titled with its URL and shows a notice.
   - Making a card of a bare URL that links to a PDF titles the card with the file's name.
@@ -220,18 +233,29 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Fetching again a link that failed while the device was offline draws its card, and fetching again, while offline, a link that has a cached card shows the failure's notice.
   - On the Mac, a right-click on a card, an embedded one included, while the cursor sits on another link-only line opens no menu, and neither does one on a card in Reading view.
   - Check: unit tests over R007's rewriting of lines and its check that the line to be written is one titled link-only line to the same URL; each item is used once on each device, reaching a card's line through its button, and the line's text is compared before and after.
+  - Evidence: `src/rewrite.test.ts` (each rewrite, a written name parsed back as escapes only, a title that collapses to nothing) and `src/menu.test.ts` (the items offered on each kind of line, the notices, and each item reading its line again when clicked) pass on 2968e7a.
+  - Evidence: on the Mac and the iPad, 2026-12-15, each item changed its line as listed above, and on the Mac no right-click on a card opened a menu; making a card and adding and removing the marker were used again on the Mac after the items came to read their line when clicked.
+    - The iPad's checks ran before the items came to read their line when clicked and to refuse a title that collapses to nothing.
+    - Fetching again a link that failed offline was seen on neither device: on the iPad the card drew once the device was back online, before the item was picked, as R009 has the cards on screen fetch again, and on the Mac the link was already cached when the network was cut. The item fetches whatever failure is remembered, offline or not, as `refetch` in `src/service.ts` does; `src/service.test.ts` ("fetches again on request despite a remembered failure") shows the item fetching past a remembered failure, and `src/menu.test.ts` its notice where that fetch fails.
 - **Fetching reaches only the hosts [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) names, fetches no body for a link whose `HEAD` succeeds with a type that is not HTML, and gives up after 10 seconds** — verifies R006, R008, A003, A004.
   - Check: unit tests over the fetcher, given a fake `requestUrl`, for R008's requests, limit, schemes and reading of the page, so that an image or icon URL of another scheme such as `file:` is not loaded, and R006's resolution of relative URLs.
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
   - Check: a marked link to a page in Shift_JIS shows its description as the page gives it, not garbled.
+  - Evidence: `src/fetcher.test.ts` passes on 2968e7a, with each request made through a fake `requestUrl`, `file:` image and icon URLs left out, the decoding by charset, and the resolution of relative URLs against the base href and the canonical address.
+  - Evidence: on the iPad, 2026-12-15, the `http://` link that redirects showed the card of the page it lands on, and on the Mac and the iPad the two Shift_JIS pages showed their descriptions ungarbled.
 - **A card shows from the cache after Obsidian restarts, a failure is retried, and the cache can be cleared** — verifies R009, A002.
   - Check: unit tests over R009's rules, with a fake clock.
   - Check: on the iPad, the test note is opened, Obsidian is closed, airplane mode is turned on, and the note is reopened, showing the cards' text, with or without their images; after the cache is cleared with airplane mode still on, the cards of the pages that forbid reuse, such as GitHub's (`Cache-Control: max-age=0, private`), of which the test note holds at least one, show only the link's name and URL, while a card whose page allows reuse may still draw, as the cards of such pages did when this was checked; then airplane mode is turned off with the note on screen, and the cards that failed draw without Obsidian restarting.
+  - Evidence: `src/cache.test.ts` (reopening, the 15-minute and seven-day rules, the 2,000-entry cap, clearing) and `src/service.test.ts` (the rules on each draw, offline failures, a fake clock) pass on 2968e7a.
+  - Evidence: on the iPad, 2026-12-15, the check ran as written: after the cache was cleared offline, every card but one whose page allows reuse showed the broken-link icon, and they drew once airplane mode was off.
 - **The decision on an external favicon service is recorded with the shares behind it, and the README says which hosts the plugin contacts** — verifies R012, R013.
   - Check: an ADR gives, over the hosts of the collection, the share the plugin got no icon for, the failures by reason, and the share of the approved hosts s2 answered with an icon; the plugin's own `main.js` holds no s2 host.
   - Check: the README says how to open the editor menu on mobile, and its network section names each kind of host 0007 names (the linked sites, the sites their redirects lead to, the hosts of the images and icons the pages name, and the site a page names as its canonical address), with what each is sent, and names no favicon service.
+  - Evidence: [0009](../decisions/0009-no-external-favicon-service.md) gives the shares, measured on the Mac on 2026-12-14; `main.js` built from 2968e7a holds no `s2/favicons`, `google.com/s2` or `gstatic` (`grep -c` gives 0).
+  - Evidence: the README's Usage says how to open the editor menu on the iPad and the iPhone, and its Network use section names the four kinds of host with what each is sent, and no favicon service.
 - **The checks pass** — verifies R015.
   - Check: `mise run pre-commit` and a CI job each run the type-check, the lint, the format check and a non-empty unit-test suite, the CI jobs are required checks for the main branch, and both pass on the phase's last commit.
+  - Evidence: `mise run pre-commit` runs `qa:ts` (Biome's format check, `tsc`, ESLint) and `qa:test` (209 tests on 2968e7a), and CI runs them as the `ts-qa` and `test` jobs, both required checks of the main branch's ruleset; both passed on 2968e7a, [CI run](https://github.com/irisTa56/obsidian-web-link-cards/actions/runs/49547841702); the commit that closes the phase changes only documents, and merges only once the ruleset's required checks pass on it.
 
 ## Open questions
 

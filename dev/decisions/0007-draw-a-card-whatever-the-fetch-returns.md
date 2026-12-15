@@ -1,6 +1,6 @@
 # 0007. A card's content is fetched from the linked page itself, and a card is drawn whatever the fetch returns
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 
 ## Context

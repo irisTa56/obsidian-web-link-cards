@@ -26,7 +26,7 @@ Web Link Cards draws a card for each titled link the note marks, and for every l
 
 ## Phases
 
-- **Phase 01: Cards for marked links and bookmark folders**: marked links and the titled link-only lines of chosen folders show as cards, toggled from the editor — [plan](plan/phase-01-cards.md), in progress
+- **Phase 01: Cards for marked links and bookmark folders**: marked links and the titled link-only lines of chosen folders show as cards, toggled from the editor — [plan](plan/phase-01-cards.md), done
 - **Paste suggestions**: pasting a URL offers the titled link, marked as a card or not.
 
 Cards for marked links and bookmark folders comes first, and Paste suggestions follows it.

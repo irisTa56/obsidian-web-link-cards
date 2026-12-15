@@ -1,6 +1,6 @@
 # 0008. Only a titled link is drawn as a card, and the editor menu writes the page's title as its name
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 
 ## Context

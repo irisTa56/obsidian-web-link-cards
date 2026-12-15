@@ -4,7 +4,7 @@ An Obsidian plugin that shows chosen web links as preview cards, with the page's
 
 The plugin is under development and has no release yet.
 
-What it is for, what it covers and the decisions behind it: [`dev/ROADMAP.md`](dev/ROADMAP.md).
+What it is for, what it covers and the decisions behind it: [`dev/ROADMAP.md`](dev/ROADMAP.md); how the code is laid out: [`dev/ARCHITECTURE.md`](dev/ARCHITECTURE.md).
 
 ## Usage
 
