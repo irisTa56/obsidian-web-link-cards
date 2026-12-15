@@ -34,7 +34,6 @@ export function readSettings(data: unknown): CardSettings {
 
 export interface CardLine extends LinkLine {
   kind: "titled";
-  title: string;
   form: CardForm;
 }
 
@@ -55,10 +54,10 @@ export function cardsOf(
   const inFolder = isInFolders(path, settings.folders);
   const cards: CardLine[] = [];
   for (const line of linkLines) {
-    if (line.kind !== "titled" || line.title === undefined) continue;
+    if (line.kind !== "titled") continue;
     if (!line.marked && !inFolder) continue;
     const form = line.marked ? settings.markedForm : settings.folderForm;
-    cards.push({ ...line, kind: "titled", title: line.title, form });
+    cards.push({ ...line, kind: "titled", form });
   }
   return cards;
 }

@@ -118,9 +118,9 @@ describe("pairSection with inline math", () => {
     assert.deepEqual(urls(note, ["https://a.com/"]), ["https://a.com"]);
   });
 
-  it("does not count a link inside inline math that runs across lines", () => {
+  it("counts a link inside inline math across lines, as Live Preview shows it, so Reading view's math draws no card", () => {
     const note = "x $a\n[q](https://q.com) y$ z\n\n[A](https://a.com) <!-- card -->";
-    assert.deepEqual(urls(note, ["https://a.com/"]), ["https://a.com"]);
+    assert.deepEqual(urls(note, ["https://a.com/"]), [undefined]);
   });
 
   it("counts the link whose name holds the math, not the one inside it", () => {
@@ -128,6 +128,29 @@ describe("pairSection with inline math", () => {
     assert.deepEqual(urls(note, ["https://x.com/10", "https://a.com/"]), [
       undefined,
       "https://a.com",
+    ]);
+  });
+});
+
+describe("pairSection with Obsidian's syntax on a link's line", () => {
+  const urls = (note: string, rendered: string[]) => {
+    const section = { lineStart: 0, lineEnd: note.split("\n").length - 1 };
+    return pairSection(note, "n.md", settings, section, rendered).map((card) => card?.url);
+  };
+
+  it("still counts a link on a line that also holds a comment or math", () => {
+    const note = [
+      "[A](https://a.com) <!-- card -->",
+      "[B](https://b.com) %% memo %%",
+      "[C](https://c.com) $x$",
+      "[D](https://d.com) <!-- card -->",
+    ].join("\n");
+    const rendered = ["https://a.com/", "https://b.com/", "https://c.com/", "https://d.com/"];
+    assert.deepEqual(urls(note, rendered), [
+      "https://a.com",
+      undefined,
+      undefined,
+      "https://d.com",
     ]);
   });
 });

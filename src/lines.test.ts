@@ -152,24 +152,33 @@ describe("findLinkLines", () => {
     );
   });
 
-  it("reads a titled link's name as plain text, as Markdown reads it", () => {
-    const names = {
-      "[Plain name](https://a.com)": "Plain name",
-      "[a \\] b](https://a.com)": "a ] b",
-      "[*em* and **strong** and `code`](https://a.com)": "em and strong and code",
-      "[~~gone~~ &amp; <b>bold</b>](https://a.com)": "gone & bold",
-      "[![alt](https://a.com/i.png)](https://a.com)": "",
-      "[](https://a.com)": "",
-      "[  spaced   out  ](https://a.com)": "spaced out",
-    };
-    for (const [line, title] of Object.entries(names)) {
-      assert.equal(findLinkLines(line)[0]?.title, title, line);
+  it("reads a titled line whatever its name holds, giving the name's offsets and no title", () => {
+    for (const name of [
+      "Plain name",
+      "a \\] b",
+      "*em* and `code` &amp; <b>bold</b>",
+      "![alt](https://a.com/i.png)",
+      "",
+      "a ==b== c",
+      "a $h$ i",
+      "a $$h$$ i",
+      "a $[q](https://q.com)$ b",
+      "Caf&eacute;",
+      "&#xD800;",
+      "n\u00a0\u00a0m",
+    ]) {
+      const source = `[${name}](https://x.com/n) <!-- card -->`;
+      const [line] = findLinkLines(source);
+      assert.deepEqual(
+        line && [line.url, source.slice(line.name!.from, line.name!.to), "title" in line],
+        ["https://x.com/n", name, false],
+        name,
+      );
     }
   });
 
-  it("reads a URL inside a name as the name's text, not as the destination", () => {
-    const [line] = findLinkLines("[https://a.com/x\\_y](https://b.com/)");
-    assert.deepEqual([line?.url, line?.title], ["https://b.com/", "https://a.com/x_y"]);
+  it("reads a URL inside a name as part of the name, not as the destination", () => {
+    assert.equal(findLinkLines("[https://a.com/x\\_y](https://b.com/)")[0]?.url, "https://b.com/");
   });
 
   it("reads no line whose http(s) URL does not parse as a URL", () => {
@@ -239,11 +248,6 @@ describe("on a WebView without URL.canParse", () => {
 });
 
 describe("named HTML entities the plugin does not know", () => {
-  it("never reads a title that differs from what Obsidian renders", () => {
-    const lines = findLinkLines("[Caf&eacute;](https://x.com/) <!-- card -->");
-    assert.ok(lines.length === 0 || lines[0]?.title === "Café", `title: ${lines[0]?.title}`);
-  });
-
   it("never reads a URL that differs from what Obsidian renders", () => {
     const lines = findLinkLines("[a](https://x.com/?a=1&copy;b) <!-- card -->");
     assert.ok(
@@ -252,9 +256,8 @@ describe("named HTML entities the plugin does not know", () => {
     );
   });
 
-  it("still decodes the known entities", () => {
+  it("still decodes the known entities in a URL", () => {
     const lines = findLinkLines("[A &amp; B](https://x.com/?a=1&amp;b=2) <!-- card -->");
-    assert.equal(lines[0]?.title, "A & B");
     assert.equal(lines[0]?.url, "https://x.com/?a=1&b=2");
   });
 });
@@ -327,20 +330,6 @@ describe("Windows line endings", () => {
   });
 });
 
-describe("a numeric entity in a link name", () => {
-  const titleOf = (name: string) =>
-    findLinkLines(`[${name}](https://x.com) <!-- card -->`)[0]?.title;
-
-  it("reads a surrogate code point as U+FFFD", () => {
-    assert.equal(titleOf("&#xD800;"), "�");
-  });
-
-  it("reads a code point beyond U+10FFFF and U+0000 as U+FFFD", () => {
-    assert.equal(titleOf("&#x110000;"), "�");
-    assert.equal(titleOf("&#0;"), "�");
-  });
-});
-
 describe("the marker's text", () => {
   it("is exactly `<!-- card -->`", () => {
     for (const marker of ["<!-- todo -->", "<!--card-->"]) {
@@ -349,55 +338,7 @@ describe("the marker's text", () => {
   });
 });
 
-describe("Obsidian's highlight and inline math in a link name", () => {
-  const read = (name: string) => findLinkLines(`[${name}](https://x.com/n) <!-- card -->`);
-  const titleOf = (name: string) => read(name)[0]?.title;
-
-  it("reads the text Obsidian renders for a name holding a highlight", () => {
-    const cases: [string, string][] = [
-      ["a ==b== c", "a b c"],
-      ["a==b==c", "abc"],
-      ["==b==c==", "bc=="],
-      ["a ==**b**== c", "a b c"],
-      ["a == b == c", "a == b == c"],
-      ["a ==b c", "a ==b c"],
-      ["a \\==b== c", "a ==b== c"],
-      ["a `==b==` c", "a ==b== c"],
-    ];
-    for (const [name, title] of cases) {
-      assert.equal(titleOf(name), title, name);
-    }
-  });
-
-  it("reads no line where the name holds inline math", () => {
-    for (const name of [
-      "a $h$ i",
-      "$x$y z",
-      "x$a$ b",
-      "a $`x`$ b",
-      "$a\\$b$ c",
-      "a $$h$$ i",
-      "a $[q](https://q.com)$ b",
-    ]) {
-      assert.deepEqual(read(name), [], name);
-    }
-  });
-
-  it("keeps the text title of a name that is not inline math", () => {
-    const cases: [string, string][] = [
-      ["$5 and $6", "$5 and $6"],
-      ["a $ h$ i", "a $ h$ i"],
-      ["a $h $ i", "a $h $ i"],
-      ["a $h$5 i", "a $h$5 i"],
-      ["a \\$h$ i", "a $h$ i"],
-    ];
-    for (const [name, title] of cases) {
-      assert.equal(titleOf(name), title, name);
-    }
-  });
-});
-
-describe("Obsidian's whitespace around and inside a link name", () => {
+describe("Obsidian's whitespace beside a link", () => {
   it("reads no line where a space Markdown does not strip sits beside the link", () => {
     for (const line of [
       "\u3000[q](https://q.com) <!-- card -->",
@@ -407,45 +348,5 @@ describe("Obsidian's whitespace around and inside a link name", () => {
     ]) {
       assert.deepEqual(findLinkLines(line), [], JSON.stringify(line));
     }
-  });
-
-  it("still collapses ASCII spaces, tabs and newlines in a name", () => {
-    assert.equal(findLinkLines("[n  \t m](https://x.com) <!-- card -->")[0]?.title, "n m");
-  });
-
-  it("keeps the spaces Obsidian neither collapses nor trims in a name", () => {
-    const cases: [string, string][] = [
-      ["n\u00a0\u00a0m", "n\u00a0\u00a0m"],
-      ["p\u3000\u3000q", "p\u3000\u3000q"],
-      ["\u3000n\u3000", "\u3000n\u3000"],
-    ];
-    for (const [name, title] of cases) {
-      assert.equal(
-        findLinkLines(`[${name}](https://x.com) <!-- card -->`)[0]?.title,
-        title,
-        JSON.stringify(name),
-      );
-    }
-  });
-});
-
-describe("Obsidian's highlight flanking and escaped dollars in a link name", () => {
-  const read = (name: string) => findLinkLines(`[${name}](https://x.com) <!-- card -->`);
-
-  it("highlights beside punctuation as Obsidian does", () => {
-    const cases: [string, string][] = [
-      ["a==(b)== c", "a(b) c"],
-      ["(==b==)", "(b)"],
-      ["x ==(b)== y", "x (b) y"],
-      ["a ==b==. c", "a b. c"],
-    ];
-    for (const [name, title] of cases) {
-      assert.equal(read(name)[0]?.title, title, name);
-    }
-  });
-
-  it("reads an escaped dollar as text, and a lone dollar inside display math as math", () => {
-    assert.equal(read("$a\\$ b")[0]?.title, "$a$ b");
-    assert.deepEqual(read("$$a$b$$ c"), []);
   });
 });
