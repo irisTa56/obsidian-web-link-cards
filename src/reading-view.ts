@@ -2,7 +2,7 @@ import { MarkdownRenderChild, type MarkdownPostProcessor } from "obsidian";
 import { cacheKey } from "./cache.ts";
 import { type CardUi, renderCard } from "./card.ts";
 import type { CardLine, CardSettings } from "./cards.ts";
-import { pairSection, renderedLinks } from "./pairing.ts";
+import { pairSection, renderedLinks, replaceLinkLine } from "./pairing.ts";
 import type { CardService } from "./service.ts";
 
 export interface ReadingViewContext {
@@ -27,11 +27,7 @@ export function readingViewCards(context: ReadingViewContext): MarkdownPostProce
       const anchor = anchors[i];
       if (!card || !anchor) return;
       const holder = createDiv({ cls: "wlc-holder" });
-      // The line break Markdown leaves beside the link would add a blank line.
-      for (const sibling of [anchor.previousSibling, anchor.nextSibling]) {
-        if (sibling?.nodeName === "BR") sibling.remove();
-      }
-      anchor.replaceWith(holder);
+      replaceLinkLine(anchor, holder);
       ctx.addChild(new CardChild(holder, card, anchor, context));
     });
   };

@@ -94,3 +94,27 @@ function readNoteOnce(source: string, path: string, settings: CardSettings): Rea
   }
   return lastRead;
 }
+
+/** Replaces the rendered link of a card line with the card's element, dropping the line breaks Markdown leaves around the line. */
+export function replaceLinkLine(anchor: HTMLAnchorElement, holder: HTMLElement): void {
+  // A line break left beside the card would add a blank line; the marker
+  // renders as a comment, and the line's ends as whitespace, between them.
+  lineBreakFrom(anchor, (node) => node.previousSibling)?.remove();
+  lineBreakFrom(anchor, (node) => node.nextSibling)?.remove();
+  anchor.replaceWith(holder);
+}
+
+/** The first `<br>` beside the node in one direction, past whitespace and comments only. */
+function lineBreakFrom(
+  node: ChildNode,
+  step: (node: ChildNode) => ChildNode | null,
+): ChildNode | undefined {
+  for (let sibling = step(node); sibling; sibling = step(sibling)) {
+    if (sibling.nodeName === "BR") return sibling;
+    const blank =
+      sibling.nodeType === sibling.COMMENT_NODE ||
+      (sibling.nodeType === sibling.TEXT_NODE && sibling.textContent?.trim() === "");
+    if (!blank) return undefined;
+  }
+  return undefined;
+}
