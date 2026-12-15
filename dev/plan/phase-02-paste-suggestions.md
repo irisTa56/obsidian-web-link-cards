@@ -56,8 +56,8 @@ None.
 
 - **Pasting a URL on an empty line offers the three items at the cursor, on the Mac, the iPad and the iPhone, and each rewrites the line as R002 says** — verifies R001, R002, R005, A001.
   - On each device, a URL copied in a browser and pasted on an empty line shows the menu at the cursor, the line holding the URL as copied.
-  - "Titled link" leaves `[title](URL)`, and "Titled link with the card marker" leaves the same with `<!-- card -->`, drawn as a full card in a note outside the chosen folders.
-  - In a note under a chosen folder, "Titled link" leaves a line drawn as a list card, and the marker item one drawn as a full card.
+  - "Titled link" leaves `[title](URL)`, and "Titled link with the card marker" leaves the same with `<!-- card -->`, drawn as a card in the marked lines' form in a note outside the chosen folders.
+  - In a note under a chosen folder, "Titled link" leaves a line drawn in the chosen folders' form, and the marker item one drawn in the marked lines' form.
   - "Keep the URL", Esc on the Mac, and a tap outside the menu leave the URL.
   - Where the cursor's position cannot be told, the menu shows at the fixed place and the URL stays in the line.
   - Check: unit tests over the line rewriting, and over where the menu shows with and without the cursor's position; a note is pasted into on each device and its lines compared with the list above.
