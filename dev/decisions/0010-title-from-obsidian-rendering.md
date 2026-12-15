@@ -1,6 +1,6 @@
 # 0010. A card's title is the text Obsidian renders for the link
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-15
 
 ## Context

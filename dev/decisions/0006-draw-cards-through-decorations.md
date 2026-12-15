@@ -1,6 +1,6 @@
 # 0006. Live Preview draws the lines of the note being edited as CodeMirror decorations, with a button that returns a card to its Markdown
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 
 ## Context
