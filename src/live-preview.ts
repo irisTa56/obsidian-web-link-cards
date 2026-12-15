@@ -7,7 +7,13 @@ import {
   StateField,
   type Transaction,
 } from "@codemirror/state";
-import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
+import {
+  Decoration,
+  type DecorationSet,
+  EditorView,
+  ViewPlugin,
+  WidgetType,
+} from "@codemirror/view";
 import { editorInfoField, editorLivePreviewField } from "obsidian";
 import { type CardUi, renderCard } from "./card.ts";
 import { type CardLine, type CardSettings, cardLines } from "./cards.ts";
@@ -17,10 +23,10 @@ import type { CardService, CardState } from "./service.ts";
  * Draws the cards again, each with its link's state now; a card whose state
  * is unchanged keeps what it drew.
  */
-export const redrawCards = StateEffect.define<null>();
+const redrawCards = StateEffect.define<null>();
 
 /** Recomputes which lines are cards, as after the settings change. */
-export const recomputeCards = StateEffect.define<null>();
+const recomputeCards = StateEffect.define<null>();
 
 export interface LivePreviewContext {
   settings: () => CardSettings;
@@ -28,6 +34,10 @@ export interface LivePreviewContext {
   ui: CardUi;
   /** The text of the link Obsidian renders for `[name](URL)` as written, in the note at the path. */
   renderTitle: (link: string, path: string) => Promise<string>;
+  /** Calls the listener whenever the settings change; gives the function that stops it. */
+  onSettingsChange: (listener: () => void) => () => void;
+  /** Calls the listener with a file's new path whenever one moves or is renamed; gives the function that stops it. */
+  onRename: (listener: (path: string) => void) => () => void;
 }
 
 /** The titles rendered so far, by the link as written, and those being rendered. */
@@ -54,7 +64,7 @@ class Titles {
             return text;
           },
           (error: unknown) => {
-            // Not kept, so the card's next draw renders the title again.
+            // Not kept, so a card built for the link later renders the title again.
             console.error("Web Link Cards could not render a card's title", error);
             return "";
           },
@@ -168,9 +178,23 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
     },
     provide: (cards) => EditorView.decorations.from(cards, (value) => value.decorations),
   });
+  // Each editor redraws its own cards, whichever view Obsidian built it for.
+  const relay = ViewPlugin.define((view) => {
+    const redraw = () => view.dispatch({ effects: redrawCards.of(null) });
+    const recompute = () => view.dispatch({ effects: recomputeCards.of(null) });
+    const stops = [
+      context.service.subscribe(redraw),
+      context.onSettingsChange(recompute),
+      // A note moved into or out of a chosen folder changes which of its lines are cards.
+      context.onRename((path) => {
+        if (view.state.field(editorInfoField, false)?.file?.path === path) recompute();
+      }),
+    ];
+    return { destroy: () => stops.forEach((stop) => stop()) };
+  });
   // Obsidian's own decorations on link ranges otherwise win over a block
   // replacing a `[name](URL)` line, which then draws blank.
-  return Prec.highest(field);
+  return [Prec.highest(field), relay];
 }
 
 function needsRecompute(transaction: Transaction): boolean {

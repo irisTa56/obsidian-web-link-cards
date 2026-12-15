@@ -1,4 +1,3 @@
-import type { StateEffect } from "@codemirror/state";
 import {
   Component,
   loadMathJax,
@@ -13,7 +12,7 @@ import { CardCache } from "./cache.ts";
 import type { CardUi } from "./card.ts";
 import { type CardSettings, DEFAULT_SETTINGS, readSettings } from "./cards.ts";
 import { fetchCard } from "./fetcher.ts";
-import { livePreviewCards, recomputeCards, redrawCards } from "./live-preview.ts";
+import { livePreviewCards } from "./live-preview.ts";
 import { addCardItems } from "./menu.ts";
 import { renderedLinks } from "./pairing.ts";
 import { readingViewCards } from "./reading-view.ts";
@@ -27,6 +26,8 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
   settings: CardSettings = DEFAULT_SETTINGS;
   private service: CardService | undefined;
   private cache: CardCache | undefined;
+  private readonly settingsListeners = new Set<() => void>();
+  private readonly renameListeners = new Set<(path: string) => void>();
 
   override async onload(): Promise<void> {
     this.settings = readSettings(await this.loadData());
@@ -53,13 +54,18 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
     const context = { settings: () => this.settings, service, ui };
 
     this.registerEditorExtension(
-      livePreviewCards({ ...context, renderTitle: (link, path) => this.renderTitle(link, path) }),
+      livePreviewCards({
+        ...context,
+        renderTitle: (link, path) => this.renderTitle(link, path),
+        onSettingsChange: (listener) => listen(this.settingsListeners, listener),
+        onRename: (listener) => listen(this.renameListeners, listener),
+      }),
     );
     this.registerMarkdownPostProcessor(readingViewCards(context));
-    this.register(service.subscribe(() => this.dispatchToEditors(redrawCards.of(null))));
-    // A note moved into or out of a chosen folder changes which of its lines are cards.
     this.registerEvent(
-      this.app.vault.on("rename", () => this.dispatchToEditors(recomputeCards.of(null))),
+      this.app.vault.on("rename", (file) => {
+        for (const listener of this.renameListeners) listener(file.path);
+      }),
     );
     this.registerEvent(
       this.app.workspace.on("editor-menu", (menu, editor, info) => {
@@ -77,7 +83,7 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
   async saveSettings(settings: CardSettings): Promise<void> {
     this.settings = settings;
     await this.saveData(settings);
-    this.dispatchToEditors(recomputeCards.of(null));
+    for (const listener of this.settingsListeners) listener();
     this.rerenderReadingViews();
   }
 
@@ -125,20 +131,15 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
     }
   }
 
-  private dispatchToEditors(effect: StateEffect<null>) {
-    this.app.workspace.iterateAllLeaves((leaf) => {
-      if (!(leaf.view instanceof MarkdownView)) return;
-      // The editor's CodeMirror view, which Obsidian's API does not type.
-      const editorView = (
-        leaf.view.editor as unknown as { cm?: { dispatch: (spec: object) => void } }
-      ).cm;
-      editorView?.dispatch({ effects: effect });
-    });
-  }
-
   private rerenderReadingViews(): void {
     this.app.workspace.iterateAllLeaves((leaf) => {
       if (leaf.view instanceof MarkdownView) leaf.view.previewMode.rerender(true);
     });
   }
+}
+
+/** Adds the listener to the set, giving the function that removes it. */
+function listen<T>(listeners: Set<T>, listener: T): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
