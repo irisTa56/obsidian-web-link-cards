@@ -56,9 +56,12 @@ run = "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --ign
 
 # package.json's `dependencies` are the packages esbuild bundles into main.js,
 # and `devDependencies` the tools that build and check it, which never reach
-# main.js. So this checks only what the plugin ships: an advisory against one
-# of those packages fails every CI run until the package is updated, while one
-# against a tool reaches the repository through Dependabot alerts instead. Not
+# main.js. So this checks what the plugin ships, together with the packages
+# those depend on, some of which the bundle never imports (most of
+# obsidian-markdown-parser's, as main.js takes only its `lezer` entry): an
+# advisory against any of them fails every CI run until the package is updated,
+# while one against a tool reaches the repository through Dependabot alerts
+# instead. Not
 # in `qa:` or pre-commit: npm has no offline copy of the advisories to check
 # against. CI runs it on every pull request and on the weekly schedule.
 [tasks."deps:audit"]

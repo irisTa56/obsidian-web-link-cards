@@ -4,13 +4,17 @@
   "type": "module",
   "description": "Obsidian plugin that shows marked web links as preview cards. esbuild bundles src/ into main.js.",
   "dependencies": {
-    "@lezer/markdown": "^1.8.3"
+    "@lezer/markdown": "^1.8.3",
+    "@mnaoumov/obsidian-markdown-parser": "^1.2.0"
   },
   "devDependencies": {
+    "@lezer/common": "^1.5.7",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-obsidianmd": "^0.6.0",
+    "jsdom": "^31.3.0",
     "obsidian": "^1.16.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0"
