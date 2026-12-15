@@ -51,13 +51,17 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
       notice: (text) => new Notice(text),
       open: (url) => window.open(url, "_blank"),
     };
-    const context = { settings: () => this.settings, service, ui };
+    const context = {
+      settings: () => this.settings,
+      service,
+      ui,
+      onSettingsChange: (listener: () => void) => listen(this.settingsListeners, listener),
+    };
 
     this.registerEditorExtension(
       livePreviewCards({
         ...context,
         renderTitle: (link, path) => this.renderTitle(link, path),
-        onSettingsChange: (listener) => listen(this.settingsListeners, listener),
         onRename: (listener) => listen(this.renameListeners, listener),
       }),
     );

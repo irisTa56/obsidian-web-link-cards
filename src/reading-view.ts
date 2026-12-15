@@ -1,7 +1,7 @@
 import { MarkdownRenderChild, type MarkdownPostProcessor } from "obsidian";
 import { cacheKey } from "./cache.ts";
 import { type CardUi, renderCard } from "./card.ts";
-import type { CardLine, CardSettings } from "./cards.ts";
+import { type CardLine, type CardSettings, cardsOf } from "./cards.ts";
 import { pairSection, renderedLinks, replaceLinkLine } from "./pairing.ts";
 import type { CardService } from "./service.ts";
 
@@ -9,6 +9,8 @@ export interface ReadingViewContext {
   settings: () => CardSettings;
   service: CardService;
   ui: CardUi;
+  /** Calls the listener whenever the settings change; gives the function that stops it. */
+  onSettingsChange: (listener: () => void) => () => void;
 }
 
 /**
@@ -28,30 +30,35 @@ export function readingViewCards(context: ReadingViewContext): MarkdownPostProce
       if (!card || !anchor) return;
       const holder = createDiv({ cls: "wlc-holder" });
       replaceLinkLine(anchor, holder);
-      ctx.addChild(new CardChild(holder, card, anchor, context));
+      ctx.addChild(new CardChild(holder, card, anchor, ctx.sourcePath, context));
     });
   };
 }
 
 /**
  * A card in rendered Markdown, titled with the text of the link Obsidian
- * rendered and redrawn whenever its link's state or that text changes.
+ * rendered and redrawn whenever its link's state, that text or the settings
+ * change.
  */
 class CardChild extends MarkdownRenderChild {
   private readonly line: CardLine;
   /** The link the card replaced, which Obsidian may still render into. */
   private readonly anchor: HTMLAnchorElement;
+  /** The note the line belongs to, whose folder decides whether it is a card. */
+  private readonly path: string;
   private readonly context: ReadingViewContext;
 
   constructor(
     containerEl: HTMLElement,
     line: CardLine,
     anchor: HTMLAnchorElement,
+    path: string,
     context: ReadingViewContext,
   ) {
     super(containerEl);
     this.line = line;
     this.anchor = anchor;
+    this.path = path;
     this.context = context;
   }
 
@@ -67,13 +74,21 @@ class CardChild extends MarkdownRenderChild {
     const observer = new MutationObserver(() => this.draw());
     observer.observe(this.anchor, { subtree: true, childList: true, characterData: true });
     this.register(() => observer.disconnect());
+    // Obsidian offers no way to render again a note embedded in Live Preview,
+    // so the card follows the settings itself.
+    this.register(this.context.onSettingsChange(() => this.draw()));
   }
 
   private draw(): void {
+    const card = cardsOf([this.line], this.path, this.context.settings())[0];
+    if (!card) {
+      this.containerEl.replaceChildren(this.anchor);
+      return;
+    }
     const link = {
       url: this.line.url,
       title: this.anchor.textContent ?? "",
-      form: this.line.form,
+      form: card.form,
     };
     const state = this.context.service.state(this.line.url);
     this.containerEl.replaceChildren(
