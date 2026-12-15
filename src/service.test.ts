@@ -232,6 +232,25 @@ describe("CardService", () => {
     assert.equal(remote.asked.length, 2);
   });
 
+  it("frees a finished fetch's slot when no fetch waits for it", async () => {
+    const cache = await CardCache.open("cards", { indexedDB: new IDBFactory(), now: () => 0 });
+    const remote = manualFetch();
+    const service = new CardService({
+      cache,
+      fetch: remote.fetch,
+      now: () => 0,
+      online: () => true,
+      concurrency: 1,
+    });
+    const fetching = service.refetch("https://a.com/");
+    await settle();
+    await remote.answer("https://a.com/", page("A"));
+    await fetching;
+    void service.refetch("https://b.com/");
+    await settle();
+    assert.deepEqual(remote.asked, ["https://a.com/", "https://b.com/"]);
+  });
+
   it("never runs more fetches than the set number, whenever a request comes as a fetch finishes", async () => {
     for (let ticks = 0; ticks <= 10; ticks++) {
       const cache = await CardCache.open("cards", { indexedDB: new IDBFactory(), now: () => 0 });
