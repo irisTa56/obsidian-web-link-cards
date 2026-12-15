@@ -257,7 +257,7 @@ describe("CardService", () => {
   });
 
   it("fetches again on request despite a remembered failure, recording a new failure", async () => {
-    const { cache, remote, service } = await setup();
+    const { cache, remote, service, time } = await setup();
     await cache.putFailure("https://a.com/", "HTTP 503");
     service.state("https://a.com/");
     await settle();
@@ -273,6 +273,26 @@ describe("CardService", () => {
     assert.deepEqual(await failing, { kind: "failed", reason: "offline" });
     assert.deepEqual(service.state("https://a.com/"), { status: "ready", fetched: page("A") });
     assert.equal((await cache.get("https://a.com/"))?.failure?.reason, "offline");
+    time.now += 16 * 60 * 1000;
+    service.state("https://a.com/");
+    await settle();
+    assert.equal(
+      remote.asked.length,
+      2,
+      "the success is fresh, so the failure's hold ending fetches nothing",
+    );
+    const restarted = manualFetch();
+    const again = new CardService({
+      cache,
+      fetch: restarted.fetch,
+      now: () => time.now,
+      online: () => true,
+      concurrency: 4,
+    });
+    again.state("https://a.com/");
+    await settle();
+    assert.deepEqual(again.state("https://a.com/"), { status: "ready", fetched: page("A") });
+    assert.deepEqual(restarted.asked, []);
   });
 
   it("fetches for a title without waiting out or recording a failure, caching a success", async () => {
