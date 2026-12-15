@@ -127,6 +127,9 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Risk: a context where Obsidian gives no section shows its marked lines as plain links, noticed in that context on either device.
 - **A010**: `MarkdownRenderer.render`, given `[name](URL)`, puts in the element a link whose text is that of the link Reading view renders, which a post-processor in Reading view reads as it stays: by the time the call returns for a name with no math, and once MathJax has loaded for one with math. Source: calls and a post-processor run on the Mac, and Obsidian 1.15.1's math post-processor read, 2026-12-15 ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
   - Risk: a card titled otherwise than Reading view's link, such as with the TeX of a math name as written where it was read before MathJax had loaded, noticed on either device.
+- **A011**: The `lezer` entry of `@mnaoumov/obsidian-markdown-parser` reads which lines are link-only as Live Preview shows them, except where a `%%` or `$$` is left open: Live Preview shows the lines after it as comment or math past a blank line, and the parser ends it at its paragraph's end. Source: the branch's line tests run with it in a scratch build, and an open `%%` and `$$` compared with the library's tokenizer of Obsidian's editor classes, 2026-12-15; [the library's README](https://github.com/mnaoumov/obsidian-markdown-parser), checked 2026-12-15, says its readings are measured against Obsidian 1.15.1.
+  - Like Live Preview, it reads no inline math across lines, so a link there counts, while Reading view renders that math and no link, so the section's pairing draws no card there.
+  - Risk: a card in Live Preview on a line it shows as comment or math, while a `%%` or `$$` above stays open or after an Obsidian release changes its syntax, noticed on either device.
 
 ## Decisions
 
@@ -147,8 +150,8 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - Which lines are link-only is decided by parsing the note with a bundled `@lezer/markdown` that reads Obsidian's syntax, the same way in both views, rather than from Obsidian's editor syntax tree or its metadata cache:
   - the editor's tree holds per-line token classes with no paragraph or list nodes, and the metadata cache's sections arrive about a second after an edit (probe builds run on the Mac, 2026-12-13);
   - [Links with Icons](https://github.com/radegast546/links-with-icons/blob/2a7af12/main.ts#L346-L347) parses the note itself for the same reason (checked 2026-12-13).
-  - Obsidian's syntax, such as the frontmatter, `%%` comments and `$$` math, is read by the `@lezer/markdown` extensions of `@mnaoumov/obsidian-markdown-parser`, which its README says are measured against Obsidian's editor ([its README](https://github.com/mnaoumov/obsidian-markdown-parser), checked 2026-12-15), rather than by code of the plugin's own, which would copy each of Obsidian's rules.
-    - Like Live Preview, it reads no inline math across lines, so a link there counts as a link, while Reading view renders that math and no link, so the section's pairing draws no card there (a build of the line parser with it, 2026-12-15).
+  - Obsidian's syntax, such as the frontmatter, `%%` comments and `$$` math, is read by the `@lezer/markdown` extensions of `@mnaoumov/obsidian-markdown-parser` (A011), rather than by code of the plugin's own, which would copy each of Obsidian's rules.
+    - Obsidian offers no public way to read a note as Live Preview does: the metadata cache lags as above, and the editor's syntax tree is internal; so where [0010](../decisions/0010-title-from-obsidian-rendering.md) takes the title from Obsidian's own renderer, the lines are read by a copy of Obsidian's syntax.
 - List items stay out of this phase rather than in, because a list item is drawn by Obsidian with its bullet, so a card there has to replace only the link's range, a second way of drawing beside the line-only one.
 - TypeScript bundled by esbuild into `main.js`, rather than hand-written JavaScript with no build, because Obsidian loads a single file and the plugin spans several parts (line parsing, fetching, the cache, two renderers) that are tested apart, and because the lint's rules that read types, such as the check against APIs newer than `minAppVersion`, need TypeScript.
 - ESLint lints with the `recommended` config of Obsidian's `eslint-plugin-obsidianmd`, as [Obsidian's sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin/blob/9bb372b/eslint.config.mts) does (checked 2026-12-12), and Biome only formats, rather than Biome linting beside ESLint, because one linter running Obsidian's own config needs no list of which of its rules to keep.
@@ -165,7 +168,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **obsidian**: the API's type definitions, from npm; Obsidian supplies the module at run time.
 - **@codemirror/view and @codemirror/state**: the editor's modules, installed as the obsidian package's peers at the versions it pins; Obsidian supplies them at run time.
-- **@mnaoumov/obsidian-markdown-parser**: its `lezer` entry, Obsidian's syntax as extensions of `@lezer/markdown`, as above; bundled into `main.js`.
+- **@mnaoumov/obsidian-markdown-parser**: its `lezer` entry, Obsidian's syntax as extensions of `@lezer/markdown` (A011); bundled into `main.js`.
 - **@lezer/markdown**: parses the note to decide which lines are link-only; bundled into `main.js` with the `@lezer/*` packages it depends on, rather than taking Obsidian's copy, so its version is the one the tests ran against, since the trees it makes are never handed to the editor.
 - **esbuild**: bundles `src/` into `main.js`.
 - **typescript**: type-checks `src/` with `tsc`, held below 6.1 because typescript-eslint supports no later release (its peer range `>=4.8.4 <6.1.0`, read 2026-12-12).
@@ -177,7 +180,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 ## Done when
 
-- **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009, A010.
+- **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009, A010, A011.
   - In Live Preview and Reading view, the test note's marked `[name](URL)` shows as a full card titled with its name, and so does a marked line directly followed by a line of text, while a marked link whose name is empty or only an image shows as a full card with no title and its URL.
   - A marked link to a page whose description holds HTML shows that description as written, as text, in the full form.
   - Each of these lines of the same note shows as without the plugin:
