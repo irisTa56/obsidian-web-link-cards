@@ -7,7 +7,7 @@
 
 Pasting a URL on an empty line offers to turn it into a titled link, marked as a card or not, on a Mac, an iPad and an iPhone.
 Obsidian tells a plugin of a paste through the `editor-paste` event, which lets the plugin take the paste by calling `preventDefault` ([`editor-paste`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L11177-L11184), checked 2026-12-15).
-Its API offers two ways to show choices in the editor, and neither opens at a position the plugin gives from a paste:
+Its API has two ways to show choices at a point in the editor, and neither opens at a position the plugin gives from a paste:
 
 - `EditorSuggest` opens where the plugin's `onTrigger`, asked on each change, places it; the `open` it inherits from `PopoverSuggest` takes no position.
 - `Menu.showAtPosition` opens a menu at given screen coordinates, while `Editor` gives no screen coordinates of a position; the CodeMirror view behind it, which does, is reached through `editor.cm`, a property its type definitions leave out.
