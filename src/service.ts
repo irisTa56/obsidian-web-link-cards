@@ -174,14 +174,17 @@ export class CardService {
   /** Runs the task once fewer than `concurrency` others run. */
   private async queued<T>(task: () => Promise<T>): Promise<T> {
     if (this.running >= this.deps.concurrency) {
+      // A finishing task hands its slot over, so no request can take it first.
       await new Promise<void>((resolve) => this.waiting.push(resolve));
+    } else {
+      this.running++;
     }
-    this.running++;
     try {
       return await task();
     } finally {
-      this.running--;
-      this.waiting.shift()?.();
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.running--;
     }
   }
 }

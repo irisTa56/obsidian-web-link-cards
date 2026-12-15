@@ -142,6 +142,18 @@ describe("CardService", () => {
     assert.equal(remote.asked.length, 2);
   });
 
+  it("stops calling a listener once it unsubscribes", async () => {
+    const { remote, service } = await setup();
+    const changed: (string | undefined)[] = [];
+    const unsubscribe = service.subscribe((key) => changed.push(key));
+    unsubscribe();
+    service.state("https://a.com/");
+    await settle();
+    await remote.answer("https://a.com/", page("A"));
+    service.redrawAll();
+    assert.deepEqual(changed, []);
+  });
+
   it("sends at most the set number of fetches at once", async () => {
     const cache = await CardCache.open("cards", { indexedDB: new IDBFactory(), now: () => 0 });
     const remote = manualFetch();
@@ -158,6 +170,50 @@ describe("CardService", () => {
     assert.equal(remote.asked.length, 1);
     await remote.answer(remote.asked[0]!, page("first"));
     assert.equal(remote.asked.length, 2);
+  });
+
+  it("never runs more fetches than the set number, whenever a request comes as a fetch finishes", async () => {
+    for (let ticks = 0; ticks <= 10; ticks++) {
+      const cache = await CardCache.open("cards", { indexedDB: new IDBFactory(), now: () => 0 });
+      const resolvers = new Map<string, () => void>();
+      let running = 0;
+      let most = 0;
+      const service = new CardService({
+        cache,
+        fetch: (url) =>
+          new Promise<Fetched>((resolve) => {
+            running++;
+            most = Math.max(most, running);
+            resolvers.set(url, () => {
+              running--;
+              resolve(page(url));
+            });
+          }),
+        now: () => 0,
+        online: () => true,
+        concurrency: 1,
+      });
+      const a = service.refetch("https://a.com/");
+      const b = service.refetch("https://b.com/");
+      resolvers.get("https://a.com/")?.();
+      resolvers.delete("https://a.com/");
+      for (let tick = 0; tick < ticks; tick++) await Promise.resolve();
+      const c = service.refetch("https://c.com/");
+      await settle();
+      while (resolvers.size > 0) {
+        for (const [url, resolve] of [...resolvers]) {
+          resolvers.delete(url);
+          resolve();
+        }
+        await settle();
+      }
+      await Promise.all([a, b, c]);
+      assert.equal(
+        most,
+        1,
+        `${most} fetches ran at once, with a request ${ticks} ticks after one finished`,
+      );
+    }
   });
 
   it("fetches again on request despite a remembered failure, recording a new failure", async () => {
