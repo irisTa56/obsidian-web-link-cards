@@ -192,7 +192,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
     - an `![](URL)` embed.
   - A note that embeds the test note shows its marked lines as cards too, in Live Preview and Reading view, and a tap on an embedded card opens the link, and both notes' text is unchanged after their cards draw.
   - A marked link to a host that does not resolve shows as a full card with its name, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
-  - A marked link whose name holds markup, an escape, an entity, Obsidian's highlight or math, or a tag is titled in both views with the text of the link Reading view renders for it, the one with math also when the note is the first opened after Obsidian starts.
+  - A marked link whose name holds markup, an escape, an entity, Obsidian's highlight or math, a tag or a footnote is titled in both views with the text of the link Reading view renders for it, the one with math also when the note is the first opened after Obsidian starts.
   - Source mode shows the note as written.
   - Check: unit tests over R001's line rules and Reading-view pairing; the test note is opened on each device and compared with the list above.
 - **Every titled link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007, A009.
