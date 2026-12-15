@@ -96,6 +96,26 @@ describe("CardCache", () => {
     assert.ok(await cache.get("https://a.com/new"));
   });
 
+  it("keeps exactly 2,000 entries, and every one just written, when writes run together on a full cache", async () => {
+    const time = clock();
+    const cache = await CardCache.open("cards", { indexedDB: new IDBFactory(), now: time.now });
+    const old = Array.from({ length: 2000 }, (_, i) => `https://a.com/${i}`);
+    for (const url of old) {
+      await cache.putSuccess(url, page);
+      time.advance(1);
+    }
+    const added = Array.from({ length: 5 }, (_, i) => `https://b.com/${i}`);
+    await Promise.all(added.map((url) => cache.putSuccess(url, page)));
+    for (const url of added) {
+      assert.ok(await cache.get(url), `${url} was just written, so kept`);
+    }
+    let present = 0;
+    for (const url of [...old, ...added]) {
+      if (await cache.get(url)) present++;
+    }
+    assert.equal(present, 2000);
+  });
+
   it("clears every entry", async () => {
     const cache = await CardCache.open("cards", { indexedDB: new IDBFactory(), now: clock().now });
     await cache.putSuccess("https://a.com/", page);

@@ -101,21 +101,27 @@ export class CardCache {
     return this.run<Entry | undefined>("readonly", (store) => store.get(cacheKey(url)));
   }
 
-  /** Writes the entry, then drops the least recently used past the cap. */
-  private async write(entry: Entry): Promise<void> {
-    await this.run("readwrite", (store) => store.put(entry));
-    const count = await this.run<number>("readonly", (store) => store.count());
-    if (count <= MAX_ENTRIES) return;
-    await new Promise<void>((resolve, reject) => {
+  /**
+   * Writes the entry and drops the least recently used past the cap, in one
+   * transaction, so writes that run together each count what the last left.
+   */
+  private write(entry: Entry): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
       const transaction = this.db.transaction(STORE, "readwrite");
-      let excess = count - MAX_ENTRIES;
-      const cursor = transaction.objectStore(STORE).index("usedAt").openCursor();
-      cursor.onsuccess = () => {
-        const at = cursor.result;
-        if (!at || excess <= 0) return;
-        at.delete();
-        excess--;
-        at.continue();
+      const store = transaction.objectStore(STORE);
+      store.put(entry);
+      const count = store.count();
+      count.onsuccess = () => {
+        let excess = count.result - MAX_ENTRIES;
+        if (excess <= 0) return;
+        const cursor = store.index("usedAt").openCursor();
+        cursor.onsuccess = () => {
+          const at = cursor.result;
+          if (!at || excess <= 0) return;
+          at.delete();
+          excess--;
+          at.continue();
+        };
       };
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB failed"));
