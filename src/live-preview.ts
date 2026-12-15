@@ -14,7 +14,6 @@ import {
   ViewPlugin,
   WidgetType,
 } from "@codemirror/view";
-import { editorInfoField, editorLivePreviewField } from "obsidian";
 import { cacheKey } from "./cache.ts";
 import { type CardUi, renderCard } from "./card.ts";
 import { type CardLine, type CardSettings, cardLines } from "./cards.ts";
@@ -31,6 +30,10 @@ export interface LivePreviewContext {
   renderTitle: (link: string, path: string) => Promise<string>;
   /** Calls the listener whenever the settings change; gives the function that stops it. */
   onSettingsChange: (listener: () => void) => () => void;
+  /** The path of the note an editor shows, if any, as Obsidian's editor state gives it. */
+  pathOf: (state: EditorState) => string | undefined;
+  /** Whether an editor is in Live Preview, as Obsidian's editor state gives it. */
+  isLivePreview: (state: EditorState) => boolean;
   /** Calls the listener with a file's new path whenever one moves or is renamed; gives the function that stops it. */
   onRename: (listener: (path: string) => void) => () => void;
 }
@@ -170,7 +173,7 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
   const field = StateField.define<Cards>({
     create: (state) => compute(state, context, titles),
     update(value, transaction) {
-      if (needsRecompute(transaction)) return compute(transaction.state, context, titles);
+      if (needsRecompute(transaction, context)) return compute(transaction.state, context, titles);
       const touched = touchedLines(transaction.state, value.lines);
       if (touched === value.touched) return value;
       return {
@@ -188,7 +191,7 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
       context.onSettingsChange(recompute),
       // A note moved into or out of a chosen folder changes which of its lines are cards.
       context.onRename((path) => {
-        if (view.state.field(editorInfoField, false)?.file?.path === path) recompute();
+        if (context.pathOf(view.state) === path) recompute();
       }),
     ];
     return { destroy: () => stops.forEach((stop) => stop()) };
@@ -198,18 +201,17 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
   return [Prec.highest(field), relay];
 }
 
-function needsRecompute(transaction: Transaction): boolean {
+function needsRecompute(transaction: Transaction, context: LivePreviewContext): boolean {
   return (
     transaction.docChanged ||
     transaction.effects.some((effect) => effect.is(recomputeCards)) ||
-    transaction.startState.field(editorLivePreviewField, false) !==
-      transaction.state.field(editorLivePreviewField, false)
+    context.isLivePreview(transaction.startState) !== context.isLivePreview(transaction.state)
   );
 }
 
 function compute(state: EditorState, context: LivePreviewContext, titles: Titles): Cards {
-  const path = state.field(editorInfoField, false)?.file?.path;
-  const livePreview = state.field(editorLivePreviewField, false) ?? false;
+  const path = context.pathOf(state);
+  const livePreview = context.isLivePreview(state);
   const lines =
     livePreview && path !== undefined
       ? cardLines(state.doc.toString(), path, context.settings())
@@ -239,7 +241,7 @@ function decorate(
   titles: Titles,
 ): DecorationSet {
   // Only a note with a path has card lines, as `compute` reads them.
-  const path = state.field(editorInfoField, false)?.file?.path ?? "";
+  const path = context.pathOf(state) ?? "";
   const builder = new RangeSetBuilder<Decoration>();
   for (const line of lines) {
     if (isTouched(state, line)) continue;

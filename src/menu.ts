@@ -1,7 +1,7 @@
 import type { Editor, Menu } from "obsidian";
 import { type CardSettings, cardsOf, isInFolders } from "./cards.ts";
 import type { Fetched } from "./fetcher.ts";
-import { findLinkLines } from "./lines.ts";
+import { findLinkLines, type LinkLine } from "./lines.ts";
 import { addMarker, makeCard, removeMarker, writeTitle } from "./rewrite.ts";
 import type { CardService } from "./service.ts";
 
@@ -16,10 +16,8 @@ export interface MenuContext {
  * cursor's line holds.
  */
 export function addCardItems(menu: Menu, editor: Editor, path: string, context: MenuContext): void {
-  const note = editor.getValue();
   const lineIndex = editor.getCursor().line;
-  const linkLines = findLinkLines(note);
-  const line = linkLines.find((candidate) => candidate.line === lineIndex);
+  const line = linkLineAt(editor.getValue(), lineIndex);
   if (!line) return;
   const settings = context.settings();
   if (line.kind === "bare") {
@@ -28,7 +26,14 @@ export function addCardItems(menu: Menu, editor: Editor, path: string, context: 
         .setTitle("Make a card")
         .setIcon("square-dashed")
         .onClick(() => {
-          const text = makeCard(note, lineIndex, isInFolders(path, settings.folders));
+          // The note may have changed while the menu was open.
+          const note = editor.getValue();
+          const current = linkLineAt(note, lineIndex);
+          if (current?.kind !== "bare") {
+            context.notice(CHANGED);
+            return;
+          }
+          const text = makeCard(note, lineIndex, isInFolders(path, context.settings().folders));
           if (text === undefined) {
             context.notice(
               "The line would not read as a link to the same URL, so it was left as it was.",
@@ -36,7 +41,7 @@ export function addCardItems(menu: Menu, editor: Editor, path: string, context: 
             return;
           }
           editor.setLine(lineIndex, text);
-          void writePageTitle(editor, lineIndex, line.url, context);
+          void writePageTitle(editor, lineIndex, current.url, context);
         }),
     );
     return;
@@ -61,10 +66,23 @@ export function addCardItems(menu: Menu, editor: Editor, path: string, context: 
       .setTitle(line.marked ? "Remove the card marker" : "Add the card marker")
       .setIcon("square-dashed")
       .onClick(() => {
-        const current = editor.getLine(lineIndex);
-        editor.setLine(lineIndex, line.marked ? removeMarker(current) : addMarker(current));
+        const current = linkLineAt(editor.getValue(), lineIndex);
+        if (current?.kind !== "titled") {
+          context.notice(CHANGED);
+          return;
+        }
+        // The item does what its title said, which the line may already show.
+        if (current.marked !== line.marked) return;
+        const text = editor.getLine(lineIndex);
+        editor.setLine(lineIndex, line.marked ? removeMarker(text) : addMarker(text));
       }),
   );
+}
+
+const CHANGED = "The line changed while the menu was open, so it was left as it was.";
+
+function linkLineAt(note: string, lineIndex: number): LinkLine | undefined {
+  return findLinkLines(note).find((line) => line.line === lineIndex);
 }
 
 /**
@@ -88,7 +106,7 @@ async function writePageTitle(
     return;
   }
   const note = editor.getValue();
-  const current = findLinkLines(note).find((line) => line.line === lineIndex);
+  const current = linkLineAt(note, lineIndex);
   const text = current?.url === url ? writeTitle(note, lineIndex, title) : undefined;
   if (text === undefined) {
     context.notice(

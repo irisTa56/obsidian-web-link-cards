@@ -1,5 +1,7 @@
 import {
   Component,
+  editorInfoField,
+  editorLivePreviewField,
   loadMathJax,
   MarkdownRenderer,
   MarkdownView,
@@ -63,6 +65,8 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
         ...context,
         renderTitle: (link, path) => this.renderTitle(link, path),
         onRename: (listener) => listen(this.renameListeners, listener),
+        pathOf: (state) => state.field(editorInfoField, false)?.file?.path,
+        isLivePreview: (state) => state.field(editorLivePreviewField, false) ?? false,
       }),
     );
     this.registerMarkdownPostProcessor(readingViewCards(context));
@@ -93,9 +97,15 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
 
   async saveSettings(settings: CardSettings): Promise<void> {
     this.settings = settings;
-    await this.saveData(settings);
+    // The open views follow the settings in use, whether or not they are saved.
     for (const listener of this.settingsListeners) listener();
     this.rerenderReadingViews();
+    try {
+      await this.saveData(settings);
+    } catch (error) {
+      console.error(error);
+      new Notice("The settings could not be saved, so they last only until Obsidian closes.");
+    }
   }
 
   async clearCache(): Promise<void> {

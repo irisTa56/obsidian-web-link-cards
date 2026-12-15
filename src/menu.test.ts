@@ -242,3 +242,79 @@ describe("writing the title where the page gives none", () => {
     assert.deepEqual(m.notices, []);
   });
 });
+
+describe("items acting on the line as it stands when clicked", () => {
+  const marker = /<!-- card -->/g;
+  const markers = (line: string) => line.match(marker)?.length ?? 0;
+
+  it("does not write a second marker when one was added after the menu was built", () => {
+    const m = open("[a](https://a.com/)");
+    m.lines[0] = "[a](https://a.com/) <!-- card -->";
+    m.clicks.get("Add the card marker")?.();
+    assert.equal(markers(m.lines[0] ?? ""), 1);
+  });
+
+  it("leaves no marker on the line when removing one that was already removed", () => {
+    const m = open("[a](https://a.com/) <!-- card -->");
+    m.lines[0] = "[a](https://a.com/)";
+    m.clicks.get("Remove the card marker")?.();
+    assert.equal(markers(m.lines[0] ?? ""), 0);
+    assert.equal(m.lines[0], "[a](https://a.com/)");
+  });
+
+  it("adds the marker to the line as it is now, not as it was", () => {
+    const m = open("[a](https://a.com/)");
+    m.lines[0] = "[b](https://b.com/)";
+    m.clicks.get("Add the card marker")?.();
+    assert.equal(m.lines[0], "[b](https://b.com/) <!-- card -->");
+  });
+
+  it("leaves a line that no longer holds a link as it is when adding the marker", () => {
+    const m = open("[a](https://a.com/)");
+    m.lines[0] = "some text now";
+    m.clicks.get("Add the card marker")?.();
+    assert.equal(m.lines[0], "some text now");
+  });
+
+  it("leaves a line that no longer holds a link as it is when removing the marker", () => {
+    const m = open("[a](https://a.com/) <!-- card -->");
+    m.lines[0] = "some text <!-- card -->";
+    m.clicks.get("Remove the card marker")?.();
+    assert.equal(m.lines[0], "some text <!-- card -->");
+  });
+
+  it("never writes the old URL when the bare URL was replaced by another before making a card", async () => {
+    const m = open("https://a.com/");
+    m.lines[0] = "https://b.com/";
+    m.clicks.get("Make a card")?.();
+    await m.settle();
+    assert.ok(!(m.lines[0] ?? "").includes("a.com"), `the line was ${m.lines[0]}`);
+    assert.ok(!m.asked.includes("https://a.com/"), `asked ${m.asked.join(", ")}`);
+  });
+
+  it("leaves a line that no longer holds a bare URL as it is when making a card", async () => {
+    const m = open("https://a.com/");
+    m.lines[0] = "I replaced it with text";
+    m.clicks.get("Make a card")?.();
+    await m.settle();
+    assert.equal(m.lines[0], "I replaced it with text");
+    assert.deepEqual(m.asked, []);
+  });
+
+  it("leaves a line that became a card as it is when making a card", async () => {
+    const m = open("https://a.com/");
+    m.lines[0] = "[a](https://a.com/) <!-- card -->";
+    m.clicks.get("Make a card")?.();
+    await m.settle();
+    assert.equal(m.lines[0], "[a](https://a.com/) <!-- card -->");
+  });
+
+  it("does not touch another line that now sits where the note's old text was", async () => {
+    const m = open("https://a.com/\nkept");
+    m.lines[1] = "changed";
+    m.lines[0] = "https://b.com/";
+    m.clicks.get("Make a card")?.();
+    await m.settle();
+    assert.equal(m.lines[1], "changed");
+  });
+});
