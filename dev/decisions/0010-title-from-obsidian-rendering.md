@@ -14,7 +14,8 @@ Reading view hands the plugin the link Obsidian has already rendered, while Live
   - `$h$` is math only with no space inside its dollars and no digit after the closing one, so `$5 and $6` is text.
 - `MarkdownRenderer.render` is Obsidian's public API for rendering Markdown into an element ([`obsidian.d.ts`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L6081-L6090), checked 2026-12-15).
   - Given `[name](URL)`, it renders the link as Reading view does: the anchor's text matched Reading view's for a name holding an escape, emphasis, code, HTML, an entity and an image, and it read `a ==b== c` as "a b c" and `x &hellip; y` as "x … y" (calls run on the Mac, Obsidian 1.15.1, 2026-12-15).
-  - The anchor is in the element when the call returns, math included once MathJax has loaded (the same calls).
+  - The link's text is in the element, as it stays, when the call returns, before its promise resolves, math included (the same calls).
+- In Reading view, a post-processor registered at the default order reads that same text in the link Obsidian rendered, math, a tag and a footnote included (a post-processor registered on the Mac, Obsidian 1.15.1, 2026-12-15).
 - The libraries that read Obsidian's syntax are third-party reimplementations of it, such as `@moritzrs/micromark-extension-ofm` and `obsidian-markdown` (npm search, 2026-12-14).
 
 ## Decision
@@ -35,5 +36,5 @@ The title is that text as it is, with nothing added for any one piece of syntax:
 - **Risks**:
   - Live Preview shows some names otherwise than Reading view, such as `[g $h$ i](URL)`, whose math it leaves as written, so a card there can be titled with text the line does not show in Live Preview; noticed by a card's title differing from its line's Markdown.
   - The title is not covered by the unit tests, which run without Obsidian, and is checked on the devices.
-  - Another plugin's post-processor runs on the rendered link too, so one that changes a link's text changes the title; noticed by a title differing from Reading view's link with that plugin on.
-  - Each name costs a render in Live Preview, 1 to 12 ms per call on the Mac (the calls above); noticed by typing lagging on the iPad in a note with many cards.
+  - Another plugin's post-processor runs on the rendered link too, so one that changes a link's text changes the title, and one that acts on links, such as by fetching them, acts on each card's link whenever Live Preview renders its title; noticed by a title differing from Reading view's link, or by requests the plugin makes, with that plugin on.
+  - Each name costs a render in Live Preview, 1 to 12 ms per call on the Mac, and 113 ms for the first name holding math, which loads MathJax (the calls above); noticed by typing lagging, or a note opening slowly, on the iPad in a note with many cards.

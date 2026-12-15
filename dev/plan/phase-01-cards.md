@@ -125,7 +125,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - On the Mac, it was also given one in a hover preview. Source: a probe build run on 2026-12-13.
   - In an embedded note and a hover preview, the path it is given (`sourcePath`) is that of the embedded or previewed note. Source: a probe build run on the Mac, 2026-12-13.
   - Risk: a context where Obsidian gives no section shows its marked lines as plain links, noticed in that context on either device.
-- **A010**: `MarkdownRenderer.render`, given `[name](URL)`, puts in the element a link whose text is that of the link Reading view renders, by the time the call returns. Source: calls run on the Mac, 2026-12-15 ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
+- **A010**: `MarkdownRenderer.render`, given `[name](URL)`, puts in the element, by the time the call returns, a link whose text is that of the link Reading view renders, which a post-processor in Reading view reads as it stays. Source: calls and a post-processor run on the Mac, 2026-12-15 ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
   - Risk: a card in Live Preview titled otherwise than in Reading view, or drawn first with no title, noticed on either device.
 
 ## Decisions
