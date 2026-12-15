@@ -19,7 +19,12 @@ export interface FetchDeps {
 /** What a fetch gives a card. */
 export type Fetched =
   | Page
-  | { kind: "file"; contentType: string; fileName: string }
+  | {
+      kind: "file";
+      contentType: string;
+      /** The decoded last segment of the URL's path, where it is not empty. */
+      fileName?: string;
+    }
   | { kind: "failed"; reason: string };
 
 export interface Page {
@@ -40,14 +45,14 @@ export async function fetchCard(url: string, deps: FetchDeps): Promise<Fetched> 
   const head = await send(deps.request, href, "HEAD");
   const headType = typeof head === "string" ? undefined : contentType(head);
   if (typeof head !== "string" && isOk(head) && headType && !HTML_TYPES.has(headType)) {
-    return { kind: "file", contentType: headType, fileName: fileName(href) };
+    return file(headType, href);
   }
   const get = await send(deps.request, href, "GET");
   if (typeof get === "string") return { kind: "failed", reason: get };
   if (!isOk(get)) return { kind: "failed", reason: `HTTP ${get.status}` };
   const getType = contentType(get);
   if (getType && !HTML_TYPES.has(getType)) {
-    return { kind: "file", contentType: getType, fileName: fileName(href) };
+    return file(getType, href);
   }
   const html = decode(get.arrayBuffer, header(get, "content-type"));
   return readPage(deps.parseHtml(html), href);
@@ -160,9 +165,12 @@ function largestSize(sizes: string): number {
   return largest;
 }
 
-/** The content of the first `<meta>` with the property or name, where not empty. */
+/**
+ * The content of the first `<meta>` with the property or name, in any case,
+ * where not empty.
+ */
 function meta(doc: Document, key: string): string | undefined {
-  for (const element of doc.querySelectorAll(`meta[property="${key}"], meta[name="${key}"]`)) {
+  for (const element of doc.querySelectorAll(`meta[property="${key}" i], meta[name="${key}" i]`)) {
     const content = element.getAttribute("content")?.trim();
     if (content) return content;
   }
@@ -205,7 +213,6 @@ function decode(body: ArrayBuffer, type: string | undefined): string {
   const labels = [
     charsetIn(type ?? ""),
     /<meta[^>]+charset\s*=\s*["']?\s*([\w.:-]+)/i.exec(start)?.[1],
-    "utf-8",
   ];
   for (const label of labels) {
     if (!label) continue;
@@ -222,12 +229,14 @@ function charsetIn(type: string): string | undefined {
   return /;\s*charset\s*=\s*["']?([\w.:-]+)/i.exec(type)?.[1];
 }
 
-/** The decoded last segment of the URL's path. */
-function fileName(href: string): string {
+function file(contentType: string, href: string): Fetched {
   const segment = new URL(href).pathname.split("/").pop() ?? "";
+  if (!segment) return { kind: "file", contentType };
+  let fileName = segment;
   try {
-    return decodeURIComponent(segment);
+    fileName = decodeURIComponent(segment);
   } catch {
-    return segment;
+    // A malformed escape: keep the segment as written.
   }
+  return { kind: "file", contentType, fileName };
 }

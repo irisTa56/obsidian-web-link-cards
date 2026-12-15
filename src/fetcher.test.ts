@@ -137,6 +137,39 @@ describe("fetchCard", () => {
     assert.equal(card.kind === "page" ? card.title : card.kind, "From GET");
   });
 
+  it("draws from the GET where the HEAD succeeds with no Content-Type", async () => {
+    const { request, calls } = fakeRequest({
+      "HEAD https://a.com/": response(200, undefined, ""),
+      "GET https://a.com/": response(200, "text/html", "<title>From GET</title>"),
+    });
+    const card = await fetchCard("https://a.com/", { request, parseHtml });
+    assert.equal(card.kind === "page" && card.title, "From GET");
+    assert.deepEqual(calls, ["HEAD https://a.com/", "GET https://a.com/"]);
+  });
+
+  it("fails with the time limit as its reason where the GET times out", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { request } = fakeRequest({
+      "HEAD https://a.com/": response(405, "text/html", ""),
+      "GET https://a.com/": "timeout",
+    });
+    // The GET's timer is set before the GET is sent, so tick once it is.
+    let sent: () => void = () => {};
+    const getSent = new Promise<void>((resolve) => {
+      sent = resolve;
+    });
+    const fetching = fetchCard("https://a.com/", {
+      request: (params) => {
+        if (params.method === "GET") sent();
+        return request(params);
+      },
+      parseHtml,
+    });
+    await getSent;
+    t.mock.timers.tick(10_000);
+    assert.deepEqual(await fetching, { kind: "failed", reason: "Timed out after 10 seconds" });
+  });
+
   it("draws from the GET where the HEAD fails to connect or times out", async (t) => {
     t.mock.timers.enable({ apis: ["setTimeout"] });
     for (const head of [new Error("net::ERR_CONNECTION_RESET"), "timeout" as const]) {
@@ -249,6 +282,17 @@ describe("fetchCard", () => {
     ]);
   });
 
+  it("keeps a URL resolved against a base href of another scheme from the image and the icons", async () => {
+    const card = await fetchPage(`<head><base href="file:///etc/">
+      <link rel="icon" href="i.png"><meta property="og:image" content="passwd"></head>`);
+    assert.ok(card.kind === "page");
+    assert.deepEqual(card.images, []);
+    assert.deepEqual(
+      card.icons.filter((url) => !/^https?:/.test(url)),
+      [],
+    );
+  });
+
   it("keeps only http, https and data: image URLs for the image and the icon", async () => {
     const card = await fetchPage(`<head>
       <meta property="og:image" content="file:///etc/passwd">
@@ -291,6 +335,32 @@ describe("fetchCard's reading of the response", () => {
     });
     const card = await fetchCard("https://a.com/f.pdf", { request, parseHtml });
     assert.deepEqual(card, { kind: "file", contentType: "application/pdf", fileName: "f.pdf" });
+  });
+
+  it("reads a Content-Type value in any case", async () => {
+    const card = await fetchPage("<title>Cased</title>", "Text/HTML; charset=UTF-8");
+    assert.equal(card.kind === "page" && card.title, "Cased");
+  });
+
+  it("matches a meta name or property regardless of the case of its value", async () => {
+    const description = await fetchPage('<head><meta name="Description" content="Cased"></head>');
+    assert.equal(description.kind === "page" && description.description, "Cased");
+    const og = await fetchPage(`<head>
+      <meta property="OG:Title" content="Cased title">
+      <meta property="OG:Description" content="Cased OG description">
+    </head>`);
+    assert.deepEqual(og.kind === "page" && [og.title, og.description], [
+      "Cased title",
+      "Cased OG description",
+    ]);
+  });
+
+  it("gives a file no name where the last segment of its URL path is empty", async () => {
+    const { request } = fakeRequest({
+      "HEAD https://a.com/files/": response(200, "application/pdf", ""),
+    });
+    const card = await fetchCard("https://a.com/files/", { request, parseHtml });
+    assert.deepEqual(card, { kind: "file", contentType: "application/pdf" });
   });
 
   it("reads application/xhtml+xml as an HTML page", async () => {
