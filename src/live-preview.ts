@@ -48,14 +48,17 @@ class Titles {
     let title = this.pending.get(link);
     if (!title) {
       title = this.render(link, path)
-        .catch((error: unknown) => {
-          console.error("Web Link Cards could not render a card's title", error);
-          return "";
-        })
-        .then((text) => {
-          this.done.set(link, text);
-          return text;
-        })
+        .then(
+          (text) => {
+            this.done.set(link, text);
+            return text;
+          },
+          (error: unknown) => {
+            // Not kept, so the card's next draw renders the title again.
+            console.error("Web Link Cards could not render a card's title", error);
+            return "";
+          },
+        )
         .finally(() => this.pending.delete(link));
       this.pending.set(link, title);
     }

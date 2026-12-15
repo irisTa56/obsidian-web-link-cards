@@ -57,6 +57,10 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
     );
     this.registerMarkdownPostProcessor(readingViewCards(context));
     this.register(service.subscribe(() => this.dispatchToEditors(redrawCards.of(null))));
+    // A note moved into or out of a chosen folder changes which of its lines are cards.
+    this.registerEvent(
+      this.app.vault.on("rename", () => this.dispatchToEditors(recomputeCards.of(null))),
+    );
     this.registerEvent(
       this.app.workspace.on("editor-menu", (menu, editor, info) => {
         const path = info.file?.path;
