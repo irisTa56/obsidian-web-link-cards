@@ -253,6 +253,23 @@ describe("fetchCard", () => {
     ]);
   });
 
+  it("resolves a relative base href against the page's URL", async () => {
+    const rooted = await fetchPage(
+      `<head><base href="/static/"><link rel="icon" href="i.png"></head>`,
+    );
+    assert.deepEqual(rooted.kind === "page" && rooted.icons, ["https://a.com/static/i.png"]);
+    const { request } = fakeRequest({
+      "HEAD https://a.com/p/q": response(200, "text/html", ""),
+      "GET https://a.com/p/q": response(
+        200,
+        "text/html",
+        `<head><base href="s/"><link rel="icon" href="i.png"></head>`,
+      ),
+    });
+    const nested = await fetchCard("https://a.com/p/q", { request, parseHtml });
+    assert.deepEqual(nested.kind === "page" && nested.icons, ["https://a.com/p/s/i.png"]);
+  });
+
   it("tries a relative URL against an absolute canonical address on another host after the URL as written", async () => {
     const cases = {
       '<link rel="canonical" href="https://www.b.com/page">': [
@@ -369,5 +386,28 @@ describe("fetchCard's reading of the response", () => {
       "application/xhtml+xml",
     );
     assert.equal(card.kind === "page" && card.title, "X");
+  });
+
+  it("lists each icon URL once, in the order of first appearance", async () => {
+    const card = await fetchPage(`<head>
+      <link rel="icon" href="/f.ico">
+      <link rel="shortcut icon" href="/f.ico">
+    </head>`);
+    assert.deepEqual(card.kind === "page" && card.icons, ["https://a.com/f.ico"]);
+  });
+
+  it("lists each image URL once, in the order of first appearance", async () => {
+    const card = await fetchPage(`<head>
+      <link rel="canonical" href="https://www.b.com/page">
+      <meta property="og:image" content="//cdn.x.com/y.png">
+    </head>`);
+    assert.deepEqual(card.kind === "page" && card.images, ["https://cdn.x.com/y.png"]);
+  });
+
+  it("reads a page whose meta names UTF-16 as UTF-8", async () => {
+    for (const label of ["utf-16", "utf-16be", "utf-16le"]) {
+      const card = await fetchPage(`<head><meta charset="${label}"><title>ok</title></head>`);
+      assert.equal(card.kind === "page" && card.title, "ok", label);
+    }
   });
 });

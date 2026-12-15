@@ -95,10 +95,15 @@ function readPage(doc: Document, href: string): Page {
   if (description !== undefined) page.description = description;
   const resolve = resolver(doc, href);
   const image = meta(doc, "og:image");
-  if (image !== undefined) page.images.push(...resolve(image));
-  page.icons.push(...declaredIcons(doc).flatMap(resolve));
-  if (page.icons.length === 0) page.icons.push(...resolve("/favicon.ico"));
+  if (image !== undefined) page.images = unique(resolve(image));
+  page.icons = unique(declaredIcons(doc).flatMap(resolve));
+  if (page.icons.length === 0) page.icons = unique(resolve("/favicon.ico"));
   return page;
+}
+
+/** The URLs once each, in the order they first appear. */
+function unique(urls: string[]): string[] {
+  return [...new Set(urls)];
 }
 
 /**
@@ -206,23 +211,28 @@ function contentType(response: Response): string | undefined {
 
 /**
  * Decodes the page by the charset its Content-Type names, else the one a
- * `<meta>` near its start names, else as UTF-8.
+ * `<meta>` near its start names, else as UTF-8. A `<meta>` naming UTF-16 is
+ * read as UTF-8, as HTML's prescan does, since markup it was found in by
+ * reading bytes as ASCII is not UTF-16.
  */
 function decode(body: ArrayBuffer, type: string | undefined): string {
   const start = new TextDecoder("windows-1252").decode(body.slice(0, 2048));
-  const labels = [
-    charsetIn(type ?? ""),
-    /<meta[^>]+charset\s*=\s*["']?\s*([\w.:-]+)/i.exec(start)?.[1],
-  ];
-  for (const label of labels) {
-    if (!label) continue;
-    try {
-      return new TextDecoder(label).decode(body);
-    } catch {
-      // An unknown charset: try the next.
-    }
+  const fromMeta = decoder(/<meta[^>]+charset\s*=\s*["']?\s*([\w.:-]+)/i.exec(start)?.[1]);
+  return (
+    decoder(charsetIn(type ?? "")) ??
+    (fromMeta?.encoding.startsWith("utf-16") ? undefined : fromMeta) ??
+    new TextDecoder()
+  ).decode(body);
+}
+
+/** A decoder for the charset label, or undefined where there is none or it is unknown. */
+function decoder(label: string | undefined): TextDecoder | undefined {
+  if (!label) return undefined;
+  try {
+    return new TextDecoder(label);
+  } catch {
+    return undefined;
   }
-  return new TextDecoder().decode(body);
 }
 
 function charsetIn(type: string): string | undefined {
