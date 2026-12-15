@@ -98,7 +98,9 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
    * shows it: math in the name is rendered once MathJax has loaded.
    */
   private async renderTitle(link: string, path: string): Promise<string> {
-    await loadMathJax();
+    // Obsidian writes math only between dollar signs, so a link with none
+    // renders whole without waiting for MathJax to load.
+    if (link.includes("$")) await loadMathJax();
     const element = createDiv();
     const component = new Component();
     component.load();
