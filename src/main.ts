@@ -10,7 +10,7 @@ import {
 } from "obsidian";
 import { CardCache } from "./cache.ts";
 import type { CardUi } from "./card.ts";
-import { type CardSettings, DEFAULT_SETTINGS, readSettings } from "./cards.ts";
+import { type CardSettings, DEFAULT_SETTINGS, isInFolders, readSettings } from "./cards.ts";
 import { fetchCard } from "./fetcher.ts";
 import { livePreviewCards } from "./live-preview.ts";
 import { addCardItems } from "./menu.ts";
@@ -63,8 +63,15 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
     );
     this.registerMarkdownPostProcessor(readingViewCards(context));
     this.registerEvent(
-      this.app.vault.on("rename", (file) => {
+      this.app.vault.on("rename", (file, oldPath) => {
         for (const listener of this.renameListeners) listener(file.path);
+        // Reading view does not render a moved note again, though whether it
+        // sits under a chosen folder decides its cards, there and where it is
+        // embedded.
+        const { folders } = this.settings;
+        if (isInFolders(file.path, folders) !== isInFolders(oldPath, folders)) {
+          this.rerenderReadingViews();
+        }
       }),
     );
     this.registerEvent(
