@@ -45,11 +45,13 @@ export function renderCard(
     ui.open(link.url);
   });
   // The editor around a card in Live Preview copies its own selection, not the
-  // text selected in the card, so the card copies that text itself.
+  // text selected in the card, so the card copies that text itself. A selection
+  // reaching past the card is the host's to copy.
   card.addEventListener("copy", (event) => {
-    const text = selectionIn(card);
-    if (text === undefined || !event.clipboardData) return;
-    event.clipboardData.setData("text/plain", text);
+    const selection = doc.getSelection();
+    if (!selection || selection.isCollapsed || !event.clipboardData) return;
+    if (!card.contains(selection.anchorNode) || !card.contains(selection.focusNode)) return;
+    event.clipboardData.setData("text/plain", selection.toString());
     event.preventDefault();
     event.stopPropagation();
   });

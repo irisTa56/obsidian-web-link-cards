@@ -265,6 +265,40 @@ describe("renderCard", () => {
     assert.equal(reachedEditor, false);
   });
 
+  it("leaves the copy to the host where the selection runs from the card into the content after it", () => {
+    const { document, ui } = setup();
+    const card = renderCard(
+      document,
+      { url: "https://a.com/", title: "Name", form: "full" },
+      ready,
+      ui,
+    );
+    const editor = document.createElement("div");
+    const after = document.createElement("p");
+    after.textContent = "after";
+    editor.append(card, after);
+    document.body.append(editor);
+    let reachedEditor = false;
+    editor.addEventListener("copy", () => {
+      reachedEditor = true;
+    });
+    const title = card.querySelector(".wlc-title") as Element;
+    document.getSelection()?.setBaseAndExtent(title, 0, after, 1);
+    assert.ok(card.contains(document.getSelection()?.anchorNode ?? null));
+    assert.ok(!card.contains(document.getSelection()?.focusNode ?? null));
+    const copied = new Map<string, string>();
+    const event = Object.assign(
+      new document.defaultView!.Event("copy", { bubbles: true, cancelable: true }),
+      {
+        clipboardData: { setData: (type: string, text: string) => copied.set(type, text) },
+      },
+    );
+    title.dispatchEvent(event);
+    assert.ok(reachedEditor, "the host's copy listener runs");
+    assert.equal(event.defaultPrevented, false);
+    assert.equal(copied.size, 0);
+  });
+
   it("can be reached by Tab, is exposed as a link, and opens its URL on Enter as a click does", () => {
     const { document, ui, opened } = setup();
     const { KeyboardEvent } = document.defaultView!;
