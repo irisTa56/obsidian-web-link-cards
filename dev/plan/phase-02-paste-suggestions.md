@@ -13,14 +13,14 @@ On a Mac, an iPad and an iPhone, pasting a URL on an empty line offers, at the c
   - no other handler has taken the paste already, as Obsidian asks of a plugin ([`editor-paste`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L11177-L11184), checked 2026-12-15);
   - nothing is selected, and the cursor's line holds only spaces and tabs;
   - what is pasted is one `http` or `https` URL and nothing else, read from the clipboard's text, or from its URI list where the text is empty (A002);
-    - where both hold a URL, the text's is taken, since it is the string the user copied;
+    - where both hold a URL, the text's is taken, on the judgment, not checked against any source, that the text is the string the user meant to copy;
   - the line with the URL in it reads as a line holding only a bare URL by the rule that decides link-only lines for cards ([phase 01, R001](phase-01-cards.md#requirements--constraints)), so no choice is offered in a list item, a quote, a code block, the frontmatter, a comment or a math block.
 - **R002**: Where R001 holds, the plugin writes the URL as pasted and shows a menu at the cursor, or at a fixed place on the screen where it cannot tell the cursor's position, with these items, the same in a note under a chosen folder as elsewhere ([0011](../decisions/0011-paste-menu-at-the-cursor.md)):
   - **Titled link**: rewrites the line as `[URL](URL)` at once, then writes the page's title as the link's name;
+    - the title is written as the editor menu's "Write the page's title" writes it, escaped, and only where the line still reads as that link when the fetch returns ([phase 01, R007](phase-01-cards.md#requirements--constraints));
+    - where the title cannot be fetched, a notice gives the reason and the line keeps the link with the URL as its name.
   - **Titled link with the card marker**: the same, with a space and `<!-- card -->` at the line's end;
   - **Keep the URL**: leaves the line as it is, as dismissing the menu does.
-  - The title is written as the editor menu's "Write the page's title" writes it, escaped, and only where the line still reads as that link when the fetch returns ([phase 01, R007](phase-01-cards.md#requirements--constraints)).
-  - Where the title cannot be fetched, a notice gives the reason and the line keeps the link with the URL as its name.
 - **R003**: The title is fetched through the plugin's card service, so a card drawn for the line after a successful fetch takes what that fetch cached rather than fetching the page again.
 - **R004**: The README says what pasting a URL on an empty line offers.
 - **R005**: The paste suggestion runs on desktop and mobile, so it calls no Node or Electron API.
@@ -41,7 +41,7 @@ On a Mac, an iPad and an iPhone, pasting a URL on an empty line offers, at the c
 ## Decisions
 
 - [0011. A pasted URL is offered as a titled link through Obsidian's menu at the cursor, after the plugin takes the paste](../decisions/0011-paste-menu-at-the-cursor.md)
-- Built into this plugin rather than left to a plugin that already acts on a pasted URL, because none of those read, at each default branch's head on 2026-12-15, writes the card marker, and offering the card marker needs this plugin's rules; the title fetch also reuses the card's cache (R003).
+- Built into this plugin rather than left to a plugin that already acts on a pasted URL, because none of the plugins [0011](../decisions/0011-paste-menu-at-the-cursor.md) names as offering a choice after a paste can be set to add text after the link it writes, which the card marker needs (their code at each default branch's head, read 2026-12-15), and which items to offer follows this plugin's rules for cards; the title fetch also reuses the card's cache (R003).
 - The same three items in a chosen folder as elsewhere, rather than leaving out the marker item there, because the marker sets a card's form in a chosen folder too ([phase 01, R003](phase-01-cards.md#requirements--constraints)).
 - No item that marks the bare URL without a title, because only a titled link is drawn as a card ([0008](../decisions/0008-card-only-titled-links.md)), and a card for `[URL](URL)` is titled with the URL ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
 - `[URL](URL)` written at once and its name replaced when the title arrives, rather than the bare URL kept until then, so the line shows the choice took effect within the fetch's 10 seconds, in the same order as the editor menu's "Make a card"; whether the marker is added follows the item picked, not the note's folder as it does for "Make a card".
