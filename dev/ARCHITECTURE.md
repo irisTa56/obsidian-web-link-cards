@@ -46,14 +46,14 @@ They are listed from the note's source to the views.
 
 ## Invariants
 
-- Which lines are cards is decided from the note's source by `lines.ts` alone, in both views; neither view reads Obsidian's editor syntax tree or metadata cache for it.
+- Which lines are cards is decided from the note's source alone, in both views: `lines.ts` finds the link-only lines, and `cards.ts` picks the cards among them by the marker and the settings; neither view reads Obsidian's editor syntax tree or metadata cache for it.
 - The plugin never adds, moves or removes a node in the editor's lines; Live Preview draws cards only through decorations [0006].
 - A card's title is the text of the link Obsidian renders, taken from Reading view's link or from `MarkdownRenderer.render`, never from a reading of the plugin's own [0010].
 - What a page gives is drawn as text, never as HTML or Markdown, and a card loads an image or icon URL only where it is `http`, `https` or a `data:` image.
 - Nothing fetched is written into the note, except a title the user asks the editor menu to write [0008].
 - The plugin contacts only the hosts [0007] names, and no metadata or favicon service [0009].
 - A link's card state lives in `CardService` alone; each drawn card subscribes to it and redraws itself.
-- Live Preview reads a link's state only when CodeMirror builds the card's widget, which it does near the viewport, so opening a note fetches only the cards near the screen.
+- Live Preview first reads a link's state, which starts its fetch, when CodeMirror builds the card's widget, which it does near the viewport, so opening a note fetches only the cards near the screen; a built widget reads the state again on each redraw, which fetches the link where it has come due.
 - The plugin calls no Node or Electron API, so it runs on mobile; `tsc` checks `src/` without Node's types.
 
 ## Boundaries and outside-visible behavior
@@ -68,6 +68,7 @@ The behavior below has no automated test, since it rests on Obsidian's runtime, 
 
 - In Live Preview, a card line shows as a card while the selection is off the line, and as its Markdown while the selection touches it; the card's corner button puts the cursor at the line's end [0006].
 - A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0006].
+- Text selected in a card, by dragging on the Mac or by a long press on the iPad, opens nothing and can be copied.
 - Cards show in notes embedded in another and in hover previews, where the folder of the note the lines belong to decides.
 - A card's title is the text of the link Reading view renders, in both views, math included, also in the first note opened after Obsidian starts [0010].
 - In Reading view, a card line whose name holds a tag or a footnote, which Obsidian moves out of the link, shows the moved-out part as text after the card; Live Preview replaces the whole line, so that part does not show there.
@@ -75,6 +76,7 @@ The behavior below has no automated test, since it rests on Obsidian's runtime, 
   In a note embedded in Live Preview, a line that newly becomes a card shows only once the note is rendered again, and a card that turns back into a link between lines of text runs on with them on one line until then.
 - A note moved into or out of a chosen folder gains or loses its folder cards in both views and where it is embedded.
 - On the iPad and the iPhone, the editor menu opens through the command "Show context menu under cursor" and shows the plugin's items [0005].
+- `requestUrl` follows a redirect, so a link to an `http://` address that redirects to `https://` shows the card of the page it lands on.
 - What is fetched survives Obsidian restarting, on the Mac and the iPad; when the device comes back online, the cards on screen fetch again the links that failed while it was offline.
 
 ## Cross-cutting concerns
