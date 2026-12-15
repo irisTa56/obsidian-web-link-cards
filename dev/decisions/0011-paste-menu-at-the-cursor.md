@@ -1,0 +1,44 @@
+# 0011. A pasted URL is offered as a titled link through Obsidian's menu at the cursor, after the plugin takes the paste
+
+- Status: Proposed
+- Date: 2026-12-15
+
+## Context
+
+Pasting a URL on an empty line offers to turn it into a titled link, marked as a card or not, on a Mac, an iPad and an iPhone.
+Obsidian tells a plugin of a paste through the `editor-paste` event, which lets the plugin take the paste by calling `preventDefault` ([`editor-paste`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L11177-L11184), checked 2026-12-15).
+Its API offers two ways to show choices in the editor, and neither opens at a position the plugin gives from a paste:
+
+- `EditorSuggest` asks the plugin on each change whether to open, through `onTrigger`, and offers no call that opens it now.
+- `Menu.showAtPosition` opens a menu at given screen coordinates, while `Editor` gives no screen coordinates of a position; the CodeMirror view behind it, which does, is reached through `editor.cm`, a property its type definitions leave out.
+
+Plugins that already offer a choice after a paste take one of three routes (their code at each default branch's head, read 2026-12-15):
+
+- [Link Embed](https://github.com/Seraphli/obsidian-link-embed/blob/9912832/src/suggest.ts#L99-L151) arms an `EditorSuggest` from the paste handler and leaves the insertion to Obsidian.
+- [Link or Card](https://github.com/yut0takagi/obsidian-link-or-card/blob/16d1dea/main.ts#L213-L221) and [Embed Link](https://github.com/exbob/obsidian-embed-link/blob/1120f31/src/ui/paste-menu.ts#L20-L38) take the paste, insert the URL, and show a `Menu` at the cursor.
+- [Paste Link As](https://github.com/llighter/paste-link-as/blob/9ecddfa/main.js#L7) builds its own popup, saying an `EditorSuggest` is not sure to open right after a paste.
+
+A probe build offering both an armed `EditorSuggest` and a `Menu` at the cursor, from `editor.cm`'s `coordsAtPos`, was run on 2026-12-15:
+
+- On the Mac, both opened right after the paste, took a click, and closed on Esc.
+- On the iPad and the iPhone, both opened and took a tap.
+- On the iPad and the iPhone, the clipboard can hand the paste the URL twice, as text and as a URI differing by a trailing slash, as `https://obsidian.md` and `https://obsidian.md/`; where the paste was left to Obsidian, it inserted `[https://obsidian.md](https://obsidian.md/)`, so the armed `EditorSuggest` met a line that no longer held the bare URL.
+- On the iPad, the armed `EditorSuggest` reopened about twenty times within a third of a second after one paste.
+
+## Decision
+
+The plugin takes the paste of a URL it will offer to turn into a titled link, inserts the URL as written, and shows Obsidian's `Menu` with the choices at the cursor, placed by the coordinates `editor.cm` gives.
+Where `editor.cm` gives none, the menu shows at a fixed place on the screen.
+Dismissing the menu leaves the URL as an ordinary paste would.
+
+## Rejected alternatives
+
+- **An `EditorSuggest` armed by the paste handler**: it leaves the insertion to Obsidian, which on the iPad and the iPhone can write a Markdown link in place of the URL, and it reopened on each change after the paste.
+- **A popup built by the plugin**: it would still take its position from `editor.cm`, and would add its own keys, taps and looks, where Obsidian's `Menu` already handles them and matches the editor menu the plugin uses for its other items ([0005](0005-toggle-from-the-editor-menu.md)).
+
+## Consequences
+
+- **Dependencies added**: none.
+- **Risks**:
+  - `editor.cm` is not part of Obsidian's published API, so a release can drop or change it; this shows as the menu opening at the fixed place rather than at the cursor.
+  - Taking the paste means the plugin, not Obsidian, writes what was pasted on such a line; a paste handling of Obsidian's own that a later release adds there, such as a different way of writing a URL, does not apply to it.
