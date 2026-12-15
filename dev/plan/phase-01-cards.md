@@ -137,7 +137,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - [0006. Live Preview draws the lines of the note being edited as CodeMirror decorations, with a button that returns a card to its Markdown](../decisions/0006-draw-cards-through-decorations.md)
 - [0007. A card's content is fetched from the linked page itself, and a card is drawn whatever the fetch returns](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md), which supersedes 0003
 - [0009. No external favicon service is offered](../decisions/0009-no-external-favicon-service.md)
-- [0010. A card's title is the text Obsidian renders for the link](../decisions/0010-title-from-obsidian-rendering.md)
+- [0010. A card's title is the text Obsidian renders for the link](../decisions/0010-title-from-obsidian-rendering.md), which settles whose reading of the name 0008's title is
 - Two card forms, full for marked lines and list for the chosen folders, rather than one, because a marked link is one chosen to come back to, where the description and image help, and a folder of bookmarks is a list where a short card keeps many in view (a preference).
 - A marked line takes the marked lines' form in a chosen folder too, rather than the folder's, so the marker means the same wherever it is.
 - The whole page is read, rather than capping the size or asking for a byte range:
@@ -192,7 +192,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
     - an `![](URL)` embed.
   - A note that embeds the test note shows its marked lines as cards too, in Live Preview and Reading view, and a tap on an embedded card opens the link, and both notes' text is unchanged after their cards draw.
   - A marked link to a host that does not resolve shows as a full card with its name, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
-  - A marked link whose name holds markup or an escape shows the same plain-text title in both views.
+  - A marked link whose name holds markup, an escape, an entity, Obsidian's highlight or math, or a tag is titled in both views with the text of the link Reading view renders for it.
   - Source mode shows the note as written.
   - Check: unit tests over R001's line rules and Reading-view pairing; the test note is opened on each device and compared with the list above.
 - **Every titled link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007, A009.
@@ -213,7 +213,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Adding and removing the marker change only the marker.
   - Fetching again a link that failed while the device was offline draws its card, and fetching again, while offline, a link that has a cached card shows the failure's notice.
   - On the Mac, a right-click on a card, an embedded one included, while the cursor sits on another link-only line opens no menu, and neither does one on a card in Reading view.
-  - Check: unit tests over R007's rewriting of lines and its check of the line to be written; each item is used once on each device, reaching a card's line through its button, and the line's text is compared before and after.
+  - Check: unit tests over R007's rewriting of lines and its check that the line to be written is one titled link-only line to the same URL; each item is used once on each device, reaching a card's line through its button, and the line's text is compared before and after.
 - **Fetching reaches only the hosts [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) names, fetches no body for a link whose `HEAD` succeeds with a type that is not HTML, and gives up after 10 seconds** — verifies R006, R008, A003, A004.
   - Check: unit tests over the fetcher, given a fake `requestUrl`, for R008's requests, limit, schemes and reading of the page, so that an image or icon URL of another scheme such as `file:` is not loaded, and R006's resolution of relative URLs.
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.

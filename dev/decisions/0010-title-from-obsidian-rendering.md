@@ -6,6 +6,7 @@
 ## Context
 
 [0008](0008-card-only-titled-links.md) makes a card's title the link's name as Markdown reads it, an image in it counting as no text, and the [phase plan](../plan/phase-01-cards.md) wants it the same in both views.
+0008 leaves open whose reading that is, and this record settles it.
 Reading view hands the plugin the link Obsidian has already rendered, while Live Preview draws a card in place of a line it has not rendered as a link, so the title there has to come from somewhere else.
 
 - Obsidian reads a name with syntax CommonMark lacks, each with rules of its own, which a reading of the plugin's own would have to copy one by one and follow as Obsidian changes them (notes rendered in Reading view on the Mac, Obsidian 1.15.1, 2026-12-14 and 2026-12-15):
