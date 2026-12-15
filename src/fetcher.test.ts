@@ -372,6 +372,22 @@ describe("fetchCard's reading of the response", () => {
     ]);
   });
 
+  it("keeps a file name with a malformed escape as written", async () => {
+    const { request } = fakeRequest({
+      "HEAD https://a.com/100%.pdf": response(200, "application/pdf", ""),
+    });
+    assert.deepEqual(await fetchCard("https://a.com/100%.pdf", { request, parseHtml }), {
+      kind: "file",
+      contentType: "application/pdf",
+      fileName: "100%.pdf",
+    });
+  });
+
+  it("reads an icon link's rel in any case", async () => {
+    const card = await fetchPage(`<head><link rel="Shortcut ICON" href="/i.png"></head>`);
+    assert.deepEqual(card.kind === "page" && card.icons, ["https://a.com/i.png"]);
+  });
+
   it("gives a file no name where the last segment of its URL path is empty", async () => {
     const { request } = fakeRequest({
       "HEAD https://a.com/files/": response(200, "application/pdf", ""),
