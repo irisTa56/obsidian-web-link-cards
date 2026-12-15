@@ -2,14 +2,14 @@
 
 ## Bird's-eye view
 
-Web Link Cards draws a card in place of a line that holds only a titled web link, `[name](URL)`, where the line ends with the marker `<!-- card -->` or its note sits under a folder chosen in the settings.
+Web Link Cards draws a card in place of a line that holds only a titled web link, `[name](URL)`, where the line ends with the marker `<!-- card -->` or its note sits under a folder chosen in the settings [0008], [0002].
 Which lines are cards is decided from the note's Markdown source, the same way in both views: Live Preview replaces each such line of the note being edited with a CodeMirror block widget, and Reading view's Markdown post-processor replaces the link Obsidian rendered for it, in embedded notes and hover previews too.
 What a card shows is fetched from the linked page itself through `requestUrl` and cached per device in IndexedDB.
 The note changes only when the user picks an item of the editor menu, which adds or removes the marker, makes a card of a bare URL, or writes the page's title as the link's name.
 
 ## Code map
 
-The modules sit in [`src/`](../src/), each with its tests beside it in a `.test.ts` file.
+The modules sit in [`src/`](../src/), each with its tests beside it in a `.test.ts` file, except `main.ts`, `reading-view.ts` and `settings.ts`, which import Obsidian's runtime.
 They are listed from the note's source to the views.
 
 ### Reading the note
@@ -64,7 +64,7 @@ They are listed from the note's source to the views.
   The README's network section lists the hosts contacted and what each is sent.
 - **Storage**: what is fetched is kept in an IndexedDB database per device and vault, and never travels through the vault's sync [0004]; `data.json` holds only the settings.
 
-The behavior below has no automated test, since it rests on Obsidian's runtime; the [phase 01 plan](plan/phase-01-cards.md#done-when) records on which device each was checked:
+The behavior below rests, at least in part, on Obsidian's runtime, such as its layout, its taps and its rendering, which the tests do not reach; the [phase 01 plan](plan/phase-01-cards.md#done-when) records on which device each was checked:
 
 - In Live Preview, a card line shows as a card while the selection is off the line, and as its Markdown while the selection touches it; the card's corner button puts the cursor at the line's end [0006].
 - A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0006].
@@ -88,6 +88,7 @@ The behavior below has no automated test, since it rests on Obsidian's runtime; 
 - **Settings**: a change applies to the open views before it is saved, and a failed save says so in a notice.
 - **The editor's modules**: `@codemirror/state` and `@codemirror/view` stay at the exact versions `obsidian` pins as its peers, which Obsidian supplies at run time; they are moved by hand with `obsidian`, so Dependabot leaves them out.
 
+[0002]: decisions/0002-card-folders-chosen-in-settings.md
 [0004]: decisions/0004-cache-in-per-device-indexeddb.md
 [0005]: decisions/0005-toggle-from-the-editor-menu.md
 [0006]: decisions/0006-draw-cards-through-decorations.md
