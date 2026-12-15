@@ -92,6 +92,12 @@ describe("fetchCard", () => {
     }
   });
 
+  it("skips an empty meta for a later one of the same key", async () => {
+    const card = await fetchPage(`<head><meta property="og:image" content="">
+      <meta property="og:image" content="/og.png"></head>`);
+    assert.deepEqual(card.kind === "page" && card.images, ["https://a.com/og.png"]);
+  });
+
   it("takes og:description over the meta description where both are given", async () => {
     const card = await fetchPage(`<head><meta name="description" content="Meta">
       <meta property="og:description" content="Open Graph"></head>`);
@@ -145,6 +151,26 @@ describe("fetchCard", () => {
     assert.deepEqual(await fetchCard("https://a.com/", { request, parseHtml }), {
       kind: "failed",
       reason: "HTTP 403",
+    });
+  });
+
+  it("reads only a 2xx answer as success, for the HEAD and the GET", async () => {
+    const { request, calls } = fakeRequest({
+      "HEAD https://a.com/": response(304, "text/plain", ""),
+      "GET https://a.com/": response(304, "text/html", "<title>301 Moved</title>"),
+    });
+    assert.deepEqual(await fetchCard("https://a.com/", { request, parseHtml }), {
+      kind: "failed",
+      reason: "HTTP 304",
+    });
+    assert.deepEqual(calls, ["HEAD https://a.com/", "GET https://a.com/"]);
+    const early = fakeRequest({
+      "HEAD https://a.com/": response(199, "text/plain", ""),
+      "GET https://a.com/": response(199, "text/html", "<title>Early</title>"),
+    });
+    assert.deepEqual(await fetchCard("https://a.com/", { request: early.request, parseHtml }), {
+      kind: "failed",
+      reason: "HTTP 199",
     });
   });
 
