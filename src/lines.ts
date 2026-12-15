@@ -1,11 +1,8 @@
 import type { SyntaxNode } from "@lezer/common";
 import { obsidianParser } from "@mnaoumov/obsidian-markdown-parser/lezer";
 
-/**
- * Text Markdown reads as nothing around a line's content: spaces and tabs, and
- * the carriage return that ends a line in a note with Windows line endings.
- */
-const BLANK = /^[ \t]*\r?$/;
+/** Text Markdown reads as nothing around a line's content: spaces and tabs. */
+const BLANK = /^[ \t]*$/;
 
 export interface LinkLine {
   /** The line's index in the note, counting from 0. */
@@ -181,7 +178,9 @@ function linkLinesOf(source: string, top: SyntaxNode, lineStarts: number[]): Lin
     let line = lineAt(lineStarts, block.from);
     for (; line < lineStarts.length && lineStarts[line]! < block.to; line++) {
       const from = lineStarts[line]!;
-      const to = Math.min(endOfLine(source, lineStarts, line), block.to);
+      let to = Math.min(endOfLine(source, lineStarts, line), block.to);
+      // A line of a note with Windows line endings ends before its `\r`.
+      if (source[to - 1] === "\r") to--;
       while (next < inline.length && inline[next]!.from < from) next++;
       const onLine: SyntaxNode[] = [];
       for (let i = next; i < inline.length && inline[i]!.from <= to; i++) {

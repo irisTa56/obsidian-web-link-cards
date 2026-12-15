@@ -328,6 +328,27 @@ describe("Windows line endings", () => {
     assert.deepEqual(read(crlf), read(lf));
   });
 
+  it("ends every link line before its line ending, wherever it sits in its paragraph", () => {
+    const a = "[a](https://a.com) <!-- card -->";
+    const b = "[b](https://b.com) <!-- card -->";
+    const c = "[c](https://c.com) <!-- card -->";
+    const sources = [
+      `${a}\r\n${b}\r\n${c}`,
+      `${a}\r\n${b}\r\n${c}\r\n`,
+      `${a}\r\n${b}\r\n${c}\r\n\r\ntext\r\n`,
+      `${a}\r\n\r\n${b}\r\n\r\n${c}`,
+      `${a}\n${b}\n${c}`,
+      `${a}\n${b}\n${c}\n\ntext\n`,
+    ];
+    for (const source of sources) {
+      assert.deepEqual(
+        findLinkLines(source).map((l) => source.slice(l.from, l.to)),
+        [a, b, c],
+        JSON.stringify(source),
+      );
+    }
+  });
+
   it("hides the lines of a frontmatter that ends in CRLF", () => {
     const source = `---\r\nurl: ${card}\r\n---\r\n[b](https://y.com) <!-- card -->`;
     assert.deepEqual(
@@ -355,6 +376,31 @@ describe("Obsidian's whitespace beside a link", () => {
     ]) {
       assert.deepEqual(findLinkLines(line), [], JSON.stringify(line));
     }
+  });
+});
+
+describe("numeric entities Obsidian reads as U+FFFD in a URL", () => {
+  it("reads U+0000, a surrogate and a code point past U+10FFFF as U+FFFD", () => {
+    for (const entity of ["&#0;", "&#xD800;", "&#x110000;", "&#12345678;"]) {
+      const source = `[t](https://a.com/${entity}) <!-- card -->`;
+      assert.equal(findLinkLines(source)[0]?.url, "https://a.com/\ufffd", entity);
+    }
+  });
+});
+
+describe("reference definitions sharing a label", () => {
+  const urls = (source: string) => readNote(source).webLinks.map((link) => link.url);
+
+  it("takes the first definition", () => {
+    assert.deepEqual(urls("[a]\n\n[a]: https://x.com\n[a]: https://y.com"), ["https://x.com"]);
+  });
+
+  it("takes the first even where the plugin cannot read its URL", () => {
+    assert.deepEqual(urls("[a]\n\n[a]: https://u.com/&zzz;\n[a]: https://v.com"), []);
+  });
+
+  it("matches labels by case folding, as `[ẞ]` matches `[SS]:`", () => {
+    assert.deepEqual(urls("[ẞ]\n\n[SS]: https://s.com"), ["https://s.com"]);
   });
 });
 

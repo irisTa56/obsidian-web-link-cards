@@ -1,5 +1,5 @@
 import { type CardLine, type CardSettings, cardsOf } from "./cards.ts";
-import { isWebUrl, readNote } from "./lines.ts";
+import { isWebUrl, readNote, type WebLink } from "./lines.ts";
 
 /** The lines of the note a rendered section covers, as Obsidian gives them. */
 export interface SectionLines {
@@ -21,14 +21,14 @@ export function pairSection(
   renderedHrefs: readonly string[],
 ): (CardLine | undefined)[] {
   if (renderedHrefs.length === 0) return [];
-  const note = readNoteOnce(source);
-  const inSection = ({ line }: { line: number }) =>
-    line >= section.lineStart && line <= section.lineEnd;
-  const links = note.webLinks.filter(inSection);
+  const { webLinks, cards } = readNoteOnce(source, path, settings);
+  const links = webLinks.slice(
+    firstAtOrAfter(webLinks, section.lineStart),
+    firstAtOrAfter(webLinks, section.lineEnd + 1),
+  );
   const none = renderedHrefs.map(() => undefined);
   if (links.length !== renderedHrefs.length) return none;
   if (links.some((link, i) => !sameUrl(link.url, renderedHrefs[i]!))) return none;
-  const cards = new Map(cardsOf(note.linkLines, path, settings).map((card) => [card.line, card]));
   return links.map((link) => cards.get(link.line));
 }
 
@@ -58,13 +58,39 @@ export function renderedLinks(section: HTMLElement): HTMLAnchorElement[] {
   });
 }
 
-/**
- * The last note read, kept because Obsidian renders a note's sections one by
- * one and each would otherwise parse the whole note again.
- */
-let lastRead: { source: string; note: ReturnType<typeof readNote> } | undefined;
+/** The index of the first link on or after the line; the links come in source order. */
+function firstAtOrAfter(links: readonly WebLink[], line: number): number {
+  let low = 0;
+  let high = links.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (links[mid]!.line < line) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
 
-function readNoteOnce(source: string): ReturnType<typeof readNote> {
-  if (lastRead?.source !== source) lastRead = { source, note: readNote(source) };
-  return lastRead.note;
+interface ReadNote {
+  source: string;
+  path: string;
+  settings: CardSettings;
+  webLinks: WebLink[];
+  /** The note's cards by their line. */
+  cards: Map<number, CardLine>;
+}
+
+/**
+ * The last note read and its cards, kept because Obsidian renders a note's
+ * sections one by one and each would otherwise read the whole note again.
+ * Settings are compared by identity, so changed settings must be a new object.
+ */
+let lastRead: ReadNote | undefined;
+
+function readNoteOnce(source: string, path: string, settings: CardSettings): ReadNote {
+  if (lastRead?.source !== source || lastRead.path !== path || lastRead.settings !== settings) {
+    const note = readNote(source);
+    const cards = new Map(cardsOf(note.linkLines, path, settings).map((card) => [card.line, card]));
+    lastRead = { source, path, settings, webLinks: note.webLinks, cards };
+  }
+  return lastRead;
 }
