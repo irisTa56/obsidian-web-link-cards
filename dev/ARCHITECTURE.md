@@ -64,18 +64,19 @@ They are listed from the note's source to the views.
   The README's network section lists the hosts contacted and what each is sent.
 - **Storage**: what is fetched is kept in an IndexedDB database per device and vault, and never travels through the vault's sync [0004]; `data.json` holds only the settings.
 
-The behavior below has no automated test, since it rests on Obsidian's runtime, and was checked on the Mac and the iPad:
+The behavior below has no automated test, since it rests on Obsidian's runtime, and was checked on the Mac and the iPad where its line says nothing else:
 
 - In Live Preview, a card line shows as a card while the selection is off the line, and as its Markdown while the selection touches it; the card's corner button puts the cursor at the line's end [0006].
 - A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0006].
 - Text selected in a card, by dragging on the Mac or by a long press on the iPad, opens nothing and can be copied.
-- Cards show in notes embedded in another and in hover previews, where the folder of the note the lines belong to decides.
+- Cards show in notes embedded in another, and in hover previews, checked on the Mac, where the folder of the note the lines belong to decides.
 - A card's title is the text of the link Reading view renders, in both views, math included, also in the first note opened after Obsidian starts [0010].
 - In Reading view, a card line whose name holds a tag or a footnote, which Obsidian moves out of the link, shows the moved-out part as text after the card; Live Preview replaces the whole line, so that part does not show there.
 - A settings change redraws the cards on screen in their new form, or turns them back into links.
-  In a note embedded in Live Preview, a line that newly becomes a card shows only once the note is rendered again, and a card that turns back into a link between lines of text runs on with them on one line until then.
 - A note moved into or out of a chosen folder gains or loses its folder cards in both views and where it is embedded.
-- On the iPad and the iPhone, the editor menu opens through the command "Show context menu under cursor" and shows the plugin's items [0005].
+- A note embedded in Live Preview is not rendered again on a settings change or a move, so there its existing cards follow, in their new form or back into links, but a line that newly becomes a card shows only once the note is rendered again, and a card that turns back into a link between lines of text runs on with them on one line until then.
+- On the iPad, the editor menu opens through the command "Show context menu under cursor" and shows the plugin's items; on the iPhone this rests on a probe build run before the phase [0005].
+- The parser that decides link-only lines differs from Live Preview's own reading in a few constructs, such as a `%%` or `$$` left open past a blank line and a line after an HTML tag, so a card can show there on a line Live Preview shows as code, comment or math, or not show on one it shows as a link; and a link inside inline math spanning lines shows as a card in Live Preview and as Obsidian renders it in Reading view, where the pairing fails, as measured on the Mac.
 - `requestUrl` follows a redirect, so a link to an `http://` address that redirects to `https://` shows the card of the page it lands on.
 - What is fetched survives Obsidian restarting, on the Mac and the iPad; when the device comes back online, the cards on screen fetch again the links that failed while it was offline.
 
