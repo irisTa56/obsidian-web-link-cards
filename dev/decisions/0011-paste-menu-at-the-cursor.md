@@ -26,7 +26,7 @@ A probe build was run on 2026-12-15 that offered the choices in either of two wa
 - On the iPad and the iPhone, the clipboard can hand the paste the URL twice, as text and as a URI differing by a trailing slash, as `https://obsidian.md` and `https://obsidian.md/`; where the paste was left to Obsidian, it inserted `[https://obsidian.md](https://obsidian.md/)`, so the armed `EditorSuggest` met a line that no longer held the bare URL.
 - On the iPad, the armed `EditorSuggest` reopened about twenty times within a third of a second after one paste.
 
-With every community plugin turned off on the iPad, a URL copied from Safari's address bar and pasted on an empty line still became a Markdown link (checked 2026-12-16), so the link is written by Obsidian's own paste, as forum threads also report of the iOS app ([one](https://forum.obsidian.md/t/in-catalyst-version-1-12-3-states-copy-paste-no-longer-broken-but-it-still-pastes-as-md-links/111588), [another](https://forum.obsidian.md/t/ios-difficulty-creating-external-links/76217), checked 2026-12-16).
+With every community plugin turned off on the iPad, a URL copied from Safari's address bar and pasted on an empty line still became a Markdown link (checked 2026-12-16), so the link is written by Obsidian's own paste.
 
 ## Decision
 
