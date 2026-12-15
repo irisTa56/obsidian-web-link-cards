@@ -8,7 +8,7 @@ What it is for, what it covers and the decisions behind it: [`dev/ROADMAP.md`](d
 
 ## Usage
 
-A line that holds only a titled link, followed by the marker `<!-- card -->`, shows as a card in Live Preview and Reading view:
+A line that holds only a titled link, followed by the marker `<!-- card -->`, shows as a card in Live Preview and Reading view, where it stands in an ordinary paragraph rather than in a list, quote, callout, table or heading:
 
 ```markdown
 [Obsidian](https://obsidian.md) <!-- card -->
