@@ -142,6 +142,26 @@ describe("CardService", () => {
     assert.equal(remote.asked.length, 2, "fetched once online, so fresh for seven days");
   });
 
+  it("holds off fetching for 15 minutes once a link that failed offline fails again online", async () => {
+    const { cache, remote, service, time, network } = await setup();
+    network.online = false;
+    service.state("https://a.com/");
+    await settle();
+    await remote.answer("https://a.com/", { kind: "failed", reason: "offline" });
+    network.online = true;
+    service.state("https://a.com/");
+    await settle();
+    await remote.answer("https://a.com/", { kind: "failed", reason: "HTTP 503" });
+    assert.equal((await cache.get("https://a.com/"))?.failure?.reason, "HTTP 503");
+    service.state("https://a.com/");
+    await settle();
+    assert.equal(remote.asked.length, 2);
+    time.now += 15 * 60 * 1000 + 1;
+    service.state("https://a.com/");
+    await settle();
+    assert.equal(remote.asked.length, 3);
+  });
+
   it("keeps one state and one fetch per cache key, whatever fragment or tracking parameter the URL holds", async () => {
     const { remote, service } = await setup();
     const changed: (string | undefined)[] = [];
