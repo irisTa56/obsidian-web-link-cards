@@ -26,6 +26,8 @@ A probe build was run on 2026-12-15 that offered the choices in either of two wa
 - On the iPad and the iPhone, the clipboard can hand the paste the URL twice, as text and as a URI differing by a trailing slash, as `https://obsidian.md` and `https://obsidian.md/`; where the paste was left to Obsidian, it inserted `[https://obsidian.md](https://obsidian.md/)`, so the armed `EditorSuggest` met a line that no longer held the bare URL.
 - On the iPad, the armed `EditorSuggest` reopened about twenty times within a third of a second after one paste.
 
+With every community plugin turned off on the iPad, a URL copied from Safari's address bar and pasted on an empty line still became a Markdown link (checked 2026-12-16), so the link is written by Obsidian's own paste, as forum threads also report of the iOS app ([one](https://forum.obsidian.md/t/in-catalyst-version-1-12-3-states-copy-paste-no-longer-broken-but-it-still-pastes-as-md-links/111588), [another](https://forum.obsidian.md/t/ios-difficulty-creating-external-links/76217), checked 2026-12-16).
+
 ## Decision
 
 The plugin takes the paste of a URL it will offer to turn into a titled link, inserts the URL as written, and shows Obsidian's `Menu` with the choices at the cursor, placed by the coordinates `editor.cm` gives.
@@ -36,6 +38,10 @@ Dismissing the menu leaves the URL as pasted, where Obsidian's own paste on the 
 
 - **An `EditorSuggest` armed by the paste handler**: it leaves the insertion to Obsidian, which on the iPad and the iPhone can write a Markdown link in place of the URL, and on the iPad it reopened about twenty times within a third of a second after one paste.
 - **A popup built by the plugin**: it would still take its position from `editor.cm`, and would add its own keys, taps and looks, where Obsidian's `Menu` already handles them and matches the editor menu the plugin uses for its other items ([0005](0005-toggle-from-the-editor-menu.md)).
+- **A `Menu` at the cursor shown after Obsidian's own insertion, leaving the paste untaken**: it would keep another plugin's handling of the paste and Obsidian's own result on dismissal, but on the judgment, not checked on a device, that it costs more than it keeps:
+  - Obsidian reports no event once its insertion lands, so the plugin would have to watch the editor's changes or wait to find it;
+  - on the iPad and the iPhone the line would hold either the URL or Obsidian's Markdown link, whose name and URL can differ, so both would have to be read;
+  - dismissing the menu would leave Obsidian's Markdown link where it wrote one, not the URL that was pasted.
 
 ## Consequences
 
