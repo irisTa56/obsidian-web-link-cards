@@ -136,6 +136,32 @@ describe("CardService", () => {
     service.state("https://a.com/");
     await settle();
     assert.equal(remote.asked.length, 2);
+    await remote.answer("https://a.com/", page("A"));
+    service.state("https://a.com/");
+    await settle();
+    assert.equal(remote.asked.length, 2, "fetched once online, so fresh for seven days");
+  });
+
+  it("keeps one state and one fetch per cache key, whatever fragment or tracking parameter the URL holds", async () => {
+    const { remote, service } = await setup();
+    const changed: (string | undefined)[] = [];
+    service.subscribe((key) => changed.push(key));
+    service.state("https://a.com/p?utm_source=x#top");
+    await settle();
+    service.state("https://a.com/p#other");
+    assert.deepEqual(remote.asked, ["https://a.com/p?utm_source=x#top"]);
+    await remote.answer("https://a.com/p?utm_source=x#top", page("P"));
+    assert.deepEqual(service.state("https://a.com/p?utm_source=x#top"), {
+      status: "ready",
+      fetched: page("P"),
+    });
+    assert.deepEqual(service.state("https://a.com/p#other"), {
+      status: "ready",
+      fetched: page("P"),
+    });
+    await settle();
+    assert.equal(remote.asked.length, 1);
+    assert.deepEqual(changed, ["https://a.com/p"]);
   });
 
   it("asks listeners to redraw every card, fetching only what a redrawn card finds due", async () => {
