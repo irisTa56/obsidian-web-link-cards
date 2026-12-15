@@ -44,7 +44,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Both show the URL as written, not only its host, cut at its end to fit one line.
   - Marked lines default to the full form, and the chosen folders to the list form.
   - A marked line takes the marked lines' form wherever it is, in a chosen folder too.
-- **R004**: The card's title is the link's name as Markdown reads it, with its escapes resolved, any markup in it shown as plain text and an image in it counting as no text, as Obsidian's rendered link holds none, the same in both views; where that is empty, the card has no title ([0008](../decisions/0008-card-only-titled-links.md)).
+- **R004**: The card's title is the text of the link as Obsidian's Reading view renders it, the same in both views; where that is empty, the card has no title ([0008](../decisions/0008-card-only-titled-links.md), [0010](../decisions/0010-title-from-obsidian-rendering.md)).
 - **R005**: A click or a tap on a card opens the link in the system's default browser, except on two controls: in Live Preview, the card's corner button, a small translucent square holding a code icon, which puts the cursor on the card's line and so shows its Markdown, and, on a card whose fetch failed, its broken-link icon, which shows the reason as R011 says ([0006](../decisions/0006-draw-cards-through-decorations.md)).
   - A click that ends selecting the card's text opens nothing, so the text can be copied.
   - On the Mac, a right-click on any card opens no menu, since the editor menu it opens on a card in Live Preview acts on the cursor's line rather than the card's, and a card is handled alike wherever it is drawn; the card's line is reached through its corner button.
@@ -125,6 +125,11 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - On the Mac, it was also given one in a hover preview. Source: a probe build run on 2026-12-13.
   - In an embedded note and a hover preview, the path it is given (`sourcePath`) is that of the embedded or previewed note. Source: a probe build run on the Mac, 2026-12-13.
   - Risk: a context where Obsidian gives no section shows its marked lines as plain links, noticed in that context on either device.
+- **A010**: `MarkdownRenderer.render`, given `[name](URL)`, puts in the element a link whose text is that of the link Reading view renders, which a post-processor in Reading view reads as it stays: by the time the call returns for a name with no math, and once MathJax has loaded for one with math. Source: calls and a post-processor run on the Mac, and Obsidian 1.15.1's math post-processor read, 2026-12-15 ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
+  - Risk: a card titled otherwise than Reading view's link, such as with the TeX of a math name as written where it was read before MathJax had loaded, noticed on either device.
+- **A011**: The `lezer` entry of `@mnaoumov/obsidian-markdown-parser` reads which lines are link-only as Live Preview shows them, outside the constructs where its tree and Obsidian's editor differ, which the library lists. Source: the branch's line tests run with it in a scratch build, 2026-12-15; [the library's comparison with the editor](https://github.com/mnaoumov/obsidian-markdown-parser/blob/6cf0f7a/docs/syntax.md#measured-against-the-live-editor), measured on desktop, checked 2026-12-15.
+  - Where they differ, a card can show in Live Preview on a line it shows as code, comment or math, or not show on a line it shows as a link, as with a `%%` or `$$` left open past a blank line and with a line after an HTML tag (the library's tokenizer of the editor's classes, 2026-12-15).
+  - Risk: a card where Live Preview shows no link, or none where it shows a marked link, in those constructs or after an Obsidian release changes its syntax; and a section with inline math across lines, which Live Preview leaves as text and Reading view renders as math (both views on the Mac, 2026-12-15), shows its cards in Live Preview and none in Reading view, where the pairing fails; noticed on either device.
 
 ## Decisions
 
@@ -135,16 +140,18 @@ The user turns a line into a card and back from the editor, and a measurement ov
 - [0006. Live Preview draws the lines of the note being edited as CodeMirror decorations, with a button that returns a card to its Markdown](../decisions/0006-draw-cards-through-decorations.md)
 - [0007. A card's content is fetched from the linked page itself, and a card is drawn whatever the fetch returns](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md), which supersedes 0003
 - [0009. No external favicon service is offered](../decisions/0009-no-external-favicon-service.md)
+- [0010. A card's title is the text Obsidian renders for the link](../decisions/0010-title-from-obsidian-rendering.md), which settles whose reading of the name 0008's title is
 - Two card forms, full for marked lines and list for the chosen folders, rather than one, because a marked link is one chosen to come back to, where the description and image help, and a folder of bookmarks is a list where a short card keeps many in view (a preference).
 - A marked line takes the marked lines' form in a chosen folder too, rather than the folder's, so the marker means the same wherever it is.
 - The whole page is read, rather than capping the size or asking for a byte range:
   - `requestUrl` cannot stop a download partway ([`RequestUrlParam`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L7893));
   - a page whose fetches succeed is read once per device, and again at most weekly, and drawn from the cache in between (a link that keeps failing is read again as A004's risk says);
   - a request for the first 64 KB was answered with the whole page by YouTube and Qiita (requests with curl, run 2026-12-12).
-- Which lines are link-only is decided by parsing the note with a bundled `@lezer/markdown`, the same way in both views, rather than from Obsidian's editor syntax tree or its metadata cache:
+- Which lines are link-only is decided by parsing the note with a bundled `@lezer/markdown` that reads Obsidian's syntax, the same way in both views, rather than from Obsidian's editor syntax tree or its metadata cache:
   - the editor's tree holds per-line token classes with no paragraph or list nodes, and the metadata cache's sections arrive about a second after an edit (probe builds run on the Mac, 2026-12-13);
   - [Links with Icons](https://github.com/radegast546/links-with-icons/blob/2a7af12/main.ts#L346-L347) parses the note itself for the same reason (checked 2026-12-13).
-  - The frontmatter, `%%` comments and `$$` math, which the parser does not know, are found by the plugin itself.
+  - Obsidian's syntax, such as the frontmatter, `%%` comments and `$$` math, is read by the `@lezer/markdown` extensions of `@mnaoumov/obsidian-markdown-parser` (A011), rather than by code of the plugin's own, which would copy each of Obsidian's rules.
+    - Obsidian offers no public way to read a note as Live Preview does: the metadata cache lags as above, and the editor's syntax tree is internal; so where [0010](../decisions/0010-title-from-obsidian-rendering.md) takes the title from Obsidian's own renderer, the lines are read by a copy of Obsidian's syntax.
 - List items stay out of this phase rather than in, because a list item is drawn by Obsidian with its bullet, so a card there has to replace only the link's range, a second way of drawing beside the line-only one.
 - TypeScript bundled by esbuild into `main.js`, rather than hand-written JavaScript with no build, because Obsidian loads a single file and the plugin spans several parts (line parsing, fetching, the cache, two renderers) that are tested apart, and because the lint's rules that read types, such as the check against APIs newer than `minAppVersion`, need TypeScript.
 - ESLint lints with the `recommended` config of Obsidian's `eslint-plugin-obsidianmd`, as [Obsidian's sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin/blob/9bb372b/eslint.config.mts) does (checked 2026-12-12), and Biome only formats, rather than Biome linting beside ESLint, because one linter running Obsidian's own config needs no list of which of its rules to keep.
@@ -161,6 +168,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 - **obsidian**: the API's type definitions, from npm; Obsidian supplies the module at run time.
 - **@codemirror/view and @codemirror/state**: the editor's modules, installed as the obsidian package's peers at the versions it pins; Obsidian supplies them at run time.
+- **@mnaoumov/obsidian-markdown-parser**: its `lezer` entry, Obsidian's syntax as extensions of `@lezer/markdown` (A011); bundled into `main.js`.
 - **@lezer/markdown**: parses the note to decide which lines are link-only; bundled into `main.js` with the `@lezer/*` packages it depends on, rather than taking Obsidian's copy, so its version is the one the tests ran against, since the trees it makes are never handed to the editor.
 - **esbuild**: bundles `src/` into `main.js`.
 - **typescript**: type-checks `src/` with `tsc`, held below 6.1 because typescript-eslint supports no later release (its peer range `>=4.8.4 <6.1.0`, read 2026-12-12).
@@ -172,7 +180,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
 
 ## Done when
 
-- **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009.
+- **A marked line shows as a card on the iPad and the Mac, and the lines the plugin leaves alone look as they do without it** — verifies R001, R003, R004, R011, R014, A005, A009, A010, A011.
   - In Live Preview and Reading view, the test note's marked `[name](URL)` shows as a full card titled with its name, and so does a marked line directly followed by a line of text, while a marked link whose name is empty or only an image shows as a full card with no title and its URL.
   - A marked link to a page whose description holds HTML shows that description as written, as text, in the full form.
   - Each of these lines of the same note shows as without the plugin:
@@ -189,9 +197,9 @@ The user turns a line into a card and back from the editor, and a measurement ov
     - an `![](URL)` embed.
   - A note that embeds the test note shows its marked lines as cards too, in Live Preview and Reading view, and a tap on an embedded card opens the link, and both notes' text is unchanged after their cards draw.
   - A marked link to a host that does not resolve shows as a full card with its name, its URL, a broken-link icon that shows the reason when tapped, without opening the link, and no description or image.
-  - A marked link whose name holds markup or an escape shows the same plain-text title in both views.
+  - A marked link whose name holds markup, an escape, an entity, Obsidian's highlight or math, a tag or a footnote is titled in both views with the text of the link Reading view renders for it, the one with math also when the note is the first opened after Obsidian starts.
   - Source mode shows the note as written.
-  - Check: unit tests over R001's line rules, Reading-view pairing and R004's title; the test note is opened on each device and compared with the list above.
+  - Check: unit tests over R001's line rules and Reading-view pairing; the test note is opened on each device and compared with the list above.
 - **Every titled link-only line in a chosen folder shows as a card, in the forms the settings give** — verifies R002, R003, R006, R010, A007, A009.
   - A note outside the chosen folders that embeds a note inside one shows the embedded note's titled link-only lines as cards, and a note inside one that embeds a note outside them does not.
   - With a folder of bookmarks chosen, its unmarked titled link-only lines show as list cards, each with the page's icon or the generic one, and a marked line there as a full card, in Live Preview and Reading view, including where the link-only lines follow one another with no blank line between them, a bare URL line among them, with the strict line breaks setting off and on.
@@ -210,7 +218,7 @@ The user turns a line into a card and back from the editor, and a measurement ov
   - Adding and removing the marker change only the marker.
   - Fetching again a link that failed while the device was offline draws its card, and fetching again, while offline, a link that has a cached card shows the failure's notice.
   - On the Mac, a right-click on a card, an embedded one included, while the cursor sits on another link-only line opens no menu, and neither does one on a card in Reading view.
-  - Check: unit tests over R007's rewriting of lines and its check of the line to be written; each item is used once on each device, reaching a card's line through its button, and the line's text is compared before and after.
+  - Check: unit tests over R007's rewriting of lines and its check that the line to be written is one titled link-only line to the same URL; each item is used once on each device, reaching a card's line through its button, and the line's text is compared before and after.
 - **Fetching reaches only the hosts [0007](../decisions/0007-draw-a-card-whatever-the-fetch-returns.md) names, fetches no body for a link whose `HEAD` succeeds with a type that is not HTML, and gives up after 10 seconds** — verifies R006, R008, A003, A004.
   - Check: unit tests over the fetcher, given a fake `requestUrl`, for R008's requests, limit, schemes and reading of the page, so that an image or icon URL of another scheme such as `file:` is not loaded, and R006's resolution of relative URLs.
   - Check: on the iPad, a marked link to a site's `http://` address that redirects to `https://` shows the card of the page it lands on.
