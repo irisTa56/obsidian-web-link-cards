@@ -63,19 +63,72 @@ export function readNote(source: string): Note {
 }
 
 function webLinksOf(source: string, top: SyntaxNode, lineStarts: number[]): WebLink[] {
+  const definitions = definitionsOf(source, top);
   const links: WebLink[] = [];
   top.cursor().iterate((node) => {
-    if (node.name === "Image") return false;
+    // A definition renders no anchor; the links that use it do.
+    if (node.name === "Image" || node.name === "LinkReference") return false;
     if (!KINDS[node.name]) return undefined;
     const urlNode = urlNodeOf(source, node.node);
-    if (urlNode) {
-      const url = urlOf(source, urlNode);
-      if (url !== undefined && isWebUrl(url))
-        links.push({ line: lineAt(lineStarts, node.from), url });
-    }
+    const url = urlNode ? urlOf(source, urlNode) : referencedUrl(source, node.node, definitions);
+    if (url !== undefined && isWebUrl(url))
+      links.push({ line: lineAt(lineStarts, node.from), url });
     return false;
   });
   return links;
+}
+
+/**
+ * The note's link reference definitions, `[label]: URL`, by their normalized
+ * label; where two share a label, the first counts, as CommonMark reads them.
+ * A definition whose URL the plugin cannot read is kept as undefined, so a
+ * later one does not take its place.
+ */
+function definitionsOf(source: string, top: SyntaxNode): Map<string, string | undefined> {
+  const definitions = new Map<string, string | undefined>();
+  top.cursor().iterate((node) => {
+    if (node.name !== "LinkReference") return undefined;
+    const label = node.node.getChild("LinkLabel");
+    const urlNode = node.node.getChild("URL");
+    if (label && urlNode) {
+      const key = normalizeLabel(source.slice(label.from + 1, label.to - 1));
+      if (!definitions.has(key)) definitions.set(key, urlOf(source, urlNode));
+    }
+    return false;
+  });
+  return definitions;
+}
+
+/**
+ * The URL a reference link, `[name][label]`, `[name][]` or `[name]`, takes from
+ * its definition; undefined where it is an inline link or no definition matches,
+ * as such a link renders no anchor.
+ */
+function referencedUrl(
+  source: string,
+  link: SyntaxNode,
+  definitions: Map<string, string | undefined>,
+): string | undefined {
+  if (link.name !== "Link") return undefined;
+  for (let child = link.firstChild; child; child = child.nextSibling) {
+    if (child.name === "LinkMark" && source[child.from] === "(") return undefined;
+  }
+  const label = link.getChild("LinkLabel");
+  const name = nameRange(source, link);
+  const text =
+    label && label.to - label.from > 2
+      ? source.slice(label.from + 1, label.to - 1)
+      : name && source.slice(name.from, name.to);
+  return text === undefined ? undefined : definitions.get(normalizeLabel(text));
+}
+
+/** A label as CommonMark matches it: trimmed, whitespace runs collapsed, case folded. */
+function normalizeLabel(label: string): string {
+  return label
+    .trim()
+    .replace(/[ \t\r\n]+/g, " ")
+    .toLowerCase()
+    .toUpperCase();
 }
 
 /**
@@ -99,7 +152,8 @@ function urlNodeOf(source: string, link: SyntaxNode): SyntaxNode | null {
  */
 function urlOf(source: string, urlNode: SyntaxNode): string | undefined {
   const written = source.slice(urlNode.from, urlNode.to);
-  if (urlNode.parent?.name !== "Link") return written;
+  const parent = urlNode.parent?.name;
+  if (parent !== "Link" && parent !== "LinkReference") return written;
   let known = true;
   // One pass, so an escaped `&` starts no entity.
   const url = written
@@ -178,7 +232,7 @@ function readLine(
 /** Whether the URL is one the plugin draws: an `http` or `https` URL that parses. */
 export function isWebUrl(url: string): boolean {
   if (!/^https?:\/\//i.test(url)) return false;
-  // Not `URL.canParse`, which the WebView of iOS before 17 lacks.
+  // Not `URL.canParse`, which older WebViews that Obsidian mobile runs on lack.
   try {
     new URL(url);
     return true;
@@ -210,14 +264,14 @@ function endOfLine(source: string, starts: number[], line: number): number {
   return next === undefined ? source.length : next - 1;
 }
 
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: "\u00a0",
-};
+const ENTITIES = new Map([
+  ["amp", "&"],
+  ["lt", "<"],
+  ["gt", ">"],
+  ["quot", '"'],
+  ["apos", "'"],
+  ["nbsp", "\u00a0"],
+]);
 
 function nameRange(source: string, link: SyntaxNode): { from: number; to: number } | undefined {
   const open = link.firstChild;
@@ -237,5 +291,5 @@ function decodeEntity(entity: string): string | undefined {
     const valid = point > 0 && point <= 0x10ffff && (point < 0xd800 || point > 0xdfff);
     return valid ? String.fromCodePoint(point) : "\ufffd";
   }
-  return ENTITIES[body];
+  return ENTITIES.get(body);
 }

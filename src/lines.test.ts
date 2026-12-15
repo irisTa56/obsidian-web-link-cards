@@ -209,7 +209,6 @@ describe("findLinkLines", () => {
     );
   });
 
-  // Passes before the fix as well; it guards the autolink against over-unescaping.
   it("keeps the text of an autolink literally, as CommonMark resolves no escapes or entities in it", () => {
     const urls = ["https://x.com/a\\_b?x=1", "https://x.com/a?x=1&amp;y=2"];
     for (const url of urls) {
@@ -256,6 +255,14 @@ describe("named HTML entities the plugin does not know", () => {
     );
   });
 
+  it("reads no link for a name that is a property of Object.prototype", () => {
+    for (const name of ["constructor", "toString", "hasOwnProperty"]) {
+      const source = `[a](https://x.com/?q=&${name};) <!-- card -->`;
+      assert.deepEqual(findLinkLines(source), [], `link line for &${name};`);
+      assert.deepEqual(readNote(source).webLinks, [], `web link for &${name};`);
+    }
+  });
+
   it("still decodes the known entities in a URL", () => {
     const lines = findLinkLines("[A &amp; B](https://x.com/?a=1&amp;b=2) <!-- card -->");
     assert.equal(lines[0]?.url, "https://x.com/?a=1&b=2");
@@ -270,7 +277,7 @@ describe("readNote with an image beside a card line", () => {
   });
 });
 
-describe("hiddenLines through findLinkLines", () => {
+describe("the frontmatter, `%%` comments and `$$` math through findLinkLines", () => {
   const card = "[b](https://y.com) <!-- card -->";
   const urls = (source: string) => findLinkLines(source).map(({ url }) => url);
 
@@ -348,5 +355,50 @@ describe("Obsidian's whitespace beside a link", () => {
     ]) {
       assert.deepEqual(findLinkLines(line), [], JSON.stringify(line));
     }
+  });
+});
+
+describe("reference-style links", () => {
+  const urls = (source: string) => readNote(source).webLinks.map(({ url }) => url);
+
+  it("counts a definition as no web link", () => {
+    assert.deepEqual(urls("[r]: https://b.com"), []);
+  });
+
+  it("counts a usage, full, collapsed or shortcut, with its definition's URL", () => {
+    const definition = "\n\n[r]: https://b.com";
+    const twice = ["https://b.com", "https://b.com"];
+    assert.deepEqual(urls(`see [ref][r] and [ref][r]${definition}`), twice);
+    assert.deepEqual(urls(`see [r][] and [r][]${definition}`), twice);
+    assert.deepEqual(urls(`see [r] and [r]${definition}`), twice);
+  });
+
+  it("matches a label case-insensitively with whitespace runs collapsed", () => {
+    assert.deepEqual(urls("see [x][Foo   Bar] and [FOO BAR][]\n\n[foo bar]: https://b.com"), [
+      "https://b.com",
+      "https://b.com",
+    ]);
+  });
+
+  it("counts a usage before its definition, on the usage's line", () => {
+    assert.deepEqual(readNote("a\nsee [x][r]\n\n[r]: https://b.com").webLinks, [
+      { line: 1, url: "https://b.com" },
+    ]);
+  });
+
+  it("holds the links that render, in source order", () => {
+    const source = [
+      "[r]: https://b.com",
+      "[A](https://a.com) <!-- card -->",
+      "",
+      "see [r] and [x][s] and [none]",
+      "",
+      "[s]: https://c.com",
+    ].join("\n");
+    assert.deepEqual(urls(source), ["https://a.com", "https://b.com", "https://c.com"]);
+  });
+
+  it("counts no usage whose label has no definition", () => {
+    assert.deepEqual(urls("see [x] and [x][y]\n\n[r]: https://b.com"), []);
   });
 });

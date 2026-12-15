@@ -192,3 +192,48 @@ describe("renderedLinks", () => {
     );
   });
 });
+
+describe("pairSection with reference-style links", () => {
+  it("pairs a card line beside a usage whose definition lies outside the section", () => {
+    const note = [
+      "[A](https://a.com) <!-- card -->",
+      "see [ref][r]",
+      "",
+      "[r]: https://b.com",
+    ].join("\n");
+    const cards = pairSection(note, "n.md", settings, { lineStart: 0, lineEnd: 1 }, [
+      "https://a.com/",
+      "https://b.com/",
+    ]);
+    assert.deepEqual(
+      cards.map((card) => card?.url),
+      ["https://a.com", undefined],
+    );
+  });
+
+  it("counts the definition inside the section as none and the usage as its URL", () => {
+    // A definition cannot interrupt a paragraph, so a blank line comes before it.
+    const note = ["see [r]", "[A](https://a.com) <!-- card -->", "", "[r]: https://b.com"].join(
+      "\n",
+    );
+    const cards = pairSection(note, "n.md", settings, { lineStart: 0, lineEnd: 3 }, [
+      "https://b.com/",
+      "https://a.com/",
+    ]);
+    assert.deepEqual(
+      cards.map((card) => card?.url),
+      [undefined, "https://a.com"],
+    );
+  });
+
+  it("pairs a section holding a definition, which renders no anchor", () => {
+    const note = ["[r]: https://b.com", "", "[A](https://a.com) <!-- card -->"].join("\n");
+    const cards = pairSection(note, "n.md", settings, { lineStart: 0, lineEnd: 2 }, [
+      "https://a.com/",
+    ]);
+    assert.deepEqual(
+      cards.map((card) => card?.url),
+      ["https://a.com"],
+    );
+  });
+});
