@@ -92,6 +92,19 @@ describe("fetchCard", () => {
     }
   });
 
+  it("takes og:description over the meta description where both are given", async () => {
+    const card = await fetchPage(`<head><meta name="description" content="Meta">
+      <meta property="og:description" content="Open Graph"></head>`);
+    assert.equal(card.kind === "page" && card.description, "Open Graph");
+  });
+
+  it("trims the title, and gives none where the title is blank", async () => {
+    const trimmed = await fetchPage("<head><title>\n  Foo\n</title></head>");
+    assert.equal(trimmed.kind === "page" && trimmed.title, "Foo");
+    const blank = await fetchPage("<head><title> </title></head>");
+    assert.ok(blank.kind === "page" && !("title" in blank));
+  });
+
   it("reads Open Graph tags from the body of a page that closes its head early", async () => {
     const card = await fetchPage(`<html><head><title>YouTube</title></head>
       <body><title>Video - YouTube</title>
@@ -196,6 +209,7 @@ describe("fetchCard", () => {
       ]);
     const cases: [string, Uint8Array][] = [
       ["text/html; charset=Shift_JIS", page("", sjis)],
+      ["text/html; charset=Shift_JIS", page('<meta charset="utf-8">', sjis)],
       ["text/html", page('<meta charset="shift_jis">', sjis)],
       [
         "text/html",
