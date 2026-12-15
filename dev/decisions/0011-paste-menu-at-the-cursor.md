@@ -43,3 +43,4 @@ Dismissing the menu leaves the URL as pasted, where Obsidian's own paste on the 
 - **Risks**:
   - `editor.cm` is not part of Obsidian's published API, so a release can drop or change it; this shows as the menu opening at the fixed place rather than at the cursor.
   - Taking the paste means the plugin, not Obsidian, writes what was pasted on such a line; a paste handling of Obsidian's own that a later release adds there, such as a different way of writing a URL, does not apply to it.
+  - Another plugin that acts on a paste leaves alone a paste already taken, as Obsidian asks of it, so where it runs after this one, its handling of a URL pasted on such a line stops; this shows as that plugin doing nothing there, as [Auto Link Title](https://github.com/zolrath/obsidian-auto-link-title/blob/6b9da36/main.ts#L160) would, which returns on a taken paste (checked 2026-12-16).
