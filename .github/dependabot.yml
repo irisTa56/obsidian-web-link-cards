@@ -7,6 +7,12 @@ updates:
     # Version updates move only what the manifest names unless told otherwise.
     allow:
       - dependency-type: "all"
+    # These stay at the exact versions obsidian names as its peers, so they
+    # move by hand together with obsidian; a bump of either alone fails to
+    # install.
+    ignore:
+      - dependency-name: "@codemirror/state"
+      - dependency-name: "@codemirror/view"
     # One pull request for a week's minor and patch updates. Each major comes
     # in a pull request of its own, so one that cannot land yet, such as a
     # TypeScript major beyond typescript-eslint's peer range, holds back only

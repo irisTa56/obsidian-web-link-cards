@@ -129,3 +129,8 @@
 .is-mobile .wlc-edit {
   opacity: 0.6;
 }
+
+/* Spaces the cards apart, as padding since a block widget in the editor must have no vertical margin. */
+.wlc-holder {
+  padding: var(--size-4-1) 0;
+}

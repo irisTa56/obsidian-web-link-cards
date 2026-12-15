@@ -1,0 +1,174 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { EditorState, StateEffect, StateField } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { JSDOM } from "jsdom";
+import { type CardSettings, DEFAULT_SETTINGS } from "./cards.ts";
+import { livePreviewCards } from "./live-preview.ts";
+import { CardService } from "./service.ts";
+
+// CodeMirror's view reads the browser's globals when an editor is built.
+const { window } = new JSDOM("", { pretendToBeVisual: true });
+for (const name of [
+  "window",
+  "document",
+  "Node",
+  "HTMLElement",
+  "MutationObserver",
+  "getComputedStyle",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+] as const) {
+  Object.defineProperty(globalThis, name, { value: window[name], configurable: true });
+}
+window.document.createRange = () =>
+  ({
+    setStart() {},
+    setEnd() {},
+    getClientRects: () => [],
+    getBoundingClientRect: () => window.document.body.getBoundingClientRect(),
+  }) as unknown as Range;
+
+const note = [
+  "Intro",
+  "",
+  "[A](https://a.com/) <!-- card -->",
+  "",
+  "[B](https://b.com/) <!-- card -->",
+  "",
+  "[C](https://c.com/)",
+].join("\n");
+
+/** Stands in for Obsidian's editor mode, which a transaction can switch. */
+const setLivePreview = StateEffect.define<boolean>();
+const livePreviewMode = StateField.define<boolean>({
+  create: () => true,
+  update: (value, transaction) =>
+    transaction.effects.find((effect) => effect.is(setLivePreview))?.value ?? value,
+});
+
+function setup() {
+  const service = new CardService({
+    cache: undefined,
+    fetch: () => new Promise(() => {}),
+    now: () => 0,
+    online: () => true,
+    concurrency: 4,
+  });
+  const read: string[] = [];
+  const state = service.state.bind(service);
+  service.state = (url) => {
+    read.push(url);
+    return state(url);
+  };
+  let listeners = 0;
+  const subscribe = service.subscribe.bind(service);
+  service.subscribe = (listener) => {
+    listeners++;
+    const stop = subscribe(listener);
+    return () => {
+      listeners--;
+      stop();
+    };
+  };
+  let settings: CardSettings = DEFAULT_SETTINGS;
+  let path = "Notes/a.md";
+  const settingsListeners = new Set<() => void>();
+  const renameListeners = new Set<(path: string, oldPath: string) => void>();
+  const extension = livePreviewCards({
+    settings: () => settings,
+    service,
+    ui: { setIcon() {}, notice() {}, open() {} },
+    renderTitle: async () => "Title",
+    onSettingsChange: (listener) => {
+      settingsListeners.add(listener);
+      return () => settingsListeners.delete(listener);
+    },
+    onRename: (listener) => {
+      renameListeners.add(listener);
+      return () => renameListeners.delete(listener);
+    },
+    pathOf: () => path,
+    isLivePreview: (state) => state.field(livePreviewMode, false) ?? false,
+  });
+  const create = () => EditorState.create({ doc: note, extensions: [livePreviewMode, extension] });
+  return {
+    service,
+    read,
+    listeners: () => listeners,
+    create,
+    open: () => new EditorView({ state: create(), parent: window.document.body }),
+    changeSettings: (next: CardSettings) => {
+      settings = next;
+      for (const listener of settingsListeners) listener();
+    },
+    move: (next: string) => {
+      const old = path;
+      path = next;
+      for (const listener of renameListeners) listener(next, old);
+    },
+  };
+}
+
+describe("livePreviewCards", () => {
+  it("reads no link's state until a card is drawn", () => {
+    const { read, create } = setup();
+    create();
+    assert.deepEqual(read, []);
+  });
+
+  it("follows the state of each drawn card's link, and stops for a card no longer drawn", () => {
+    const { read, listeners, create } = setup();
+    const view = new EditorView({ state: create(), parent: window.document.body });
+    assert.deepEqual([...new Set(read)].sort(), ["https://a.com/", "https://b.com/"]);
+    assert.equal(listeners(), 2);
+    // The cursor on a card's line shows its Markdown in place of the card.
+    view.dispatch({ selection: { anchor: note.indexOf("[A]") + 1 } });
+    assert.equal(listeners(), 1);
+    view.dispatch({ selection: { anchor: 0 } });
+    assert.equal(listeners(), 2);
+    view.destroy();
+    assert.equal(listeners(), 0);
+  });
+
+  it("draws each card again in the form new settings give it", () => {
+    const { open, changeSettings } = setup();
+    const view = open();
+    assert.equal(view.dom.querySelectorAll(".wlc-full").length, 2);
+    changeSettings({ ...DEFAULT_SETTINGS, markedForm: "list" });
+    assert.equal(view.dom.querySelectorAll(".wlc-full").length, 0);
+    assert.equal(view.dom.querySelectorAll(".wlc-list").length, 2);
+    view.destroy();
+  });
+
+  it("makes cards of the unmarked lines once the note moves into a chosen folder", () => {
+    const { open, changeSettings, move } = setup();
+    const view = open();
+    changeSettings({ ...DEFAULT_SETTINGS, folders: ["Cards"] });
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    move("Cards/a.md");
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 3);
+    view.destroy();
+  });
+
+  it("draws cards only in Live Preview", () => {
+    const { open } = setup();
+    const view = open();
+    view.dispatch({ effects: setLivePreview.of(false) });
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 0);
+    view.dispatch({ effects: setLivePreview.of(true) });
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    view.destroy();
+  });
+
+  it("shows a line's Markdown while the cursor is at either end of it", () => {
+    const { open } = setup();
+    const view = open();
+    const line = view.state.doc.line(3);
+    for (const at of [line.from, line.to]) {
+      view.dispatch({ selection: { anchor: at } });
+      assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1, `cursor at ${at}`);
+    }
+    view.destroy();
+  });
+});

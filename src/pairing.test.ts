@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { JSDOM } from "jsdom";
-import { pairSection, renderedLinks } from "./pairing.ts";
+import { pairSection, renderedLinks, replaceLinkLine } from "./pairing.ts";
 
 const settings = { folders: [], markedForm: "full", folderForm: "list" } as const;
 
@@ -235,5 +235,50 @@ describe("pairSection with reference-style links", () => {
       cards.map((card) => card?.url),
       ["https://a.com"],
     );
+  });
+});
+
+describe("replaceLinkLine", () => {
+  const paragraph = (inner: string) => {
+    const document = new JSDOM(`<body><p>${inner}</p></body>`).window.document;
+    const p = document.querySelector("p") as HTMLElement;
+    const anchor = p.querySelector("a") as HTMLAnchorElement;
+    const holder = document.createElement("div");
+    holder.className = "card";
+    return { p, anchor, holder };
+  };
+
+  it("drops the br after the marker comment and keeps the next line's text", () => {
+    const { p, anchor, holder } = paragraph(
+      '<a href="https://github.com">GitHub</a> <!-- card -->\n<br>A line of text directly after a marked line.',
+    );
+    replaceLinkLine(anchor, holder);
+    assert.equal(p.querySelector("br"), null);
+    assert.equal(p.querySelector("a"), null);
+    assert.ok(p.contains(holder));
+    assert.match(p.textContent ?? "", /A line of text directly after a marked line\./);
+  });
+
+  it("drops the br before the link and keeps the previous line's text", () => {
+    const { p, anchor, holder } = paragraph(
+      'text<br>\n<a href="https://github.com">GitHub</a> <!-- card -->',
+    );
+    replaceLinkLine(anchor, holder);
+    assert.equal(p.querySelector("br"), null);
+    assert.equal(p.querySelector("a"), null);
+    assert.ok(p.contains(holder));
+    assert.match(p.textContent ?? "", /text/);
+  });
+
+  it("drops the brs on both sides of a card line between two lines", () => {
+    const { p, anchor, holder } = paragraph(
+      'before<br>\n<a href="https://github.com">GitHub</a> <!-- card -->\n<br>after',
+    );
+    replaceLinkLine(anchor, holder);
+    assert.equal(p.querySelector("br"), null);
+    assert.equal(p.querySelector("a"), null);
+    assert.ok(p.contains(holder));
+    assert.match(p.textContent ?? "", /before/);
+    assert.match(p.textContent ?? "", /after/);
   });
 });
