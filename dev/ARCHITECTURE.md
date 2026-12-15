@@ -46,7 +46,7 @@ They are listed from the note's source to the views.
 
 ## Invariants
 
-- Which lines are cards is decided from the note's source alone, in both views: `lines.ts` finds the link-only lines, and `cards.ts` picks the cards among them by the marker and the settings; neither view reads Obsidian's editor syntax tree or metadata cache for it.
+- Which lines are cards is decided from the note's source and path, in both views: `lines.ts` finds the link-only lines in the source, and `cards.ts` picks the cards among them by the marker, the note's path and the settings; neither view reads Obsidian's editor syntax tree or metadata cache for it.
 - The plugin never adds, moves or removes a node in the editor's lines; Live Preview draws cards only through decorations [0006].
 - A card's title is the text of the link Obsidian renders, taken from Reading view's link or from `MarkdownRenderer.render`, never from a reading of the plugin's own [0010].
 - What a page gives is drawn as text, never as HTML or Markdown, and a card loads an image or icon URL only where it is `http`, `https` or a `data:` image.
@@ -73,10 +73,15 @@ The behavior below rests, at least in part, on Obsidian's runtime, such as its l
 - A card's title is the text of the link Reading view renders, in both views, math included, also in the first note opened after Obsidian starts [0010].
 - In Reading view, a card line whose name holds a tag or a footnote, which Obsidian moves out of the link, shows the moved-out part as text after the card; Live Preview replaces the whole line, so that part does not show there.
 - A settings change redraws the cards on screen in their new form, or turns them back into links.
+- A long URL is cut at its end to fit one line, by the card's styles.
 - A note moved into or out of a chosen folder gains or loses its folder cards in both views and where it is embedded.
-- A note embedded in Live Preview is not rendered again on a settings change or a move, so there its existing cards follow, in their new form or back into links, but, as the code reads rather than as a device showed, a line that newly becomes a card shows only once the note is rendered again, and a card that turns back into a link between lines of text runs on with them on one line until then.
+- A note embedded in Live Preview is not rendered again on a settings change or a move, so there:
+  - its existing cards follow, in their new form or back into links;
+  - a line that newly becomes a card shows only once the note is rendered again, as the code reads;
+  - a card that turns back into a link between lines of text runs on with them on one line until then, as the code reads.
 - On the iPad and the iPhone, the editor menu opens through the command "Show context menu under cursor" and shows the plugin's items [0005].
-- The parser that decides link-only lines differs from Live Preview's own reading in a few constructs, such as a `%%` or `$$` left open past a blank line and a line after an HTML tag, so a card can show there on a line Live Preview shows as code, comment or math, or not show on one it shows as a link; and a link inside inline math spanning lines shows as a card in Live Preview and as Obsidian renders it in Reading view, where the pairing fails.
+- The parser that decides link-only lines differs from Live Preview's own reading in a few constructs, such as a `%%` or `$$` left open past a blank line and a line after an HTML tag, so a card can show there on a line Live Preview shows as code, comment or math, or not show on one it shows as a link.
+- A link inside inline math spanning lines shows as a card in Live Preview, and as Obsidian renders it in Reading view, where the pairing fails.
 - `requestUrl` follows a redirect, so a link to an `http://` address that redirects to `https://` shows the card of the page it lands on.
 - What is fetched survives Obsidian restarting; when the device comes back online, the cards on screen fetch again the links that failed while it was offline.
 
