@@ -20,7 +20,7 @@ The four plugins found that offer a choice after a paste take three routes (thei
 - [Link Embed](https://github.com/Seraphli/obsidian-link-embed/blob/9912832/src/suggest.ts#L99-L151) arms an `EditorSuggest` from the paste handler and leaves the insertion to Obsidian.
 - [Link or Card](https://github.com/yut0takagi/obsidian-link-or-card/blob/16d1dea/main.ts#L172-L221) and [Embed Link](https://github.com/exbob/obsidian-embed-link/blob/1120f31/src/paste/router.ts#L55-L64) take the paste, insert the URL, and show a `Menu`.
   - Link or Card places it at the coordinates the CodeMirror view gives for the cursor, and at a fixed place where it has none.
-  - Embed Link places it by an `Editor.coordsAtPos` the type definitions leave out, and at the middle of the window where that is missing ([`paste-menu.ts`](https://github.com/exbob/obsidian-embed-link/blob/1120f31/src/ui/paste-menu.ts#L20-L38)), saying an `EditorSuggest` is unreliable once the paste is taken.
+  - Embed Link places it by an `Editor.coordsAtPos` the type definitions leave out, and at a fixed place in the window where that is missing ([`paste-menu.ts`](https://github.com/exbob/obsidian-embed-link/blob/1120f31/src/ui/paste-menu.ts#L20-L38)), saying an `EditorSuggest` is unreliable once the paste is taken.
 - [Paste Link As](https://github.com/llighter/paste-link-as/blob/9ecddfa/main.js#L7) builds its own popup, saying an `EditorSuggest` is not sure to open right after a paste.
 
 A probe build was run on 2026-12-15 that offered the choices in either of two ways: an `EditorSuggest` armed by the paste handler, which left the insertion to Obsidian, or a `Menu` at the cursor, from `editor.cm`'s `coordsAtPos`, after taking the paste with `preventDefault` and inserting the URL itself:
