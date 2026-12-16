@@ -103,16 +103,17 @@
  * The image keeps a column of its own at the card's right, and lies out of the flow so the text
  * alone sets the card's height. It keeps its proportions at that height against the right edge,
  * running under the text where it is wider than the column, and fades in from its left edge.
+ * The card, not the column, is its containing block, so a host rule capping an image at 100% of
+ * its container's width leaves it whole; the selector outweighs such rules for the rest.
  */
 .wlc-image {
-  position: relative;
   flex: 0 0 auto;
   width: 120px;
   margin: calc(-1 * var(--size-4-2)) calc(-1 * var(--size-4-3)) calc(-1 * var(--size-4-2)) 0;
   pointer-events: none;
 }
 
-.wlc-image img {
+.wlc-card.wlc-full .wlc-image img {
   position: absolute;
   top: 0;
   right: 0;
