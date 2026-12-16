@@ -23,7 +23,7 @@ A probe build was run on 2026-12-15 that offered the choices in either of two wa
 - On the Mac, both opened right after the paste, took a click, and closed on Esc.
 - On the iPad and the iPhone, both opened and took a tap.
 - The `Menu` opened near the cursor on the Mac and the iPad, and on the iPhone as a sheet from the bottom of the screen, away from the coordinates given (as seen by the person running the probe, reported 2026-12-16).
-- On the Mac, Enter pressed while the `Menu` was open closed it without a pick, as Esc did, and a letter moved the focus to an item; neither reached the line (the probe's log and the person running it, 2026-12-16).
+- On the Mac, Enter pressed while the `Menu` was open closed it without a pick, as Esc did, and a letter moved the focus to an item, which an Enter after it picked; no key reached the line (the probe's log and the person running it, 2026-12-16).
 - On all three devices, the taken paste left the line holding the URL the plugin inserted and nothing of Obsidian's.
 - On the iPad and the iPhone, the clipboard can hand the paste the URL twice, as text and as a URI differing by a trailing slash, as `https://obsidian.md` and `https://obsidian.md/`; where the paste was left to Obsidian, it inserted `[https://obsidian.md](https://obsidian.md/)`, so the armed `EditorSuggest` met a line that no longer held the bare URL.
 - On the iPad, the armed `EditorSuggest` reopened about twenty times within a third of a second after one paste.
@@ -49,7 +49,7 @@ Dismissing the menu leaves the URL as pasted, where Obsidian's own paste on the 
 
 - **Dependencies added**: none.
 - **Risks**:
-  - While the menu is open, the first key typed after the paste goes to it, not to the line: Enter closes it without adding a line break, and a letter moves the focus to an item; this shows as that key missing from the line.
+  - While the menu is open, keys typed after the paste go to it, not to the line: Enter closes it without adding a line break, and a letter moves the focus to an item, which a following Enter picks; this shows as those keys missing from the line, and, after a letter and Enter, as the line rewritten as the item says and its title fetched.
   - `editor.cm` is not part of Obsidian's published API, so a release can drop or change it; this shows as the menu opening at the fixed place rather than at the cursor.
   - Taking the paste means the plugin, not Obsidian, writes what was pasted on such a line, so Obsidian's own handling of a paste, such as the Markdown link it writes on the iPad and the iPhone, or one a later release adds, does not apply to it.
   - Another plugin that acts on a paste leaves alone a paste already taken, as Obsidian asks of it, so where it runs after this one, its handling of a URL pasted on such a line stops; this shows as that plugin doing nothing there, as [Auto Link Title](https://github.com/zolrath/obsidian-auto-link-title/blob/6b9da36/main.ts#L160) would, which returns on a taken paste (checked 2026-12-16).
