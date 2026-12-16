@@ -23,18 +23,7 @@ export function addCardItems(menu: Menu, editor: Editor, path: string, context: 
   if (!line) return;
   const settings = context.settings();
   if (line.kind === "bare") {
-    menu.addItem((item) =>
-      item
-        .setTitle("Titled link")
-        .setIcon("link")
-        .onClick(() => writeTitledLink(editor, lineIndex, false, context)),
-    );
-    menu.addItem((item) =>
-      item
-        .setTitle("Titled link with the card marker")
-        .setIcon("square-dashed")
-        .onClick(() => writeTitledLink(editor, lineIndex, true, context)),
-    );
+    addTitledLinkItems(menu, editor, lineIndex, context);
     return;
   }
   menu.addItem((item) =>
@@ -66,6 +55,30 @@ export function addCardItems(menu: Menu, editor: Editor, path: string, context: 
         const text = editor.getLine(lineIndex);
         editor.setLine(lineIndex, line.marked ? removeMarker(text) : addMarker(text));
       }),
+  );
+}
+
+/**
+ * Adds the items that write the bare URL line as a titled link, with the card
+ * marker or without.
+ */
+export function addTitledLinkItems(
+  menu: Menu,
+  editor: Editor,
+  lineIndex: number,
+  context: MenuContext,
+): void {
+  menu.addItem((item) =>
+    item
+      .setTitle("Titled link")
+      .setIcon("link")
+      .onClick(() => writeTitledLink(editor, lineIndex, false, context)),
+  );
+  menu.addItem((item) =>
+    item
+      .setTitle("Titled link with the card marker")
+      .setIcon("square-dashed")
+      .onClick(() => writeTitledLink(editor, lineIndex, true, context)),
   );
 }
 
