@@ -5,7 +5,10 @@
 Web Link Cards draws a card in place of a line that holds only a titled web link, `[name](URL)`, where the line ends with the marker `<!-- card -->` or its note sits under a folder chosen in the settings [0012], [0002].
 Which lines are cards is decided from the note's Markdown source, the same way in both views: Live Preview replaces each such line of the note being edited with a CodeMirror block widget, and Reading view's Markdown post-processor replaces the link Obsidian rendered for it, in embedded notes and hover previews too.
 What a card shows is fetched from the linked page itself through `requestUrl` and cached per device in IndexedDB.
-The note changes only when the user picks an item of the editor menu, which writes a bare URL as a titled link, marked as a card or not, writes the page's title as a link's name, or adds or removes the marker, or pastes a URL on an empty line, where the plugin writes the URL in place of Obsidian's own paste and shows a menu of the editor menu's items for a bare URL [0011].
+The plugin changes the note only when the user does one of these:
+
+- picks an item of the editor menu, which writes a bare URL as a titled link, marked as a card or not, writes the page's title as a link's name, or adds or removes the marker;
+- pastes one URL on an empty line, which the plugin writes in place of Obsidian's own paste before it shows a menu of the editor menu's items for a bare URL [0011].
 
 ## Code map
 
