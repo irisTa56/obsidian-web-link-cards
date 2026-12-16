@@ -1,6 +1,6 @@
 # 0012. On a bare URL, the editor menu offers the titled link with or without the card marker, as the menu shown on a paste does
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-16
 
 ## Context
