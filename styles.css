@@ -13,8 +13,14 @@
   white-space: normal;
 }
 
-.wlc-card:hover {
+/* Above the image, so the whole card takes the hover tint. */
+.wlc-card:hover::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   background-color: var(--background-modifier-hover);
+  content: "";
+  pointer-events: none;
 }
 
 .wlc-icon {
@@ -44,6 +50,12 @@
 .wlc-icon.wlc-failed {
   color: var(--text-error);
   cursor: help;
+}
+
+.wlc-icon,
+.wlc-body {
+  position: relative;
+  z-index: 1;
 }
 
 .wlc-body {
@@ -87,27 +99,44 @@
   -webkit-line-clamp: 2;
 }
 
+/*
+ * The image lies under the text, out of the flow so the text alone sets the card's height.
+ * It keeps its proportions at the card's height against the right edge, and fades into the
+ * card's background toward the text, which the overlay keeps readable where they overlap.
+ */
 .wlc-image {
-  position: relative;
-  flex: 0 0 auto;
-  width: 120px;
-  margin: calc(-1 * var(--size-4-2)) calc(-1 * var(--size-4-3)) calc(-1 * var(--size-4-2)) 0;
-}
-
-/* Taken out of the flow so the card's text alone sets its height, which the image then fills. */
-.wlc-image img {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
+  pointer-events: none;
+}
+
+.wlc-image img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  max-width: none;
   height: 100%;
-  object-fit: cover;
+  mask-image: linear-gradient(to right, transparent, #000 40%);
+}
+
+.wlc-image::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    var(--background-primary) 45%,
+    color-mix(in srgb, var(--background-primary) 70%, transparent) 75%,
+    color-mix(in srgb, var(--background-primary) 35%, transparent)
+  );
+  content: "";
 }
 
 .wlc-edit {
   position: absolute;
   top: 4px;
   right: 4px;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
