@@ -5,7 +5,7 @@
 Web Link Cards draws a card in place of a line that holds only a titled web link, `[name](URL)`, where the line ends with the marker `<!-- card -->` or its note sits under a folder chosen in the settings [0012], [0002].
 Which lines are cards is decided from the note's Markdown source, the same way in both views: Live Preview replaces each such line of the note being edited with a CodeMirror block widget, and Reading view's Markdown post-processor replaces the link Obsidian rendered for it, in embedded notes and hover previews too.
 What a card shows is fetched from the linked page itself through `requestUrl` and cached per device in IndexedDB.
-The note changes only when the user picks an item of the editor menu, which adds or removes the marker, makes a card of a bare URL, or writes the page's title as the link's name.
+The note changes only when the user picks an item of a menu: the editor menu, which writes a bare URL as a titled link, marked as a card or not, writes the page's title as a link's name, or adds or removes the marker, and the menu shown on pasting a URL on an empty line, which offers the editor menu's items for a bare URL [0011].
 
 ## Code map
 
@@ -36,13 +36,16 @@ They are listed from the note's source to the views.
   Each widget reads its link's state when CodeMirror builds it and redraws its own holder when that state changes.
 - [`reading-view.ts`](../src/reading-view.ts): the Markdown post-processor, and `CardChild`, a card in rendered Markdown that redraws itself when its link's state, the rendered link's text, the settings or its note's path change.
 
-### The editor menu, the settings and the wiring
+### The menus, the settings and the wiring
 
-- [`rewrite.ts`](../src/rewrite.ts): the line rewriting: adding and removing the marker, making a card of a bare URL, and writing a title as the link's name, escaped.
-- [`menu.ts`](../src/menu.ts): the editor menu's items, each of which reads its line again when clicked.
+- [`rewrite.ts`](../src/rewrite.ts): the line rewriting: adding and removing the marker, writing a bare URL as a titled link with or without the marker, and writing a title as the link's name, escaped.
+- [`menu.ts`](../src/menu.ts): the editor menu's items, each of which reads its line again when clicked, among them the titled-link items for a bare URL, which the menu shown on a paste offers too (`addTitledLinkItems`).
+- [`paste.ts`](../src/paste.ts): the paste handler (`offerTitledLink`).
+  It reads the one web URL a paste holds (`pastedUrl`), takes the paste where, with one cursor and nothing selected, the line would then hold only that bare URL, writes the URL, and shows the titled-link items at the cursor, or at a fixed place in the window where the cursor's place cannot be told.
+- [`views.ts`](../src/views.ts): an editor extension that keeps each editor's CodeMirror view, so the paste handler can place its menu by the view's coordinates for the cursor (`editorViews`).
 - [`settings.ts`](../src/settings.ts): the settings tab.
 - [`main.ts`](../src/main.ts): the plugin.
-  It builds the service, hands Obsidian's functions to the other modules, renders each card's title for Live Preview, and relays settings changes and renames to the views.
+  It builds the service, hands Obsidian's functions to the other modules, renders each card's title for Live Preview, relays settings changes and renames to the views, and passes each paste to the paste handler.
 
 ## Invariants
 
@@ -50,7 +53,7 @@ They are listed from the note's source to the views.
 - The plugin never adds, moves or removes a node in the editor's lines; Live Preview draws cards only through decorations [0006].
 - A card's title is the text of the link Obsidian renders, taken from Reading view's link or from `MarkdownRenderer.render`, never from a reading of the plugin's own [0010].
 - What a page gives is drawn as text, never as HTML or Markdown, and a card loads an image or icon URL only where it is `http`, `https` or a `data:` image.
-- Nothing fetched is written into the note, except a title the user asks the editor menu to write [0012].
+- Nothing fetched is written into the note, except a title the user asks a menu to write [0012].
 - The plugin contacts only the hosts [0007] names, and no metadata or favicon service [0009].
 - A link's card state lives in `CardService` alone; each drawn card subscribes to it and redraws itself.
 - Live Preview first reads a link's state, which starts its fetch, when CodeMirror builds the card's widget, which it does near the viewport, so opening a note fetches only the cards near the screen; a built widget reads the state again on each redraw, which fetches the link where it has come due.
@@ -64,7 +67,7 @@ They are listed from the note's source to the views.
   The README's network section lists the hosts contacted and what each is sent.
 - **Storage**: what is fetched is kept in an IndexedDB database per device and vault, and never travels through the vault's sync [0004]; `data.json` holds only the settings.
 
-The behavior below rests, at least in part, on Obsidian's runtime, such as its layout, its taps and its rendering, which the tests do not reach; the [phase 01 plan](plan/phase-01-cards.md#done-when) records on which device each was checked:
+The behavior below rests, at least in part, on Obsidian's runtime, such as its layout, its taps and its rendering, which the tests do not reach; the plans of [phase 01](plan/phase-01-cards.md#done-when) and [phase 02](plan/phase-02-paste-suggestions.md#done-when) record on which device each was checked:
 
 - In Live Preview, a card line shows as a card while the selection is off the line, and as its Markdown while the selection touches it; the card's corner button puts the cursor at the line's end [0006].
 - A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0006].
@@ -80,6 +83,8 @@ The behavior below rests, at least in part, on Obsidian's runtime, such as its l
   - a line that newly becomes a card shows only once the note is rendered again, as the code reads;
   - a card that turns back into a link between lines of text runs on with them on one line until then, as the code reads.
 - On the iPad and the iPhone, the editor menu opens through the command "Show context menu under cursor" and shows the plugin's items [0005].
+- A URL pasted on an empty line shows the menu at the cursor on the Mac and the iPad, and as a sheet from the bottom of the screen on the iPhone; Esc on the Mac, and a tap outside the menu on the iPad and the iPhone, close it and leave the URL [0011].
+- On the iPad and the iPhone, a URL copied through Safari's share sheet is offered the same menu.
 - The parser that decides link-only lines differs from Live Preview's own reading in a few constructs, such as a `%%` or `$$` left open past a blank line and a line after an HTML tag, so a card can show there on a line Live Preview shows as code, comment or math, or not show on one it shows as a link.
 - A link inside inline math spanning lines shows as a card in Live Preview, and as Obsidian renders it in Reading view, where the pairing fails.
 - `requestUrl` follows a redirect, so a link to an `http://` address that redirects to `https://` shows the card of the page it lands on.
@@ -98,6 +103,7 @@ The behavior below rests, at least in part, on Obsidian's runtime, such as its l
 [0005]: decisions/0005-toggle-from-the-editor-menu.md
 [0006]: decisions/0006-draw-cards-through-decorations.md
 [0007]: decisions/0007-draw-a-card-whatever-the-fetch-returns.md
+[0011]: decisions/0011-paste-menu-at-the-cursor.md
 [0012]: decisions/0012-titled-link-items-on-a-bare-url.md
 [0009]: decisions/0009-no-external-favicon-service.md
 [0010]: decisions/0010-title-from-obsidian-rendering.md

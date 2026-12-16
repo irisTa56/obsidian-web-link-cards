@@ -1,6 +1,6 @@
 # Phase 02: Paste suggestions
 
-- Status: In progress
+- Status: Closed 2026-12-16
 - Roadmap: [Paste suggestions](../ROADMAP.md#phases)
 
 ## Goal
@@ -70,22 +70,35 @@ None.
   - In a note under a chosen folder, "Titled link" leaves a line drawn in the chosen folders' form, and the marker item one drawn in the marked lines' form.
   - Esc on the Mac, and a tap outside the menu on the iPad and the iPhone, leave the URL.
   - Check: unit tests over the line rewriting, and over where the menu shows with and without the cursor's position, at the fixed place where it has none; a note is pasted into on each device and its lines compared with the list above.
+  - Evidence: `src/paste.test.ts` (the URL written as pasted with the two items, an item's rewrite, and the menu at the cursor or, where the cursor's place cannot be told, at the fixed place), `src/views.test.ts` (the cursor's place read from the editor's CodeMirror view, and none without a view) and `src/menu.test.ts` (the lines each titled-link item leaves, outside the chosen folders and under one) pass in `mise run qa:test` on 158b9b4, and `tsc` checks `src/` without Node's types in `mise run qa:ts` (R005).
+  - Evidence: on the Mac, the iPad and the iPhone, 2026-12-16, a URL copied from the browser's address bar and pasted on an empty line showed the menu with the two items, at the cursor on the Mac and the iPad and as a sheet from the bottom of the screen on the iPhone, with the line holding the URL; Esc on the Mac and a tap outside the menu on the iPad and the iPhone left the URL.
+    - On the Mac, both items were picked in a note outside the chosen folders and in one under a chosen folder, and left the lines and card forms listed above; on the iPad and the iPhone, the item tapped rewrote the line as it says.
+    - The menu opening at the cursor on the Mac and the iPad shows that the published route to the CodeMirror view gives the pasted editor's view, which A001's risk left to be seen.
 - **On the iPad and the iPhone, a URL copied through Safari's share sheet is offered the same menu** — verifies R001, A002.
   - Check: unit tests read the URL from a clipboard holding only a URI list, and from one holding text and a URI list that differ by a trailing slash; a URL copied through the share sheet is pasted on each device.
+  - Evidence: `src/paste.test.ts` (the URL a paste holds: the URI list's where the text is empty, its comment lines skipped, and the text's where the two differ by a trailing slash) passes on 158b9b4.
+  - Evidence: on the iPad and the iPhone, 2026-12-16, a URL copied with the Copy action of Safari's share sheet and pasted on an empty line showed the same menu.
 - **Where R001 does not hold, a paste is left as Obsidian makes it** — verifies R001.
   - A URL pasted in a list item, a quote or a code block, on a line holding text, over a selection, with more than one cursor, or with other text, shows no menu, and neither does a paste another handler has taken.
   - Check: unit tests over R001's conditions, given a note, the cursor and the clipboard; a list item and a code block are pasted into on the Mac.
+  - Evidence: `src/paste.test.ts` (a paste left to Obsidian: one another handler took, text that is not one URL, a selection, more than one cursor, a line holding text, a list item, a quote, a fenced or indented code block, the frontmatter, a comment and a math block) passes on 158b9b4.
+  - Evidence: on the Mac, 2026-12-16, a URL pasted in a list item and in a fenced code block showed no menu, and was pasted as Obsidian pastes it.
 - **A title that cannot be fetched leaves the link with the URL as its name, and a successful one is fetched once** — verifies R002, R003.
   - A URL to a host that does not resolve, chosen as "Titled link with the card marker", leaves `[URL](URL) <!-- card -->` and a notice with the reason.
   - A URL chosen as "Titled link with the card marker" is fetched once for its title, as phase 01's fetch reads a link, and its card is drawn without fetching the page again.
   - Check: unit tests with a stub for `requestUrl` count the requests the title's fetch and the card's drawing make together, against one fetch's; the unresolvable host is pasted on the Mac.
+  - Evidence: `src/service.test.ts` (a page's title fetched and then drawn as a card sends the requests of one fetch, on this device and after a restart) and `src/menu.test.ts` (a title that cannot be fetched keeps the titled link with the URL as its name, and the notice gives the reason) pass on 158b9b4.
+  - Evidence: on the Mac, 2026-12-16, `https://nonexistent.invalid/` pasted on an empty line and chosen as "Titled link with the card marker" left `[https://nonexistent.invalid/](https://nonexistent.invalid/) <!-- card -->` and a notice giving the reason.
 - **On a line that holds only a bare URL, the editor menu offers the same two items, and each rewrites the line as R002 says** — verifies R006, R007.
   - In a note outside the chosen folders and in one under a chosen folder, each item leaves the line R002's items leave after a paste, and the item that made a card of a bare URL is no longer offered.
   - On a bare URL with `<!-- card -->` typed after it, "Titled link" leaves the titled link without the marker.
   - On a titled link-only line that is not a card, the item that writes the page's title is offered and writes it.
   - Check: unit tests over the items offered on a bare URL and on a titled link that is not a card, and the lines each leaves; the editor menu is used on a bare URL on the Mac, in a note outside the chosen folders and in one under a chosen folder.
+  - Evidence: `src/menu.test.ts` (only the two titled-link items on a bare URL, outside the chosen folders and under one, the lines each leaves, a typed marker removed by "Titled link", and the page's title offered and written on a titled line that is not a card) passes on 158b9b4.
+  - Evidence: on the Mac, 2026-12-16, each item of the editor menu, used on a bare URL in a note outside the chosen folders and in one under a chosen folder, left the line and the card form listed above.
 - **The README describes the paste suggestion and the editor menu's items** — verifies R004.
   - Check: the README is read.
+  - Evidence: the README, read at 158b9b4, says in its usage section what pasting one URL on an empty line offers and where, and what the editor menu offers on a bare URL, a titled link and a card, and in its network section that writing a title through either menu requests the page.
 
 ## Open questions
 

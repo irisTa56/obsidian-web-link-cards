@@ -1,6 +1,6 @@
 # 0011. A pasted URL is offered as a titled link through Obsidian's menu at the cursor, after the plugin takes the paste
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-15
 
 ## Context
