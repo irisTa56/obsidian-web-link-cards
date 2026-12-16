@@ -1,6 +1,6 @@
 # 0008. Only a titled link is drawn as a card, and the editor menu writes the page's title as its name
 
-- Status: Accepted
+- Status: Superseded by [0012](0012-titled-link-items-on-a-bare-url.md)
 - Date: 2026-12-13
 
 ## Context
