@@ -18,6 +18,7 @@ The editor menu offers the same choice on a line that holds only a bare URL, so 
   - the line with the URL in it reads as a line holding only a bare URL by the rule that decides link-only lines for cards ([phase 01, R001](phase-01-cards.md#requirements--constraints)), so no choice is offered in a list item, a quote, a code block, the frontmatter, a comment or a math block.
 - **R002**: Where R001 holds, the plugin writes the URL as pasted and shows a menu at the cursor, or at a fixed place on the screen where it cannot tell the cursor's position, with two items, the same in a note under a chosen folder as elsewhere ([0011](../decisions/0011-paste-menu-at-the-cursor.md)):
   - **Titled link**: rewrites the line as `[URL](URL)` at once, then writes the page's title as the link's name;
+    - where the rewritten line would not read as one titled link-only line to the same URL, a notice says so and the line keeps the URL as pasted, as [0012](../decisions/0012-titled-link-items-on-a-bare-url.md) has the editor menu do;
     - the title is written as the editor menu's "Write the page's title" writes it, escaped, and only where the line still reads as that link when the fetch returns ([phase 01, R007](phase-01-cards.md#requirements--constraints));
     - where the title cannot be fetched, a notice gives the reason and the line keeps the link with the URL as its name.
   - **Titled link with the card marker**: the same, with a space and `<!-- card -->` at the line's end.
@@ -47,7 +48,7 @@ The editor menu offers the same choice on a line that holds only a bare URL, so 
 - The same two items in a chosen folder as elsewhere, rather than leaving out the marker item there, because the marker sets a card's form in a chosen folder too ([phase 01, R003](phase-01-cards.md#requirements--constraints)).
 - No item that keeps the URL as pasted, because dismissing the menu does that.
 - No item that marks the bare URL without a title, because only a titled link is drawn as a card ([0012](../decisions/0012-titled-link-items-on-a-bare-url.md)), and a card for `[URL](URL)` is titled with the URL ([0010](../decisions/0010-title-from-obsidian-rendering.md)).
-- `[URL](URL)` written at once and its name replaced when the title arrives, rather than the bare URL kept until then, so the line shows the choice took effect within the fetch's 10 seconds, in the same order as phase 01's editor menu made a card of a bare URL.
+- `[URL](URL)` written at once and its name replaced when the title arrives, rather than the bare URL kept until then, so the line shows the choice took effect while the title is fetched, in the same order as phase 01's editor menu made a card of a bare URL.
 - The suggestion offered only where the line reads as a bare link-only line (R001), rather than on any empty line, so it is offered where the titled link it writes is a line the plugin can draw as a card, and its editor menu items reach.
 - No setting to turn the suggestion off, rather than one, because dismissing the menu leaves the URL as pasted and R001 already narrows where it shows (a judgment, not checked against any source, that this keeps it from getting in the way).
 
