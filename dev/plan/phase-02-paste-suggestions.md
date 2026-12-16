@@ -23,7 +23,7 @@ The editor menu offers the same choice on a line that holds only a bare URL, so 
     - where the title cannot be fetched, a notice gives the reason and the line keeps the link with the URL as its name.
   - **Titled link with the card marker**: the same, with a space and `<!-- card -->` at the line's end.
 - **R003**: The title is fetched through the plugin's card service, so a card drawn for the line after a successful fetch takes what that fetch cached rather than fetching the page again.
-- **R004**: The README says what pasting a URL on an empty line offers, and what the editor menu offers on a bare URL.
+- **R004**: The README says what pasting a URL on an empty line offers, and what the editor menu offers on each line it acts on, as R006 and R007 change it.
 - **R005**: The paste suggestion runs on desktop and mobile, so it calls no Node or Electron API.
 - **R006**: On a line that holds only a bare URL, or a URL in angle brackets, the editor menu offers R002's two items in place of phase 01's item that makes a card of it, each rewriting the line and writing the title as R002 says, "Titled link" removing a marker typed after the URL ([0012](../decisions/0012-titled-link-items-on-a-bare-url.md)).
 - **R007**: The editor menu offers phase 01's item that writes the page's title on every line that holds only a titled link, a card or not, so a title that could not be fetched for a "Titled link" outside the chosen folders can be written again ([0012](../decisions/0012-titled-link-items-on-a-bare-url.md)).
@@ -64,8 +64,7 @@ None.
   - "Titled link" leaves `[title](URL)`, and "Titled link with the card marker" leaves the same with `<!-- card -->`, drawn as a card in the marked lines' form in a note outside the chosen folders.
   - In a note under a chosen folder, "Titled link" leaves a line drawn in the chosen folders' form, and the marker item one drawn in the marked lines' form.
   - Esc on the Mac, and a tap outside the menu on the iPad and the iPhone, leave the URL.
-  - On the Mac and the iPad, where the cursor's position cannot be told, the menu shows at the fixed place and the URL stays in the line.
-  - Check: unit tests over the line rewriting, and over where the menu shows with and without the cursor's position; a note is pasted into on each device and its lines compared with the list above.
+  - Check: unit tests over the line rewriting, and over where the menu shows with and without the cursor's position, at the fixed place where it has none; a note is pasted into on each device and its lines compared with the list above.
 - **On the iPad and the iPhone, a URL copied through Safari's share sheet is offered the same menu** — verifies R001, A002.
   - Check: unit tests read the URL from a clipboard holding only a URI list, and from one holding text and a URI list that differ by a trailing slash; a URL copied through the share sheet is pasted on each device.
 - **Where R001 does not hold, a paste is left as Obsidian makes it** — verifies R001.
@@ -80,7 +79,7 @@ None.
   - On a bare URL with `<!-- card -->` typed after it, "Titled link" leaves the titled link without the marker.
   - On a titled link-only line that is not a card, the item that writes the page's title is offered and writes it.
   - Check: unit tests over the items offered on a bare URL and on a titled link that is not a card, and the lines each leaves; the editor menu is used on a bare URL on the Mac, in a note outside the chosen folders and in one under a chosen folder.
-- **The README describes the paste suggestion and the editor menu's items on a bare URL** — verifies R004.
+- **The README describes the paste suggestion and the editor menu's items** — verifies R004.
   - Check: the README is read.
 
 ## Open questions
