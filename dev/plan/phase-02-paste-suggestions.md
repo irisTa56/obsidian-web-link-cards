@@ -12,7 +12,7 @@ The editor menu offers the same choice on a line that holds only a bare URL, so 
 
 - **R001**: A paste is offered the choice of R002 where all of these hold, and is left to Obsidian otherwise ([0011](../decisions/0011-paste-menu-at-the-cursor.md)):
   - no other handler has taken the paste already, as Obsidian asks of a plugin ([`editor-paste`](https://github.com/obsidianmd/obsidian-api/blob/3dd534d/obsidian.d.ts#L11177-L11184), checked 2026-12-15);
-  - nothing is selected, and the cursor's line holds only spaces and tabs;
+  - there is one cursor, nothing is selected, and the cursor's line holds only spaces and tabs;
   - what is pasted is one `http` or `https` URL and nothing else, read from the clipboard's text, or from its URI list where the text is empty (A002);
     - where both hold a URL, the text's is taken, on the judgment, not checked against any source, that the text is the string the user meant to copy;
   - the line with the URL in it reads as a line holding only a bare URL by the rule that decides link-only lines for cards ([phase 01, R001](phase-01-cards.md#requirements--constraints)), so no choice is offered in a list item, a quote, a code block, the frontmatter, a comment or a math block.
@@ -69,7 +69,7 @@ None.
 - **On the iPad and the iPhone, a URL copied through Safari's share sheet is offered the same menu** — verifies R001, A002.
   - Check: unit tests read the URL from a clipboard holding only a URI list, and from one holding text and a URI list that differ by a trailing slash; a URL copied through the share sheet is pasted on each device.
 - **Where R001 does not hold, a paste is left as Obsidian makes it** — verifies R001.
-  - A URL pasted in a list item, a quote or a code block, on a line holding text, over a selection, or with other text, shows no menu, and neither does a paste another handler has taken.
+  - A URL pasted in a list item, a quote or a code block, on a line holding text, over a selection, with more than one cursor, or with other text, shows no menu, and neither does a paste another handler has taken.
   - Check: unit tests over R001's conditions, given a note, the cursor and the clipboard; a list item and a code block are pasted into on the Mac.
 - **A title that cannot be fetched leaves the link with the URL as its name, and a successful one is fetched once** — verifies R002, R003.
   - A URL to a host that does not resolve, chosen as "Titled link with the card marker", leaves `[URL](URL) <!-- card -->` and a notice with the reason.
