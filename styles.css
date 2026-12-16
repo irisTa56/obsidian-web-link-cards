@@ -13,8 +13,14 @@
   white-space: normal;
 }
 
-.wlc-card:hover {
+/* Above the image, so the whole card takes the hover tint. */
+.wlc-card:hover::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   background-color: var(--background-modifier-hover);
+  content: "";
+  pointer-events: none;
 }
 
 .wlc-icon {
@@ -44,6 +50,12 @@
 .wlc-icon.wlc-failed {
   color: var(--text-error);
   cursor: help;
+}
+
+.wlc-icon,
+.wlc-body {
+  position: relative;
+  z-index: 1;
 }
 
 .wlc-body {
@@ -87,24 +99,47 @@
   -webkit-line-clamp: 2;
 }
 
+/*
+ * The image lies under the card's right end at the card's height, in proportion, out of the flow
+ * so the text alone sets the card's height. It shows as it is from its right edge to 120px or
+ * 80% of its width, whichever is less, and fades out from there to its left edge, so every image
+ * fades alike. The URL and the description stop 160px short of the right edge, and the text keeps
+ * a halo of the card's background where it runs over the image.
+ * The card, not the image's holder, is its containing block, so a host rule capping an image at
+ * 100% of its container's width leaves it whole; the selector outweighs such rules for the rest.
+ */
 .wlc-image {
-  flex: 0 0 auto;
-  width: 120px;
-  margin: calc(-1 * var(--size-4-2)) calc(-1 * var(--size-4-3)) calc(-1 * var(--size-4-2)) 0;
+  display: contents;
 }
 
-.wlc-image img {
-  display: block;
-  width: 100%;
+.wlc-card.wlc-full .wlc-image img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  max-width: none;
   height: 100%;
-  max-height: 96px;
-  object-fit: cover;
+  mask-image: linear-gradient(to left, #000 min(120px, 80%), transparent);
+  pointer-events: none;
+}
+
+.wlc-card:has(.wlc-image) .wlc-url,
+.wlc-card:has(.wlc-image) .wlc-description {
+  margin-right: calc(160px - var(--size-4-3));
+}
+
+.wlc-card:has(.wlc-image) .wlc-body {
+  text-shadow:
+    0 0 2px var(--background-primary),
+    0 0 6px var(--background-primary),
+    0 0 12px var(--background-primary);
 }
 
 .wlc-edit {
   position: absolute;
   top: 4px;
   right: 4px;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
