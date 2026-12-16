@@ -101,9 +101,9 @@
 
 /*
  * The image lies under the card's right end at the card's height, in proportion, out of the flow
- * so the text alone sets the card's height. The title runs over it, kept readable by a halo of
- * the card's background; the URL and the description stop short of it, and the part of a wide
- * image that would reach under them fades out instead.
+ * so the text alone sets the card's height. Its right 120px show as they are, which the URL and
+ * the description stop short of, and the rest fades out toward its left edge. The text keeps a
+ * halo of the card's background where it runs over the image.
  * The card, not the image's holder, is its containing block, so a host rule capping an image at
  * 100% of its container's width leaves it whole; the selector outweighs such rules for the rest.
  */
@@ -118,16 +118,16 @@
   width: auto;
   max-width: none;
   height: 100%;
-  mask-image: linear-gradient(to left, #000 120px, transparent 172px);
+  mask-image: linear-gradient(to left, #000 120px, transparent);
   pointer-events: none;
 }
 
 .wlc-card:has(.wlc-image) .wlc-url,
 .wlc-card:has(.wlc-image) .wlc-description {
-  margin-right: 160px;
+  margin-right: calc(120px - var(--size-4-3));
 }
 
-.wlc-card:has(.wlc-image) .wlc-title {
+.wlc-card:has(.wlc-image) .wlc-body {
   text-shadow:
     0 0 2px var(--background-primary),
     0 0 6px var(--background-primary),
