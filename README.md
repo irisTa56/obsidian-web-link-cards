@@ -30,12 +30,12 @@ On the iPad and the iPhone, the editor menu opens through the command "Show cont
 
 ## Network use
 
-To draw a card, the plugin requests the linked page from the device, and caches what it reads on that device.
+To draw a card, or to write a link's title through the editor menu, the plugin requests the linked page from the device, and caches what it reads on that device.
 No other service receives the link.
 
 The plugin contacts:
 
-- the site a card links to, with a `HEAD` request and, unless it shows that the link is not a web page, a `GET` request for the page, to read its title, description, image and icon;
+- the site a card links to, or a link whose title the editor menu writes, with a `HEAD` request and, unless it shows that the link is not a web page, a `GET` request for the page, to read its title, description, image and icon;
 - the sites that site's redirects lead to;
 - the hosts of the image and the icons the page names, which the card loads each time it is drawn;
 - the site the page names as its canonical address, where an image or icon the page names by a relative URL, or the site's `/favicon.ico` where the page names no icon, does not load from the linked site.
