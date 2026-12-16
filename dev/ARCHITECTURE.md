@@ -5,7 +5,7 @@
 Web Link Cards draws a card in place of a line that holds only a titled web link, `[name](URL)`, where the line ends with the marker `<!-- card -->` or its note sits under a folder chosen in the settings [0012], [0002].
 Which lines are cards is decided from the note's Markdown source, the same way in both views: Live Preview replaces each such line of the note being edited with a CodeMirror block widget, and Reading view's Markdown post-processor replaces the link Obsidian rendered for it, in embedded notes and hover previews too.
 What a card shows is fetched from the linked page itself through `requestUrl` and cached per device in IndexedDB.
-The note changes only when the user picks an item of a menu: the editor menu, which writes a bare URL as a titled link, marked as a card or not, writes the page's title as a link's name, or adds or removes the marker, and the menu shown on pasting a URL on an empty line, which offers the editor menu's items for a bare URL [0011].
+The note changes only when the user picks an item of the editor menu, which writes a bare URL as a titled link, marked as a card or not, writes the page's title as a link's name, or adds or removes the marker, or pastes a URL on an empty line, where the plugin writes the URL in place of Obsidian's own paste and shows a menu of the editor menu's items for a bare URL [0011].
 
 ## Code map
 
@@ -83,7 +83,7 @@ The behavior below rests, at least in part, on Obsidian's runtime, such as its l
   - a line that newly becomes a card shows only once the note is rendered again, as the code reads;
   - a card that turns back into a link between lines of text runs on with them on one line until then, as the code reads.
 - On the iPad and the iPhone, the editor menu opens through the command "Show context menu under cursor" and shows the plugin's items [0005].
-- A URL pasted on an empty line shows the menu at the cursor on the Mac and the iPad, and as a sheet from the bottom of the screen on the iPhone; Esc on the Mac, and a tap outside the menu on the iPad and the iPhone, close it and leave the URL [0011].
+- A URL pasted on an empty line shows the menu at the cursor on the Mac and the iPad, and as a sheet from the bottom of the screen on the iPhone; Esc on the Mac, with Obsidian's Native menus setting on, and a tap outside the menu on the iPad and the iPhone, close it and leave the URL [0011].
 - On the iPad and the iPhone, a URL copied through Safari's share sheet is offered the same menu.
 - The parser that decides link-only lines differs from Live Preview's own reading in a few constructs, such as a `%%` or `$$` left open past a blank line and a line after an HTML tag, so a card can show there on a line Live Preview shows as code, comment or math, or not show on one it shows as a link.
 - A link inside inline math spanning lines shows as a card in Live Preview, and as Obsidian renders it in Reading view, where the pairing fails.
