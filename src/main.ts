@@ -5,6 +5,7 @@ import {
   loadMathJax,
   MarkdownRenderer,
   MarkdownView,
+  Menu,
   Notice,
   Plugin,
   requestUrl,
@@ -16,10 +17,12 @@ import { type CardSettings, DEFAULT_SETTINGS, isInFolders, readSettings } from "
 import { fetchCard } from "./fetcher.ts";
 import { livePreviewCards } from "./live-preview.ts";
 import { addCardItems } from "./menu.ts";
+import { offerTitledLink } from "./paste.ts";
 import { renderedLinks } from "./pairing.ts";
 import { readingViewCards } from "./reading-view.ts";
 import { CardService } from "./service.ts";
 import { CardSettingTab, type SettingsHost } from "./settings.ts";
+import { editorViews } from "./views.ts";
 
 /** The most fetches run at once. */
 const CONCURRENCY = 4;
@@ -88,6 +91,19 @@ export default class WebLinkCardsPlugin extends Plugin implements SettingsHost {
         const path = info.file?.path;
         if (path !== undefined) addCardItems(menu, editor, path, { ...context, notice: ui.notice });
       }),
+    );
+    const views = editorViews((state) => state.field(editorInfoField, false)?.editor);
+    this.registerEditorExtension(views.extension);
+    this.registerEvent(
+      this.app.workspace.on("editor-paste", (evt, editor) =>
+        offerTitledLink(evt, editor, {
+          ...context,
+          notice: ui.notice,
+          newMenu: () => new Menu(),
+          cursorPlace: views.cursorPlace,
+          window: () => activeWindow,
+        }),
+      ),
     );
     this.addSettingTab(new CardSettingTab(this.app, this));
   }
