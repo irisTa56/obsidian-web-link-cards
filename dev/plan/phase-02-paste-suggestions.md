@@ -25,7 +25,8 @@ The editor menu offers the same choice on a line that holds only a bare URL, so 
 - **R003**: The title is fetched through the plugin's card service, so a card drawn for the line after a successful fetch takes what that fetch cached rather than fetching the page again.
 - **R004**: The README says what pasting a URL on an empty line offers, and what the editor menu offers on a bare URL.
 - **R005**: The paste suggestion runs on desktop and mobile, so it calls no Node or Electron API.
-- **R006**: On a line that holds only a bare URL, or a URL in angle brackets, the editor menu offers R002's two items in place of phase 01's item that makes a card of it, each rewriting the line and writing the title as R002 says ([0012](../decisions/0012-titled-link-items-on-a-bare-url.md)).
+- **R006**: On a line that holds only a bare URL, or a URL in angle brackets, the editor menu offers R002's two items in place of phase 01's item that makes a card of it, each rewriting the line and writing the title as R002 says, "Titled link" removing a marker typed after the URL ([0012](../decisions/0012-titled-link-items-on-a-bare-url.md)).
+- **R007**: The editor menu offers phase 01's item that writes the page's title on every line that holds only a titled link, a card or not, so a title that could not be fetched for a "Titled link" outside the chosen folders can be written again ([0012](../decisions/0012-titled-link-items-on-a-bare-url.md)).
 
 ### Out of scope
 
@@ -74,9 +75,11 @@ None.
   - A URL to a host that does not resolve, chosen as "Titled link with the card marker", leaves `[URL](URL) <!-- card -->` and a notice with the reason.
   - A URL chosen as "Titled link with the card marker" is fetched once for its title, as phase 01's fetch reads a link, and its card is drawn without fetching the page again.
   - Check: unit tests with a stub for `requestUrl` count the requests the title's fetch and the card's drawing make together, against one fetch's; the unresolvable host is pasted on the Mac.
-- **On a line that holds only a bare URL, the editor menu offers the same two items, and each rewrites the line as R002 says** — verifies R006.
+- **On a line that holds only a bare URL, the editor menu offers the same two items, and each rewrites the line as R002 says** — verifies R006, R007.
   - In a note outside the chosen folders and in one under a chosen folder, each item leaves the line R002's items leave after a paste, and the item that made a card of a bare URL is no longer offered.
-  - Check: unit tests over the items offered on a bare URL and the lines each leaves; the editor menu is used on a bare URL on the Mac, in a note outside the chosen folders and in one under a chosen folder.
+  - On a bare URL with `<!-- card -->` typed after it, "Titled link" leaves the titled link without the marker.
+  - On a titled link-only line that is not a card, the item that writes the page's title is offered and writes it.
+  - Check: unit tests over the items offered on a bare URL and on a titled link that is not a card, and the lines each leaves; the editor menu is used on a bare URL on the Mac, in a note outside the chosen folders and in one under a chosen folder.
 - **The README describes the paste suggestion and the editor menu's items on a bare URL** — verifies R004.
   - Check: the README is read.
 
