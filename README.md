@@ -20,22 +20,22 @@ The settings also pick the form of each kind of card, full or list, and clear th
 A click or a tap on a card opens the link in the browser.
 In Live Preview, the button in a card's corner shows the line's Markdown and puts the cursor on it; a card opens no menu of its own, so this is how its line reaches the editor menu.
 
-The editor menu on a line that holds only a link turns it into a card and back:
+The editor menu on a line that holds only a link offers:
 
-- on a bare URL, it makes a card, writing the URL as a titled link and then the page's title as its name;
-- on a card, it writes the page's title as the link's name, or fetches the card again;
-- on a titled link, it adds or removes the marker.
+- on a bare URL, "Titled link" and "Titled link with the card marker", in any folder: each writes the URL as a titled link, ending with the marker or without it, and then the page's title as its name; "Titled link" removes a marker typed after the URL;
+- on a titled link, to write the page's title as its name, and to add or remove the marker;
+- on a card, also to fetch the card again.
 
 On the iPad and the iPhone, the editor menu opens through the command "Show context menu under cursor", which can be added to the mobile toolbar.
 
 ## Network use
 
-To draw a card, the plugin requests the linked page from the device, and caches what it reads on that device.
+To draw a card, or to write a link's title through the editor menu, the plugin requests the linked page from the device, and caches what it reads on that device.
 No other service receives the link.
 
 The plugin contacts:
 
-- the site a card links to, with a `HEAD` request and, unless it shows that the link is not a web page, a `GET` request for the page, to read its title, description, image and icon;
+- the site a card links to, or a link whose title the editor menu writes, with a `HEAD` request and, unless it shows that the link is not a web page, a `GET` request for the page, to read its title, description, image and icon;
 - the sites that site's redirects lead to;
 - the hosts of the image and the icons the page names, which the card loads each time it is drawn;
 - the site the page names as its canonical address, where an image or icon the page names by a relative URL, or the site's `/favicon.ico` where the page names no icon, does not load from the linked site.

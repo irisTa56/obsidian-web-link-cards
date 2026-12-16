@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { IDBFactory } from "fake-indexeddb";
+import { JSDOM } from "jsdom";
 import { CardCache } from "./cache.ts";
-import type { Fetched, Page } from "./fetcher.ts";
+import { type Fetched, fetchCard, type Page, type Request } from "./fetcher.ts";
 import { CardService } from "./service.ts";
 
 const page = (title: string): Page => ({ kind: "page", title, images: [], icons: [] });
@@ -496,5 +497,55 @@ describe("CardService", () => {
       assert.deepEqual(told, []);
       assert.deepEqual(service.state("https://a.com/"), { status: "ready", fetched: page("A") });
     });
+  });
+});
+
+describe("a page's title fetched and then drawn as a card", () => {
+  // The fetcher calls window's timers, which Node gives on globalThis.
+  Object.assign(globalThis, { window: globalThis });
+  const { DOMParser } = new JSDOM("").window;
+  const parseHtml = (html: string) => new DOMParser().parseFromString(html, "text/html");
+  const html = "<!doctype html><html><head><title>A</title></head><body></body></html>";
+
+  /** A fake `requestUrl` serving one HTML page at https://a.com/, logging each call. */
+  function serve() {
+    const calls: string[] = [];
+    const request: Request = async ({ url, method }) => {
+      calls.push(`${method} ${url}`);
+      const ok = url === "https://a.com/";
+      const body = new TextEncoder().encode(ok && method === "GET" ? html : "");
+      return {
+        status: ok ? 200 : 404,
+        headers: { "content-type": "text/html" },
+        arrayBuffer: body.buffer,
+      };
+    };
+    return { request, calls };
+  }
+
+  it("sends the requests of one fetch, on this device and after a restart", async () => {
+    const alone = serve();
+    await fetchCard("https://a.com/", { request: alone.request, parseHtml });
+
+    const remote = serve();
+    const cache = await CardCache.open("cards", { indexedDB: new IDBFactory(), now: () => 0 });
+    const deps = {
+      cache,
+      fetch: (url: string) => fetchCard(url, { request: remote.request, parseHtml }),
+      now: () => 0,
+      online: () => true,
+      concurrency: 4,
+    };
+    const service = new CardService(deps);
+    const fetched = await service.fetchForTitle("https://a.com/");
+    assert.equal(fetched.kind === "page" && fetched.title, "A");
+    service.state("https://a.com/");
+    await settle();
+    assert.equal(service.state("https://a.com/").status, "ready");
+    const restarted = new CardService(deps);
+    restarted.state("https://a.com/");
+    await settle();
+    assert.equal(restarted.state("https://a.com/").status, "ready");
+    assert.deepEqual(remote.calls, alone.calls);
   });
 });

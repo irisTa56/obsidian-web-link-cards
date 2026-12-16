@@ -1,8 +1,8 @@
 import type { Editor, Menu } from "obsidian";
-import { type CardSettings, cardsOf, isInFolders } from "./cards.ts";
+import { type CardSettings, cardsOf } from "./cards.ts";
 import type { Fetched } from "./fetcher.ts";
 import { findLinkLines, type LinkLine } from "./lines.ts";
-import { addMarker, makeCard, removeMarker, writeTitle } from "./rewrite.ts";
+import { addMarker, makeTitledLink, removeMarker, writeTitle } from "./rewrite.ts";
 import type { CardService } from "./service.ts";
 
 export interface MenuContext {
@@ -12,8 +12,10 @@ export interface MenuContext {
 }
 
 /**
- * Adds the items that make and unmake cards to the editor menu, by what the
- * cursor's line holds.
+ * Adds the plugin's items to the editor menu, by what the cursor's line holds:
+ * on a bare URL, ones that write it as a titled link, with the card marker or
+ * without; on a titled link, ones that write the page's title, fetch the card
+ * again where the line is a card, and add or remove the marker.
  */
 export function addCardItems(menu: Menu, editor: Editor, path: string, context: MenuContext): void {
   const lineIndex = editor.getCursor().line;
@@ -23,37 +25,25 @@ export function addCardItems(menu: Menu, editor: Editor, path: string, context: 
   if (line.kind === "bare") {
     menu.addItem((item) =>
       item
-        .setTitle("Make a card")
+        .setTitle("Titled link")
+        .setIcon("link")
+        .onClick(() => writeTitledLink(editor, lineIndex, false, context)),
+    );
+    menu.addItem((item) =>
+      item
+        .setTitle("Titled link with the card marker")
         .setIcon("square-dashed")
-        .onClick(() => {
-          // The note may have changed while the menu was open.
-          const note = editor.getValue();
-          const current = linkLineAt(note, lineIndex);
-          if (current?.kind !== "bare") {
-            context.notice(CHANGED);
-            return;
-          }
-          const text = makeCard(note, lineIndex, isInFolders(path, context.settings().folders));
-          if (text === undefined) {
-            context.notice(
-              "The line would not read as a link to the same URL, so it was left as it was.",
-            );
-            return;
-          }
-          editor.setLine(lineIndex, text);
-          void writePageTitle(editor, lineIndex, current.url, context);
-        }),
+        .onClick(() => writeTitledLink(editor, lineIndex, true, context)),
     );
     return;
   }
-  const isCard = cardsOf([line], path, settings).length > 0;
-  if (isCard) {
-    menu.addItem((item) =>
-      item
-        .setTitle("Write the page's title")
-        .setIcon("heading")
-        .onClick(() => void writePageTitle(editor, lineIndex, line.url, context)),
-    );
+  menu.addItem((item) =>
+    item
+      .setTitle("Write the page's title")
+      .setIcon("heading")
+      .onClick(() => void writePageTitle(editor, lineIndex, line.url, context)),
+  );
+  if (cardsOf([line], path, settings).length > 0) {
     menu.addItem((item) =>
       item
         .setTitle("Fetch the card again")
@@ -77,6 +67,32 @@ export function addCardItems(menu: Menu, editor: Editor, path: string, context: 
         editor.setLine(lineIndex, line.marked ? removeMarker(text) : addMarker(text));
       }),
   );
+}
+
+/**
+ * Rewrites the bare URL line as a link named with its URL, with the marker or
+ * without, then writes the page's title as its name.
+ */
+function writeTitledLink(
+  editor: Editor,
+  lineIndex: number,
+  marked: boolean,
+  context: MenuContext,
+): void {
+  // The note may have changed while the menu was open.
+  const note = editor.getValue();
+  const current = linkLineAt(note, lineIndex);
+  if (current?.kind !== "bare") {
+    context.notice(CHANGED);
+    return;
+  }
+  const text = makeTitledLink(note, lineIndex, marked);
+  if (text === undefined) {
+    context.notice("The line would not read as a link to the same URL, so it was left as it was.");
+    return;
+  }
+  editor.setLine(lineIndex, text);
+  void writePageTitle(editor, lineIndex, current.url, context);
 }
 
 const CHANGED = "The line changed while the menu was open, so it was left as it was.";

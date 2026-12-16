@@ -44,12 +44,16 @@ export function writeTitle(note: string, lineIndex: number, title: string): stri
 
 /**
  * The bare URL line rewritten as `[URL](URL)`, the URL as written and escaped
- * being its name, with the marker added where the note is not in a chosen
- * folder and the line has none; undefined where the line is not a bare URL
- * line, or the rewritten line would not read as one titled link-only line to
- * the same URL.
+ * being its name, ending with the marker where asked and with none where not,
+ * a marker typed after the URL removed then; undefined where the line is not a
+ * bare URL line, or the rewritten line would not read as one titled link-only
+ * line to the same URL.
  */
-export function makeCard(note: string, lineIndex: number, inFolder: boolean): string | undefined {
+export function makeTitledLink(
+  note: string,
+  lineIndex: number,
+  marked: boolean,
+): string | undefined {
   const target = findLinkLines(note).find((line) => line.line === lineIndex);
   if (target?.kind !== "bare") return undefined;
   const destination = /[\s()<>]/.test(target.url) ? `<${target.url}>` : target.url;
@@ -57,7 +61,8 @@ export function makeCard(note: string, lineIndex: number, inFolder: boolean): st
     note.slice(target.from, target.link.from) +
     `[${escapeName(target.url)}](${destination})` +
     note.slice(target.link.to, target.to);
-  if (!inFolder && !target.marked) text = addMarker(text);
+  if (marked && !target.marked) text = addMarker(text);
+  if (!marked && target.marked) text = removeMarker(text);
   return readsAs(note, target, text) ? text : undefined;
 }
 
