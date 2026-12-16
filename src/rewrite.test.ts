@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { obsidianParser } from "@mnaoumov/obsidian-markdown-parser/lezer";
 import { findLinkLines } from "./lines.ts";
-import { addMarker, makeCard, removeMarker, writeTitle } from "./rewrite.ts";
+import { addMarker, makeTitledLink, removeMarker, writeTitle } from "./rewrite.ts";
 
 describe("addMarker and removeMarker", () => {
   it("change only the marker and the space before it", () => {
@@ -76,31 +76,42 @@ describe("writeTitle", () => {
   }
 });
 
-describe("makeCard", () => {
-  it("rewrites a bare URL line as a titled link named with its URL, adding the marker outside a chosen folder", () => {
-    const cases: [string, boolean, string][] = [
-      ["https://a.com/x_y", false, "[https://a.com/x\\_y](https://a.com/x_y) <!-- card -->"],
-      ["<https://a.com/>", false, "[https://a.com/](https://a.com/) <!-- card -->"],
-      ["https://a.com/ <!-- card -->", false, "[https://a.com/](https://a.com/) <!-- card -->"],
-      ["https://a.com/", true, "[https://a.com/](https://a.com/)"],
+describe("makeTitledLink", () => {
+  it("rewrites a bare URL line as a titled link named with its URL, with the marker where asked", () => {
+    const cases: [string, string][] = [
+      ["https://a.com/x_y", "[https://a.com/x\\_y](https://a.com/x_y) <!-- card -->"],
+      ["<https://a.com/>", "[https://a.com/](https://a.com/) <!-- card -->"],
+      ["https://a.com/ <!-- card -->", "[https://a.com/](https://a.com/) <!-- card -->"],
       [
         "https://en.wikipedia.org/wiki/A_(b)",
-        true,
-        "[https://en.wikipedia.org/wiki/A\\_\\(b\\)](<https://en.wikipedia.org/wiki/A_(b)>)",
+        "[https://en.wikipedia.org/wiki/A\\_\\(b\\)](<https://en.wikipedia.org/wiki/A_(b)>) <!-- card -->",
       ],
     ];
-    for (const [line, inFolder, expected] of cases) {
-      assert.equal(makeCard(line, 0, inFolder), expected, line);
+    for (const [line, expected] of cases) {
+      assert.equal(makeTitledLink(line, 0, true), expected, line);
+    }
+  });
+
+  it("rewrites a bare URL line as a titled link with no marker where none is asked, removing a typed one", () => {
+    const cases: [string, string][] = [
+      ["https://a.com/", "[https://a.com/](https://a.com/)"],
+      ["<https://a.com/>", "[https://a.com/](https://a.com/)"],
+      ["https://a.com/ <!-- card -->", "[https://a.com/](https://a.com/)"],
+      ["  https://a.com/ <!-- card -->", "  [https://a.com/](https://a.com/)"],
+    ];
+    for (const [line, expected] of cases) {
+      assert.equal(makeTitledLink(line, 0, false), expected, line);
     }
   });
 
   it("gives nothing on a line that is not a bare URL line", () => {
-    assert.equal(makeCard("[A](https://a.com)", 0, false), undefined);
-    assert.equal(makeCard("text https://a.com", 0, false), undefined);
+    assert.equal(makeTitledLink("[A](https://a.com)", 0, true), undefined);
+    assert.equal(makeTitledLink("text https://a.com", 0, false), undefined);
   });
 
   it("gives nothing where the rewritten line would not read as a titled link to the same URL", () => {
     // The backslash ending the URL would escape the parenthesis closing the link.
-    assert.equal(makeCard("https://a.com/x\\", 0, false), undefined);
+    assert.equal(makeTitledLink("https://a.com/x\\", 0, true), undefined);
+    assert.equal(makeTitledLink("https://a.com/x\\", 0, false), undefined);
   });
 });

@@ -131,35 +131,65 @@ function open(initial: string, cursorLine = 0, path = "n.md", settings = DEFAULT
 }
 
 const inCards = { ...DEFAULT_SETTINGS, folders: ["cards"] };
+const TITLED = "Titled link";
+const TITLED_CARD = "Titled link with the card marker";
 
 describe("the items of the editor menu", () => {
-  it("offers only to make a card on a bare URL line, writing the card and then fetching its title", async () => {
-    const m = open("https://a.com/");
-    assert.deepEqual(m.titles, ["Make a card"]);
-    m.clicks.get("Make a card")?.();
-    assert.equal(m.lines[0], "[https://a.com/](https://a.com/) <!-- card -->");
+  for (const [label, path, settings] of [
+    ["outside the chosen folders", "n.md", DEFAULT_SETTINGS],
+    ["under a chosen folder", "cards/n.md", inCards],
+  ] as const) {
+    it(`offers only the two titled-link items on a bare URL line ${label}`, () => {
+      assert.deepEqual(open("https://a.com/", 0, path, settings).titles, [TITLED, TITLED_CARD]);
+    });
+
+    for (const [item, written] of [
+      [TITLED, "[https://a.com/](https://a.com/)"],
+      [TITLED_CARD, "[https://a.com/](https://a.com/) <!-- card -->"],
+    ] as const) {
+      it(`writes the titled link and then its title on "${item}" ${label}`, async () => {
+        const m = open("https://a.com/", 0, path, settings);
+        m.clicks.get(item)?.();
+        assert.equal(m.lines[0], written);
+        await m.settle();
+        assert.deepEqual(m.asked, ["https://a.com/"]);
+        assert.equal(m.lines[0], written.replace("[https://a.com/]", "[Real]"));
+        assert.deepEqual(m.notices, []);
+      });
+    }
+  }
+
+  it(`removes a marker typed after the bare URL on "Titled link"`, async () => {
+    const m = open("https://a.com/ <!-- card -->");
+    m.clicks.get(TITLED)?.();
     await m.settle();
-    assert.deepEqual(m.asked, ["https://a.com/"]);
-    assert.equal(m.lines[0], "[Real](https://a.com/) <!-- card -->");
-    assert.deepEqual(m.notices, []);
+    assert.equal(m.lines[0], "[Real](https://a.com/)");
   });
 
-  it("writes nothing and shows a notice where the bare URL line would not read as a link", async () => {
-    const m = open("https://a.com/a]b");
-    assert.deepEqual(m.titles, ["Make a card"]);
-    m.clicks.get("Make a card")?.();
+  it(`keeps the one marker typed after the bare URL on "Titled link with the card marker"`, async () => {
+    const m = open("https://a.com/ <!-- card -->");
+    m.clicks.get(TITLED_CARD)?.();
     await m.settle();
-    assert.equal(m.lines[0], "https://a.com/a]b");
-    assert.deepEqual(m.asked, []);
-    assert.equal(m.notices.length, 1);
+    assert.equal(m.lines[0], "[Real](https://a.com/) <!-- card -->");
   });
+
+  for (const item of [TITLED, TITLED_CARD]) {
+    it(`writes nothing and shows a notice on "${item}" where the bare URL line would not read as a link`, async () => {
+      const m = open("https://a.com/a]b");
+      m.clicks.get(item)?.();
+      await m.settle();
+      assert.equal(m.lines[0], "https://a.com/a]b");
+      assert.deepEqual(m.asked, []);
+      assert.equal(m.notices.length, 1);
+    });
+  }
 
   it("offers nothing on a line that holds no link-only line", () => {
     assert.deepEqual(open("some text").titles, []);
     assert.deepEqual(open("text https://a.com/").titles, []);
   });
 
-  it("offers the title and the refetch only on a titled line that is a card", () => {
+  it("offers the title on every titled line, and the refetch only on one that is a card", () => {
     const card = open("[a](https://a.com/) <!-- card -->");
     assert.deepEqual(card.titles.sort(), [
       "Fetch the card again",
@@ -167,7 +197,15 @@ describe("the items of the editor menu", () => {
       "Write the page's title",
     ]);
     const plain = open("[a](https://a.com/)");
-    assert.deepEqual(plain.titles, ["Add the card marker"]);
+    assert.deepEqual(plain.titles.sort(), ["Add the card marker", "Write the page's title"]);
+  });
+
+  it("writes the page's title on a titled line that is not a card, adding no marker", async () => {
+    const m = open("[a](https://a.com/)");
+    m.clicks.get("Write the page's title")?.();
+    await m.settle();
+    assert.equal(m.lines[0], "[Real](https://a.com/)");
+    assert.deepEqual(m.notices, []);
   });
 
   it("offers the title and the refetch on an unmarked titled line under a chosen folder", () => {
@@ -177,12 +215,6 @@ describe("the items of the editor menu", () => {
       "Fetch the card again",
       "Write the page's title",
     ]);
-  });
-
-  it("makes a card of a bare URL under a chosen folder without adding the marker", () => {
-    const m = open("https://a.com/", 0, "cards/n.md", inCards);
-    m.clicks.get("Make a card")?.();
-    assert.equal(m.lines[0], "[https://a.com/](https://a.com/)");
   });
 
   it("adds the marker to an unmarked line, leaving the rest as it was", () => {
@@ -253,10 +285,10 @@ describe("writing the title where the page gives none", () => {
       assert.equal(m.notices.length, 1);
     });
 
-    it(`keeps the made card and shows a notice for a file name of ${shown}`, async () => {
+    it(`keeps the titled link and shows a notice for a file name of ${shown}`, async () => {
       const m = open("https://a.com/x.pdf");
       m.results.title = { kind: "file", contentType: "application/pdf", fileName: blank };
-      m.clicks.get("Make a card")?.();
+      m.clicks.get(TITLED_CARD)?.();
       await m.settle();
       assert.equal(m.lines[0], "[https://a.com/x.pdf](https://a.com/x.pdf) <!-- card -->");
       assert.equal(m.notices.length, 1);
@@ -304,28 +336,28 @@ describe("items acting on the line as it stands when clicked", () => {
     assert.equal(m.lines[0], "some text <!-- card -->");
   });
 
-  it("never writes the old URL when the bare URL was replaced by another before making a card", async () => {
+  it("never writes the old URL when the bare URL was replaced by another before writing the titled link", async () => {
     const m = open("https://a.com/");
     m.lines[0] = "https://b.com/";
-    m.clicks.get("Make a card")?.();
+    m.clicks.get(TITLED_CARD)?.();
     await m.settle();
     assert.ok(!(m.lines[0] ?? "").includes("a.com"), `the line was ${m.lines[0]}`);
     assert.ok(!m.asked.includes("https://a.com/"), `asked ${m.asked.join(", ")}`);
   });
 
-  it("leaves a line that no longer holds a bare URL as it is when making a card", async () => {
+  it("leaves a line that no longer holds a bare URL as it is when writing the titled link", async () => {
     const m = open("https://a.com/");
     m.lines[0] = "I replaced it with text";
-    m.clicks.get("Make a card")?.();
+    m.clicks.get(TITLED_CARD)?.();
     await m.settle();
     assert.equal(m.lines[0], "I replaced it with text");
     assert.deepEqual(m.asked, []);
   });
 
-  it("leaves a line that became a card as it is when making a card", async () => {
+  it("leaves a line that became a card as it is when writing the titled link", async () => {
     const m = open("https://a.com/");
     m.lines[0] = "[a](https://a.com/) <!-- card -->";
-    m.clicks.get("Make a card")?.();
+    m.clicks.get(TITLED_CARD)?.();
     await m.settle();
     assert.equal(m.lines[0], "[a](https://a.com/) <!-- card -->");
   });
@@ -334,7 +366,7 @@ describe("items acting on the line as it stands when clicked", () => {
     const m = open("https://a.com/\nkept");
     m.lines[1] = "changed";
     m.lines[0] = "https://b.com/";
-    m.clicks.get("Make a card")?.();
+    m.clicks.get(TITLED_CARD)?.();
     await m.settle();
     assert.equal(m.lines[1], "changed");
   });
