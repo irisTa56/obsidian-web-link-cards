@@ -101,9 +101,10 @@
 
 /*
  * The image lies under the card's right end at the card's height, in proportion, out of the flow
- * so the text alone sets the card's height. Its right 120px show as they are, which the URL and
- * the description stop short of, and the rest fades out toward its left edge. The text keeps a
- * halo of the card's background where it runs over the image.
+ * so the text alone sets the card's height. It shows as it is from its right edge to 120px or
+ * 80% of its width, whichever is less, and fades out from there to its left edge, so every image
+ * fades alike. The URL and the description stop 160px short of the right edge, and the text keeps
+ * a halo of the card's background where it runs over the image.
  * The card, not the image's holder, is its containing block, so a host rule capping an image at
  * 100% of its container's width leaves it whole; the selector outweighs such rules for the rest.
  */
@@ -118,13 +119,13 @@
   width: auto;
   max-width: none;
   height: 100%;
-  mask-image: linear-gradient(to left, #000 120px, transparent);
+  mask-image: linear-gradient(to left, #000 min(120px, 80%), transparent);
   pointer-events: none;
 }
 
 .wlc-card:has(.wlc-image) .wlc-url,
 .wlc-card:has(.wlc-image) .wlc-description {
-  margin-right: calc(120px - var(--size-4-3));
+  margin-right: calc(160px - var(--size-4-3));
 }
 
 .wlc-card:has(.wlc-image) .wlc-body {
