@@ -28,14 +28,19 @@ The editor menu on a line that holds only a link offers:
 
 On the iPad and the iPhone, the editor menu opens through the command "Show context menu under cursor", which can be added to the mobile toolbar.
 
+Pasting one URL, and nothing else, on an empty line writes the URL as pasted and opens a menu at the cursor with "Titled link" and "Titled link with the card marker", which do as the editor menu's items of the same names do.
+The menu opens only where the line would then hold only the URL in an ordinary paragraph, so not in a list, quote or code block, and not over a selection.
+Dismissing it leaves the URL as pasted.
+On the iPhone, the menu shows as a sheet from the bottom of the screen.
+
 ## Network use
 
-To draw a card, or to write a link's title through the editor menu, the plugin requests the linked page from the device, and caches what it reads on that device.
+To draw a card, or to write a link's title through the editor menu or the menu shown on a paste, the plugin requests the linked page from the device, and caches what it reads on that device.
 No other service receives the link.
 
 The plugin contacts:
 
-- the site a card links to, or a link whose title the editor menu writes, with a `HEAD` request and, unless it shows that the link is not a web page, a `GET` request for the page, to read its title, description, image and icon;
+- the site a card links to, or a link whose title either menu writes, with a `HEAD` request and, unless it shows that the link is not a web page, a `GET` request for the page, to read its title, description, image and icon;
 - the sites that site's redirects lead to;
 - the hosts of the image and the icons the page names, which the card loads each time it is drawn;
 - the site the page names as its canonical address, where an image or icon the page names by a relative URL, or the site's `/favicon.ico` where the page names no icon, does not load from the linked site.
