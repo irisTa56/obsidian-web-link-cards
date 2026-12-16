@@ -2,7 +2,7 @@
 
 ## Bird's-eye view
 
-Web Link Cards draws a card in place of a line that holds only a titled web link, `[name](URL)`, where the line ends with the marker `<!-- card -->` or its note sits under a folder chosen in the settings [0008], [0002].
+Web Link Cards draws a card in place of a line that holds only a titled web link, `[name](URL)`, where the line ends with the marker `<!-- card -->` or its note sits under a folder chosen in the settings [0012], [0002].
 Which lines are cards is decided from the note's Markdown source, the same way in both views: Live Preview replaces each such line of the note being edited with a CodeMirror block widget, and Reading view's Markdown post-processor replaces the link Obsidian rendered for it, in embedded notes and hover previews too.
 What a card shows is fetched from the linked page itself through `requestUrl` and cached per device in IndexedDB.
 The note changes only when the user picks an item of the editor menu, which adds or removes the marker, makes a card of a bare URL, or writes the page's title as the link's name.
@@ -50,7 +50,7 @@ They are listed from the note's source to the views.
 - The plugin never adds, moves or removes a node in the editor's lines; Live Preview draws cards only through decorations [0006].
 - A card's title is the text of the link Obsidian renders, taken from Reading view's link or from `MarkdownRenderer.render`, never from a reading of the plugin's own [0010].
 - What a page gives is drawn as text, never as HTML or Markdown, and a card loads an image or icon URL only where it is `http`, `https` or a `data:` image.
-- Nothing fetched is written into the note, except a title the user asks the editor menu to write [0008].
+- Nothing fetched is written into the note, except a title the user asks the editor menu to write [0012].
 - The plugin contacts only the hosts [0007] names, and no metadata or favicon service [0009].
 - A link's card state lives in `CardService` alone; each drawn card subscribes to it and redraws itself.
 - Live Preview first reads a link's state, which starts its fetch, when CodeMirror builds the card's widget, which it does near the viewport, so opening a note fetches only the cards near the screen; a built widget reads the state again on each redraw, which fetches the link where it has come due.
@@ -98,6 +98,6 @@ The behavior below rests, at least in part, on Obsidian's runtime, such as its l
 [0005]: decisions/0005-toggle-from-the-editor-menu.md
 [0006]: decisions/0006-draw-cards-through-decorations.md
 [0007]: decisions/0007-draw-a-card-whatever-the-fetch-returns.md
-[0008]: decisions/0008-card-only-titled-links.md
+[0012]: decisions/0012-titled-link-items-on-a-bare-url.md
 [0009]: decisions/0009-no-external-favicon-service.md
 [0010]: decisions/0010-title-from-obsidian-rendering.md
