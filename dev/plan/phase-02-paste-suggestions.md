@@ -37,11 +37,11 @@ The editor menu offers the same choice on a line that holds only a bare URL, so 
 ## Assumptions & Risks
 
 - **A001**: On the Mac, the iPad and the iPhone, Obsidian's `editor-paste` event reaches the plugin before the paste is inserted, `preventDefault` keeps Obsidian from inserting it, and a `Menu` shown then takes a click or a tap.
-  - It opens at the coordinates `editor.cm` gives for the cursor on the Mac and the iPad, and as a sheet from the bottom of the screen on the iPhone.
-  - It closes without a pick on Esc or Enter on the Mac, and on a tap outside it on the iPad and the iPhone, leaving the URL in the line.
-  - On the Mac, a letter typed while it is open moves the focus to an item rather than reaching the line, and an Enter after it picks that item.
+  - It opens at the coordinates the CodeMirror view behind the editor gives for the cursor on the Mac and the iPad, and as a sheet from the bottom of the screen on the iPhone.
+  - It closes without a pick on Esc or Enter on the Mac, with Obsidian's Native menus setting on, and on a tap outside it on the iPad and the iPhone, leaving the URL in the line.
+  - On the Mac, with that setting on, a letter typed while it is open moves the focus to an item rather than reaching the line, and an Enter after it picks that item.
   - Source: a probe build run on 2026-12-15, and on 2026-12-16 for where the menu opened, the tap outside and the keys, as seen on each device ([0011](../decisions/0011-paste-menu-at-the-cursor.md)).
-  - Risk: a release that drops `editor.cm` or changes its `coordsAtPos`, noticed by the menu opening at the fixed place on the screen rather than at the cursor on the Mac and the iPad.
+  - Risk: the probe reached the view through `editor.cm`, while the plugin reaches it through an editor extension matched by `editorInfoField` ([0011](../decisions/0011-paste-menu-at-the-cursor.md)); where no extension matches the pasted editor, this is noticed by the menu opening at the fixed place on the screen rather than at the cursor on the Mac and the iPad.
 - **A002**: On the iPad and the iPhone, a paste can hand the URL as text and as a URI list differing by a trailing slash, or as a URI list alone with the text empty, as a copy from Safari's share sheet did once.
   - Source: the same probe build, 2026-12-15; [Auto Link Title, issue #120](https://github.com/zolrath/obsidian-auto-link-title/issues/120) reports the empty text on iOS (open, checked 2026-12-15).
   - Risk: a paste whose URL comes in neither, noticed by a URL pasted on an empty line on a device offering no menu.

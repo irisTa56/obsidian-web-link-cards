@@ -18,8 +18,8 @@ Web Link Cards draws a card for each titled link the note marks, and for every l
 
 ## Non-goals
 
-- **Cards for every link by default**: carding every line that holds only a link, as Glance does, was turned down for a preference for marking the links that become cards rather than the ones that do not [0012].
-- **Card content written into the note, other than a titled link the user asks for**: a value fetched wrong, as a generic title and no image on iOS, would stay in the note, and switching a card on or off would rewrite more than a marker [0012].
+- **Cards for every link by default**: carding every line that holds only a link, as Glance does, was turned down for a preference for marking the links that become cards rather than the ones that do not [0001], [0012].
+- **Card content written into the note, other than a titled link the user asks for**: a value fetched wrong, as a generic title and no image on iOS, would stay in the note, and switching a card on or off would rewrite more than a marker [0001], [0012].
 - **An external favicon service**: measured over a collection of real bookmarks, it found an icon for about a tenth of the web-page hosts and for none of the hosts among the bookmarks still in use, while it would receive the name of each host it was asked about [0009].
 - **Changing `![](URL)` embeds**: Obsidian's own embed already plays a video or shows a post in place, and is left as it is.
 - **Adding links through the share sheet**: Obsidian's [share sheet](https://obsidian.md/help/Obsidian/Obsidian+for+iOS+and+iPadOS) already captures a web page into a note on iOS and iPadOS (checked 2026-12-12), and this plugin has nothing to add there.
@@ -32,6 +32,7 @@ Web Link Cards draws a card for each titled link the note marks, and for every l
 Cards for marked links and bookmark folders comes first, and Paste suggestions follows it.
 
 [0012]: decisions/0012-titled-link-items-on-a-bare-url.md
+[0001]: decisions/0001-mark-cards-with-a-trailing-comment.md
 [0009]: decisions/0009-no-external-favicon-service.md
 [0002]: decisions/0002-card-folders-chosen-in-settings.md
 [0004]: decisions/0004-cache-in-per-device-indexeddb.md
