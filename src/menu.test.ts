@@ -184,6 +184,17 @@ describe("the items of the editor menu", () => {
     });
   }
 
+  it(`keeps the titled link and gives the reason on "${TITLED_CARD}" where the title cannot be fetched`, async () => {
+    const m = open("https://a.com/");
+    m.results.title = { kind: "failed", reason: "getaddrinfo ENOTFOUND a.com" };
+    m.clicks.get(TITLED_CARD)?.();
+    await m.settle();
+    assert.equal(m.lines[0], "[https://a.com/](https://a.com/) <!-- card -->");
+    assert.deepEqual(m.notices, [
+      "The page's title could not be fetched: getaddrinfo ENOTFOUND a.com",
+    ]);
+  });
+
   it("offers nothing on a line that holds no link-only line", () => {
     assert.deepEqual(open("some text").titles, []);
     assert.deepEqual(open("text https://a.com/").titles, []);
