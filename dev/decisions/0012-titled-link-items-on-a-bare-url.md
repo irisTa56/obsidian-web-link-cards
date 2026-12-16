@@ -7,7 +7,7 @@
 
 Supersedes [0008](0008-card-only-titled-links.md).
 0008 has the editor menu offer one item on a line that holds only a bare URL, which makes a card of it, adding the marker where the line is not in a folder chosen as [0002](0002-card-folders-chosen-in-settings.md) says.
-A URL pasted on an empty line is offered two items in a menu at the cursor, a titled link and a titled link with the card marker, the same in a chosen folder as elsewhere ([0011](0011-paste-menu-at-the-cursor.md), [phase 02](../plan/phase-02-paste-suggestions.md)).
+A URL pasted on an empty line is offered two items in a menu shown on the paste, a titled link and a titled link with the card marker, the same in a chosen folder as elsewhere ([0011](0011-paste-menu-at-the-cursor.md), [phase 02](../plan/phase-02-paste-suggestions.md)).
 0008's context and rejected alternatives still hold, and are not repeated here.
 
 - The two menus offer the same items on a bare URL, so the same line is rewritten by one rule whichever menu it is picked from (a preference).

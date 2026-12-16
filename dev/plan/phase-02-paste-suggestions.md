@@ -5,7 +5,7 @@
 
 ## Goal
 
-On a Mac, an iPad and an iPhone, pasting a URL on an empty line offers, at the cursor, to turn it into a link titled with the page's title, marked as a card or not, so copying a URL and pasting it is enough to add a bookmark or a card.
+On a Mac, an iPad and an iPhone, pasting a URL on an empty line offers, in a menu shown on the paste, to turn it into a link titled with the page's title, marked as a card or not, so copying a URL and pasting it is enough to add a bookmark or a card.
 The editor menu offers the same choice on a line that holds only a bare URL, so a URL already in a note becomes either in the same way.
 
 ## Requirements & Constraints
@@ -16,7 +16,7 @@ The editor menu offers the same choice on a line that holds only a bare URL, so 
   - what is pasted is one `http` or `https` URL and nothing else, read from the clipboard's text, or from its URI list where the text is empty (A002);
     - where both hold a URL, the text's is taken, on the judgment, not checked against any source, that the text is the string the user meant to copy;
   - the line with the URL in it reads as a line holding only a bare URL by the rule that decides link-only lines for cards ([phase 01, R001](phase-01-cards.md#requirements--constraints)), so no choice is offered in a list item, a quote, a code block, the frontmatter, a comment or a math block.
-- **R002**: Where R001 holds, the plugin writes the URL as pasted and shows a menu at the cursor, or at a fixed place on the screen where it cannot tell the cursor's position, with two items, the same in a note under a chosen folder as elsewhere ([0011](../decisions/0011-paste-menu-at-the-cursor.md)):
+- **R002**: Where R001 holds, the plugin writes the URL as pasted and shows a menu at the cursor, or at a fixed place on the screen where it cannot tell the cursor's position, which on the iPhone Obsidian shows as a sheet from the bottom of the screen instead (A001), with two items, the same in a note under a chosen folder as elsewhere ([0011](../decisions/0011-paste-menu-at-the-cursor.md)):
   - **Titled link**: rewrites the line as `[URL](URL)` at once, then writes the page's title as the link's name;
     - where the rewritten line would not read as one titled link-only line to the same URL, a notice says so and the line keeps the URL as pasted, as [0012](../decisions/0012-titled-link-items-on-a-bare-url.md) has the editor menu do;
     - the title is written as the editor menu's "Write the page's title" writes it, escaped, and only where the line still reads as that link when the fetch returns ([phase 01, R007](phase-01-cards.md#requirements--constraints));
@@ -36,7 +36,7 @@ The editor menu offers the same choice on a line that holds only a bare URL, so 
 
 ## Assumptions & Risks
 
-- **A001**: On the Mac, the iPad and the iPhone, Obsidian's `editor-paste` event reaches the plugin before the paste is inserted, `preventDefault` keeps Obsidian from inserting it, and a `Menu` shown at the coordinates `editor.cm` gives for the cursor opens there, takes a click or a tap, and closes without a pick on Esc on the Mac and on a tap outside it on the iPad and the iPhone, leaving the URL in the line. Source: a probe build run on 2026-12-15, and on 2026-12-16 for the tap outside ([0011](../decisions/0011-paste-menu-at-the-cursor.md)).
+- **A001**: On the Mac, the iPad and the iPhone, Obsidian's `editor-paste` event reaches the plugin before the paste is inserted, `preventDefault` keeps Obsidian from inserting it, and a `Menu` shown at the coordinates `editor.cm` gives for the cursor opens there on the Mac and the iPad, and as a sheet from the bottom of the screen on the iPhone, takes a click or a tap, and closes without a pick on Esc on the Mac and on a tap outside it on the iPad and the iPhone, leaving the URL in the line. Source: a probe build run on 2026-12-15, and on 2026-12-16 for the tap outside, with where the menu opened as seen on each device ([0011](../decisions/0011-paste-menu-at-the-cursor.md)).
   - Risk: a release that drops `editor.cm` or changes its `coordsAtPos`, noticed by the menu opening at the fixed place on the screen rather than at the cursor.
 - **A002**: On the iPad and the iPhone, a paste can hand the URL as text and as a URI list differing by a trailing slash, or as a URI list alone with the text empty, as a copy from Safari's share sheet did once. Source: the same probe build, 2026-12-15; [Auto Link Title, issue #120](https://github.com/zolrath/obsidian-auto-link-title/issues/120) reports the empty text on iOS (open, checked 2026-12-15).
   - Risk: a paste whose URL comes in neither, noticed by a URL pasted on an empty line on a device offering no menu.
@@ -59,12 +59,12 @@ None.
 
 ## Done when
 
-- **Pasting a URL on an empty line offers the two items at the cursor, on the Mac, the iPad and the iPhone, and each rewrites the line as R002 says** — verifies R001, R002, R005, A001.
-  - On each device, a URL copied in a browser and pasted on an empty line shows the menu at the cursor, the line holding the URL as copied.
+- **Pasting a URL on an empty line offers the two items on the Mac, the iPad and the iPhone, and each rewrites the line as R002 says** — verifies R001, R002, R005, A001.
+  - On each device, a URL copied in a browser and pasted on an empty line shows the menu, at the cursor on the Mac and the iPad and as a sheet on the iPhone, the line holding the URL as copied.
   - "Titled link" leaves `[title](URL)`, and "Titled link with the card marker" leaves the same with `<!-- card -->`, drawn as a card in the marked lines' form in a note outside the chosen folders.
   - In a note under a chosen folder, "Titled link" leaves a line drawn in the chosen folders' form, and the marker item one drawn in the marked lines' form.
   - Esc on the Mac, and a tap outside the menu on the iPad and the iPhone, leave the URL.
-  - Where the cursor's position cannot be told, the menu shows at the fixed place and the URL stays in the line.
+  - On the Mac and the iPad, where the cursor's position cannot be told, the menu shows at the fixed place and the URL stays in the line.
   - Check: unit tests over the line rewriting, and over where the menu shows with and without the cursor's position; a note is pasted into on each device and its lines compared with the list above.
 - **On the iPad and the iPhone, a URL copied through Safari's share sheet is offered the same menu** — verifies R001, A002.
   - Check: unit tests read the URL from a clipboard holding only a URI list, and from one holding text and a URI list that differ by a trailing slash; a URL copied through the share sheet is pasted on each device.

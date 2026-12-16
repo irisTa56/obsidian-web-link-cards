@@ -22,6 +22,7 @@ A probe build was run on 2026-12-15 that offered the choices in either of two wa
 
 - On the Mac, both opened right after the paste, took a click, and closed on Esc.
 - On the iPad and the iPhone, both opened and took a tap.
+- The `Menu` opened near the cursor on the Mac and the iPad, and on the iPhone as a sheet from the bottom of the screen, away from the coordinates given (as seen by the person running the probe, reported 2026-12-16).
 - On all three devices, the taken paste left the line holding the URL the plugin inserted and nothing of Obsidian's.
 - On the iPad and the iPhone, the clipboard can hand the paste the URL twice, as text and as a URI differing by a trailing slash, as `https://obsidian.md` and `https://obsidian.md/`; where the paste was left to Obsidian, it inserted `[https://obsidian.md](https://obsidian.md/)`, so the armed `EditorSuggest` met a line that no longer held the bare URL.
 - On the iPad, the armed `EditorSuggest` reopened about twenty times within a third of a second after one paste.
@@ -30,7 +31,7 @@ With every community plugin turned off on the iPad, a URL copied from Safari's a
 
 ## Decision
 
-The plugin takes the paste of a URL it will offer to turn into a titled link, inserts the URL as written, and shows Obsidian's `Menu` with the choices at the cursor, placed by the coordinates `editor.cm` gives.
+The plugin takes the paste of a URL it will offer to turn into a titled link, inserts the URL as written, and shows Obsidian's `Menu` with the choices at the cursor, placed by the coordinates `editor.cm` gives; on the iPhone, Obsidian shows it as a sheet from the bottom of the screen instead.
 Where `editor.cm` gives none, the menu shows at a fixed place on the screen.
 Dismissing the menu leaves the URL as pasted, where Obsidian's own paste on the iPad and the iPhone can write a Markdown link instead.
 
