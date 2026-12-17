@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { EditorState, StateEffect, StateField } from "@codemirror/state";
+import { EditorSelection, EditorState, StateEffect, StateField } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { JSDOM } from "jsdom";
 import { type CardSettings, DEFAULT_SETTINGS } from "./cards.ts";
@@ -333,6 +333,20 @@ describe("livePreviewCards", () => {
     view.dispatch({ selection: { anchor: view.state.doc.line(4).from } });
     press(view, "ArrowLeft");
     assert.equal(view.state.selection.main.head, card.to);
+    view.destroy();
+  });
+
+  it("moves the cursor between the rows of a wrapped line above a card's line, not onto it", async () => {
+    const { open } = setup();
+    const view = open();
+    await focusEditor(view);
+    const above = view.state.doc.line(2);
+    view.dispatch({ selection: { anchor: above.from } });
+    // jsdom lays nothing out, so this stands in for CodeMirror moving the cursor
+    // from a wrapped line's first row to its next, which stays in the line.
+    view.moveVertically = (range) => EditorSelection.cursor(range.head);
+    press(view, "ArrowDown");
+    assert.equal(view.state.selection.main.head, above.from);
     view.destroy();
   });
 
