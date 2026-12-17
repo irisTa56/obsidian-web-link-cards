@@ -7,7 +7,8 @@
 
 Supersedes [0006](0006-draw-cards-through-decorations.md).
 Under 0006, a card replaces its link's whole line while the cursor is off the line and gives way to the line's Markdown while the cursor is on it, and the arrow keys move past a card's line, reaching it only on a note's first line, so the card's corner button is the way to the line.
-0006's context and its rejected alternatives other than letting the arrow keys stop on the card's line still hold, and are not repeated here.
+0006's context still holds, and is not repeated here.
+Of its rejected alternatives, letting the arrow keys stop on the card's line is taken up here, the in-line widget is weighed again below, and the others still hold.
 Its rejection of keeping the line's Markdown visible with the card drawn below it, since every card would show its link twice, still holds for the lines the selection does not touch, which the card goes on replacing; on a line the selection touches, the line's Markdown shows either way, and only whether the card stays drawn below it is decided here.
 
 - In Live Preview, Obsidian shows the Markdown of a line the cursor is on, such as a heading's, and the arrow keys move the cursor onto such a line (Obsidian on the Mac, checked 2026-12-17).
@@ -23,7 +24,7 @@ In Live Preview, a card for a line of the note being edited is drawn through Cod
 The plugin never adds, moves or removes a node in the editor's lines itself.
 
 - While the editor has focus and the selection touches the line, the line shows its Markdown and the card is drawn below it; otherwise the card replaces the whole line.
-- The keys that move the cursor up, down, left and right move it onto a card's line as onto any other line, and with Shift extend the selection onto it the same way.
+- The arrow keys move the cursor onto a card's line as onto any other line, up and down from the lines beside it and left and right across a line's end, and with Shift extend the selection onto it the same way.
 - A card replacing its line has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown, so a device without those keys reaches the line too; a card drawn below its line's Markdown has none, since the cursor is already on the line.
 - On a card whose fetch failed, a tap or a click on its broken-link icon shows the failure's reason instead of opening the link.
 - A click or a tap anywhere else on the card opens the link.
@@ -38,7 +39,7 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 - **Keeping 0006's keys, which move past a card's line**: a card's line is then the one line of a note the keys do not reach, unlike a heading's or an embed's, and editing it from the keyboard takes pointing at the corner button.
 - **Letting the keys reach the line, with the card giving way to the Markdown as under 0006**: moving through a folder of bookmarks with the arrow keys shrinks and regrows each card in turn, shifting the lines below by a card's height less the line's Markdown's each time, where Obsidian keeps an embed drawn below its line.
 - **Replacing only the link and the marker with a widget inside the line, which stays an ordinary editor line**: the keys reached such a line with no handling of the plugin's in 0006's probe, but the card then leaves a strip beside it to tap for the cursor, which adds a second place to choose between on every card line, where a card the line's full width leaves only the card (a preference).
-- **Drawing the card below only the line the selection's head is on, replacing the other lines the selection touches**: Select all would change the note's height by one line's Markdown alone, but the lines inside the selection would stay cards, so the selection would cover Markdown the note does not show, where every line the selection touches already shows its Markdown.
+- **Drawing the card below only the line the selection's head is on, replacing the other lines the selection touches**: Select all would change the note's height by one line's Markdown alone, but the lines inside the selection would stay cards, so the selection would cover Markdown the note does not show, where the plugin already shows the Markdown of every line the selection touches.
 
 ## Consequences
 
@@ -46,6 +47,7 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 - **Risks**:
   - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, or a card drawn below one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
   - CodeMirror moved the cursor past a widget that replaces a whole line in 0006's probe, so the keys reach a line such a card replaces only through handling the plugin adds; a key that Obsidian or another plugin binds to the same motion ahead of the plugin's would still move past it, which shows as that key skipping a card's line.
+  - Other keys that move the cursor across lines, such as moving by a word or a page, are not covered, so they may still move past a card's line.
   - A selection that touches several card lines, such as Select all or a long selection extended with Shift, shows each of them as its Markdown with the card below, so those links show twice and take the height of both while the selection lasts; this shows as tall, doubled cards under such a selection.
   - A later Obsidian release that opens the editor menu before a card's own handler runs would open it on a right-click on a card; this shows as a menu opening there.
   - A context in which Obsidian gives the post-processor no section shows its marked links as plain links; this shows in that context on either device.
