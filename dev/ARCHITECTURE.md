@@ -72,7 +72,7 @@ They are listed from the note's source to the views.
 
 The behavior below rests, at least in part, on Obsidian's runtime, such as its layout, its taps and its rendering, which the tests do not reach; the plans of [phase 01](plan/phase-01-cards.md#done-when) and [phase 02](plan/phase-02-paste-suggestions.md#done-when) record on which device each was checked:
 
-- In Live Preview, a card line shows as its Markdown while the editor has focus and the selection touches the line, and as a card otherwise, so a note opened without focus draws its first line as a card; the card's corner button puts the cursor at the line's end [0006].
+- In Live Preview, a card line shows its Markdown while the editor has focus and the selection touches the line, and shows as a card otherwise, so a note opened without focus draws its first line as a card; the card's corner button puts the cursor at the line's end [0013].
 - A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0013].
 - Text selected in a card, by dragging on the Mac or by a long press on the iPad, opens nothing and can be copied.
 - Cards show in notes embedded in another and in hover previews, where the folder of the note the lines belong to decides.
@@ -104,7 +104,6 @@ The behavior below rests, at least in part, on Obsidian's runtime, such as its l
 [0002]: decisions/0002-card-folders-chosen-in-settings.md
 [0004]: decisions/0004-cache-in-per-device-indexeddb.md
 [0005]: decisions/0005-toggle-from-the-editor-menu.md
-[0006]: decisions/0006-draw-cards-through-decorations.md
 [0013]: decisions/0013-arrow-keys-reach-card-lines.md
 [0007]: decisions/0007-draw-a-card-whatever-the-fetch-returns.md
 [0011]: decisions/0011-paste-menu-at-the-cursor.md

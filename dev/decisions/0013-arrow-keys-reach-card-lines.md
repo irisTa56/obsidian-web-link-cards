@@ -8,11 +8,11 @@
 Supersedes [0006](0006-draw-cards-through-decorations.md).
 Under 0006, a card replaces its link's whole line while the cursor is off the line and gives way to the line's Markdown while the cursor is on it, and the arrow keys move past a card's line, reaching it only on a note's first line, so the card's corner button is the way to the line.
 0006's context and its other rejected alternatives still hold, and are not repeated here.
-Its rejection of keeping the line's Markdown visible with the card drawn below it, since every card would show its link twice, still holds for the lines the cursor is off, which the card goes on replacing; on the line the cursor is on, the line's Markdown shows either way, and only whether the card stays drawn below it is decided here.
+Its rejection of keeping the line's Markdown visible with the card drawn below it, since every card would show its link twice, still holds for the lines the selection does not touch, which the card goes on replacing; on a line the selection touches, the line's Markdown shows either way, and only whether the card stays drawn below it is decided here.
 
 - In Live Preview, Obsidian shows the Markdown of a line the cursor is on, such as a heading's, and the arrow keys move the cursor onto such a line (Obsidian on the Mac, checked 2026-12-17).
 - A line that holds only an embed, written as `![name](URL)` to a video, is reached by the arrow keys, and while the cursor is on it Obsidian shows the line's Markdown and keeps the embed drawn below it (Obsidian on the Mac, checked 2026-12-17).
-- A card the cursor turns into its Markdown changes the note's height by the card's height less one line, and one kept below the Markdown changes it by one line, so moving through a folder of bookmarks with the arrow keys shifts the lines below by one line at each card rather than by a card.
+- A card the cursor turns into its Markdown changes the note's height by the card's height less the line's Markdown's, and one kept below the Markdown changes it by the Markdown's height alone, so moving through a folder of bookmarks with the arrow keys shifts the lines below by a line's Markdown at each card rather than by nearly a card (as the layout gives it, not measured).
 - Cards behave on the keys as Obsidian's own drawing of a line does (a preference).
 
 ## Decision
@@ -34,7 +34,7 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 ## Rejected alternatives
 
 - **Keeping 0006's keys, which move past a card's line**: a card's line is then the one line of a note the keys do not reach, unlike a heading's or an embed's, and editing it from the keyboard takes pointing at the corner button.
-- **Letting the keys reach the line, with the card giving way to the Markdown as under 0006**: moving through a folder of bookmarks with the arrow keys shrinks and regrows each card in turn, shifting the lines below by a card's height less one line each time, where Obsidian keeps an embed drawn below its line.
+- **Letting the keys reach the line, with the card giving way to the Markdown as under 0006**: moving through a folder of bookmarks with the arrow keys shrinks and regrows each card in turn, shifting the lines below by a card's height less the line's Markdown's each time, where Obsidian keeps an embed drawn below its line.
 
 ## Consequences
 
@@ -42,5 +42,6 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 - **Risks**:
   - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, or a card drawn below one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
   - The keys reach a card's line through the plugin's own handling wherever CodeMirror would move the cursor past a widget that replaces a whole line; a key that Obsidian or another plugin binds to the same motion ahead of the plugin's would still move past it, which shows as that key skipping a card's line.
+  - A selection that touches several card lines, such as Select all or a long selection extended with Shift, shows each of them as its Markdown with the card below, so those links show twice and take the height of both while the selection lasts; this shows as tall, doubled cards under such a selection.
   - A later Obsidian release that opens the editor menu before a card's own handler runs would open it on a right-click on a card; this shows as a menu opening there.
   - A context in which Obsidian gives the post-processor no section shows its marked links as plain links; this shows in that context on either device.
