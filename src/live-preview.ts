@@ -1,6 +1,7 @@
 import {
   EditorSelection,
   type EditorState,
+  findClusterBreak,
   type Extension,
   Prec,
   RangeSetBuilder,
@@ -291,7 +292,7 @@ function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extensi
       if (state.doc.lineAt(next.head).number === from.number) return false;
       // The card's line is not laid out to place the cursor by its x, but the
       // next vertical move goes back to the column the cursor had.
-      at = to.from + Math.min(main.head - from.from, to.length);
+      at = to.from + clusterStart(to.text, Math.min(main.head - from.from, to.length));
       goal = next.goalColumn ?? main.goalColumn;
     } else {
       if (main.head !== (by === 1 ? from.to : from.from)) return false;
@@ -318,6 +319,12 @@ function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extensi
     bind("ArrowRight", 1, false),
     bind("ArrowLeft", -1, false),
   ]);
+}
+
+/** The start of the character `at` falls in, or `at` where a character starts there. */
+function clusterStart(text: string, at: number): number {
+  const before = findClusterBreak(text, at, false);
+  return findClusterBreak(text, before) === at ? at : before;
 }
 
 /**

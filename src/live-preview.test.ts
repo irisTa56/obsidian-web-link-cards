@@ -459,6 +459,16 @@ describe("livePreviewCards", () => {
     view.destroy();
   });
 
+  it("puts the cursor on a card's line at a character's start, not inside an emoji", async () => {
+    const { open } = setup(["hello", "[😀A](https://a.com/) <!-- card -->"].join("\n"));
+    const view = open();
+    await focusEditor(view, 2);
+    view.dispatch({ selection: { anchor: 2 } });
+    press(view, "ArrowDown");
+    assert.equal(view.state.selection.main.head, view.state.doc.line(2).from + 1);
+    view.destroy();
+  });
+
   it("leaves a card's line hidden in a folded section to the editor", async () => {
     const { open } = setup(["# H", "[A](https://a.com/) <!-- card -->", "end"].join("\n"));
     const view = open();
