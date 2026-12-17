@@ -53,7 +53,7 @@ They are listed from the note's source to the views.
 ## Invariants
 
 - Which lines are cards is decided from the note's source and path, in both views: `lines.ts` finds the link-only lines in the source, and `cards.ts` picks the cards among them by the marker, the note's path and the settings; neither view reads Obsidian's editor syntax tree or metadata cache for it.
-- The plugin never adds, moves or removes a node in the editor's lines; Live Preview draws cards only through decorations [0006].
+- The plugin never adds, moves or removes a node in the editor's lines; Live Preview draws cards only through decorations [0013].
 - A card's title is the text of the link Obsidian renders, taken from Reading view's link or from `MarkdownRenderer.render`, never from a reading of the plugin's own [0010].
 - What a page gives is drawn as text, never as HTML or Markdown, and a card loads an image or icon URL only where it is `http`, `https` or a `data:` image.
 - Nothing fetched is written into the note, except a title the user asks a menu to write [0012].
@@ -72,8 +72,8 @@ They are listed from the note's source to the views.
 
 The behavior below rests, at least in part, on Obsidian's runtime, such as its layout, its taps and its rendering, which the tests do not reach; the plans of [phase 01](plan/phase-01-cards.md#done-when) and [phase 02](plan/phase-02-paste-suggestions.md#done-when) record on which device each was checked:
 
-- In Live Preview, a card line shows as its Markdown while the editor has focus and the selection touches the line, and as a card otherwise, so a note opened without focus draws its first line as a card; the card's corner button puts the cursor at the line's end [0006].
-- A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0006].
+- In Live Preview, a card line shows its Markdown while the editor has focus and the selection touches the line, and shows as a card otherwise, so a note opened without focus draws its first line as a card; the card's corner button puts the cursor at the line's end [0013].
+- A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0013].
 - Text selected in a card, by dragging on the Mac or by a long press on the iPad, opens nothing and can be copied.
 - Cards show in notes embedded in another and in hover previews, where the folder of the note the lines belong to decides.
 - A card's title is the text of the link Reading view renders, in both views, math included, also in the first note opened after Obsidian starts [0010].
@@ -104,7 +104,7 @@ The behavior below rests, at least in part, on Obsidian's runtime, such as its l
 [0002]: decisions/0002-card-folders-chosen-in-settings.md
 [0004]: decisions/0004-cache-in-per-device-indexeddb.md
 [0005]: decisions/0005-toggle-from-the-editor-menu.md
-[0006]: decisions/0006-draw-cards-through-decorations.md
+[0013]: decisions/0013-arrow-keys-reach-card-lines.md
 [0007]: decisions/0007-draw-a-card-whatever-the-fetch-returns.md
 [0011]: decisions/0011-paste-menu-at-the-cursor.md
 [0012]: decisions/0012-titled-link-items-on-a-bare-url.md

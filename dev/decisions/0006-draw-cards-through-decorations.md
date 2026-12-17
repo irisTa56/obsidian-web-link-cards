@@ -1,6 +1,6 @@
 # 0006. Live Preview draws the lines of the note being edited as CodeMirror decorations, with a button that returns a card to its Markdown
 
-- Status: Accepted
+- Status: Superseded by [0013](0013-arrow-keys-reach-card-lines.md)
 - Date: 2026-12-12
 
 ## Context
