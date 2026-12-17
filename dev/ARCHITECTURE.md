@@ -3,7 +3,7 @@
 ## Bird's-eye view
 
 Web Link Cards draws a card in place of a line that holds only a titled web link, `[name](URL)`, where the line ends with the marker `<!-- card -->` or its note sits under a folder chosen in the settings [0012], [0002].
-Which lines are cards is decided from the note's Markdown source, the same way in both views: Live Preview replaces each such line of the note being edited with a CodeMirror block widget, and Reading view's Markdown post-processor replaces the link Obsidian rendered for it, in embedded notes and hover previews too.
+Which lines are cards is decided from the note's Markdown source, the same way in both views: Live Preview draws each such line of the note being edited as a CodeMirror block widget, in place of the line or, while the selection touches it, below its Markdown, and Reading view's Markdown post-processor replaces the link Obsidian rendered for it, in embedded notes and hover previews too.
 What a card shows is fetched from the linked page itself through `requestUrl` and cached per device in IndexedDB.
 The plugin changes the note only when the user does one of these:
 
@@ -36,6 +36,7 @@ They are listed from the note's source to the views.
   What it needs from Obsidian, such as icons and notices, comes through `CardUi`.
 - [`live-preview.ts`](../src/live-preview.ts): the editor extension.
   A state field holds a block widget for each card line of the note being edited, at the highest precedence, and a view plugin recomputes the lines on a settings change or a rename of the note.
+  A key map, also at the highest precedence, moves the cursor onto a card line where an arrow key would move it past the widget.
   Each widget reads its link's state when CodeMirror builds it and redraws its own holder when that state changes.
 - [`reading-view.ts`](../src/reading-view.ts): the Markdown post-processor, and `CardChild`, a card in rendered Markdown that redraws itself when its link's state, the rendered link's text, the settings or its note's path change.
 
@@ -72,7 +73,7 @@ They are listed from the note's source to the views.
 
 The behavior below rests, at least in part, on Obsidian's runtime, such as its layout, its taps and its rendering, which the tests do not reach; the plans of [phase 01](plan/phase-01-cards.md#done-when) and [phase 02](plan/phase-02-paste-suggestions.md#done-when) record on which device each was checked:
 
-- In Live Preview, a card line shows its Markdown while the editor has focus and the selection touches the line, and shows as a card otherwise, so a note opened without focus draws its first line as a card; the card's corner button puts the cursor at the line's end [0013].
+- In Live Preview, a card line shows its Markdown with the card below it while the editor has focus and the selection touches the line, and shows as the card alone otherwise, so a note opened without focus draws its first line as a card; the arrow keys move the cursor onto a card line, and the corner button of a card shown alone puts the cursor at the line's end [0013].
 - A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0013].
 - Text selected in a card, by dragging on the Mac or by a long press on the iPad, opens nothing and can be copied.
 - Cards show in notes embedded in another and in hover previews, where the folder of the note the lines belong to decides.
