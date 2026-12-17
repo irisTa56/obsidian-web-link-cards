@@ -46,6 +46,12 @@ const markdownLines = (view: EditorView) =>
     line.textContent?.includes("<!-- card -->"),
   );
 
+/** Presses a key in the editor, as a keyboard would. */
+const press = (view: EditorView, key: string, shiftKey = false) =>
+  view.contentDOM.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }),
+  );
+
 /**
  * Gives pending timers a moment to run, before a check that something has not
  * changed; a check that something has changed waits with `eventually`.
@@ -292,6 +298,66 @@ describe("livePreviewCards", () => {
     assert.equal(markdownLines(view).length, 1);
     card.blur();
     await eventually(() => assert.equal(markdownLines(view).length, 0));
+    view.destroy();
+  });
+
+  it("moves the cursor down onto a card's line", async () => {
+    const { open } = setup();
+    const view = open();
+    await focusEditor(view);
+    view.dispatch({ selection: { anchor: view.state.doc.line(2).from } });
+    press(view, "ArrowDown");
+    assert.equal(view.state.doc.lineAt(view.state.selection.main.head).number, 3);
+    assert.equal(markdownLines(view).length, 1);
+    view.destroy();
+  });
+
+  it("moves the cursor up onto a card's line", async () => {
+    const { open } = setup();
+    const view = open();
+    await focusEditor(view);
+    view.dispatch({ selection: { anchor: view.state.doc.line(4).from } });
+    press(view, "ArrowUp");
+    assert.equal(view.state.doc.lineAt(view.state.selection.main.head).number, 3);
+    view.destroy();
+  });
+
+  it("moves the cursor across a line's end onto a card's line, either way", async () => {
+    const { open } = setup();
+    const view = open();
+    await focusEditor(view);
+    const card = view.state.doc.line(3);
+    view.dispatch({ selection: { anchor: view.state.doc.line(2).to } });
+    press(view, "ArrowRight");
+    assert.equal(view.state.selection.main.head, card.from);
+    view.dispatch({ selection: { anchor: view.state.doc.line(4).from } });
+    press(view, "ArrowLeft");
+    assert.equal(view.state.selection.main.head, card.to);
+    view.destroy();
+  });
+
+  it("extends the selection onto a card's line with Shift", async () => {
+    const { open } = setup();
+    const view = open();
+    await focusEditor(view);
+    const anchor = view.state.doc.line(2).from;
+    view.dispatch({ selection: { anchor } });
+    press(view, "ArrowDown", true);
+    const { main } = view.state.selection;
+    assert.equal(main.anchor, anchor);
+    assert.equal(view.state.doc.lineAt(main.head).number, 3);
+    view.destroy();
+  });
+
+  it("draws no corner button on a card below its line's Markdown", async () => {
+    const { open } = setup();
+    const view = open();
+    await focusEditor(view);
+    view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
+    const below = markdownLines(view)[0]?.nextElementSibling;
+    assert.ok(below?.querySelector(".wlc-card"));
+    assert.equal(below?.querySelector(".wlc-edit"), null);
+    assert.equal(view.dom.querySelectorAll(".wlc-edit").length, 1);
     view.destroy();
   });
 });

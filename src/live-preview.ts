@@ -1,4 +1,5 @@
 import {
+  EditorSelection,
   type EditorState,
   type Extension,
   Prec,
@@ -11,6 +12,7 @@ import {
   Decoration,
   type DecorationSet,
   EditorView,
+  keymap,
   ViewPlugin,
   WidgetType,
 } from "@codemirror/view";
@@ -98,6 +100,8 @@ class CardWidget extends WidgetType {
   private readonly path: string;
   private readonly context: LivePreviewContext;
   private readonly titles: Titles;
+  /** Whether the card replaces its line, and so has the button that shows the line's Markdown. */
+  private readonly replaces: boolean;
 
   constructor(
     line: CardLine,
@@ -105,6 +109,7 @@ class CardWidget extends WidgetType {
     path: string,
     context: LivePreviewContext,
     titles: Titles,
+    replaces: boolean,
   ) {
     super();
     this.line = line;
@@ -112,10 +117,15 @@ class CardWidget extends WidgetType {
     this.path = path;
     this.context = context;
     this.titles = titles;
+    this.replaces = replaces;
   }
 
   override eq(other: CardWidget): boolean {
-    return other.source === this.source && other.line.form === this.line.form;
+    return (
+      other.source === this.source &&
+      other.line.form === this.line.form &&
+      other.replaces === this.replaces
+    );
   }
 
   // CodeMirror builds a widget only where it is drawn, near the viewport, so a
@@ -131,14 +141,16 @@ class CardWidget extends WidgetType {
     const draw = () => {
       // Until Obsidian has rendered the link, the card has no title.
       const link = { url: this.line.url, title: title ?? "", form: this.line.form };
-      const card = renderCard(doc, link, service.state(this.line.url), ui, {
-        onEdit: () => {
-          // Puts the cursor at the end of the card's line, which shows its Markdown.
-          const at = view.posAtDOM(holder);
-          view.dispatch({ selection: { anchor: view.state.doc.lineAt(at).to } });
-          view.focus();
-        },
-      });
+      // A card below its line's Markdown has the cursor on the line already.
+      const onEdit = this.replaces
+        ? () => {
+            // Puts the cursor at the end of the card's line, which shows its Markdown.
+            const at = view.posAtDOM(holder);
+            view.dispatch({ selection: { anchor: view.state.doc.lineAt(at).to } });
+            view.focus();
+          }
+        : undefined;
+      const card = renderCard(doc, link, service.state(this.line.url), ui, { onEdit });
       holder.replaceChildren(card);
     };
     draw();
@@ -246,7 +258,70 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
     // replacing a `[name](URL)` line, which then draws blank.
     Prec.highest(field),
     relay,
+    Prec.highest(cardKeys((state) => state.field(field).lines)),
   ];
+}
+
+/** Where a key moves the cursor from the head, if it would pass a card's line. */
+type Target = (
+  state: EditorState,
+  head: number,
+  card: (line: number) => boolean,
+) => number | undefined;
+
+/** Moves to the line `by` lines from the head's, keeping the column where it fits. */
+const vertical =
+  (by: 1 | -1): Target =>
+  (state, head, card) => {
+    const from = state.doc.lineAt(head);
+    const number = from.number + by;
+    if (number < 1 || number > state.doc.lines || !card(number)) return undefined;
+    const to = state.doc.line(number);
+    return to.from + Math.min(head - from.from, to.length);
+  };
+
+/** Moves across the head's line's end onto the next line, or its start onto the previous one. */
+const across =
+  (by: 1 | -1): Target =>
+  (state, head, card) => {
+    const from = state.doc.lineAt(head);
+    const number = from.number + by;
+    if (head !== (by === 1 ? from.to : from.from)) return undefined;
+    if (number < 1 || number > state.doc.lines || !card(number)) return undefined;
+    const to = state.doc.line(number);
+    return by === 1 ? to.from : to.to;
+  };
+
+/**
+ * Moves the cursor onto a card's line where a key would move it past: CodeMirror
+ * moves the cursor over a widget that replaces a whole line.
+ */
+function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extension {
+  const move = (target: Target, extend: boolean) => (view: EditorView) => {
+    const { state } = view;
+    if (state.selection.ranges.length > 1) return false;
+    const lines = linesOf(state);
+    // A line the selection touches shows its Markdown, which the keys reach unaided.
+    const card = (number: number) =>
+      lines.some((line) => line.line === number - 1 && !isTouched(state, line));
+    const { anchor, head } = state.selection.main;
+    const to = target(state, head, card);
+    if (to === undefined) return false;
+    const selection = extend ? EditorSelection.range(anchor, to) : EditorSelection.cursor(to);
+    view.dispatch({ selection, scrollIntoView: true, userEvent: "select" });
+    return true;
+  };
+  const bind = (key: string, target: Target) => ({
+    key,
+    run: move(target, false),
+    shift: move(target, true),
+  });
+  return keymap.of([
+    bind("ArrowDown", vertical(1)),
+    bind("ArrowUp", vertical(-1)),
+    bind("ArrowRight", across(1)),
+    bind("ArrowLeft", across(-1)),
+  ]);
 }
 
 /**
@@ -306,11 +381,11 @@ function decorate(
   const builder = new RangeSetBuilder<Decoration>();
   for (const line of lines) {
     const source = state.doc.sliceString(line.link.from, line.link.to);
-    const widget = new CardWidget(line, source, path, context, titles);
+    const touched = isTouched(state, line);
+    const widget = new CardWidget(line, source, path, context, titles, !touched);
     // A line the selection touches shows its Markdown with the card below it,
     // as Obsidian keeps an embed drawn below its line's Markdown.
-    if (isTouched(state, line))
-      builder.add(line.to, line.to, Decoration.widget({ widget, block: true, side: 1 }));
+    if (touched) builder.add(line.to, line.to, Decoration.widget({ widget, block: true, side: 1 }));
     else builder.add(line.from, line.to, Decoration.replace({ widget, block: true }));
   }
   return builder.finish();
