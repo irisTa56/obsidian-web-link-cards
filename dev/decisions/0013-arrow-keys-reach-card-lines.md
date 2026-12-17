@@ -37,9 +37,9 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 
 ## Consequences
 
-- **Dependencies added**: none beyond 0006's, `@codemirror/view` and `@codemirror/state`, which Obsidian supplies at run time.
+- **Dependencies added**: `@codemirror/view` and `@codemirror/state`, which Obsidian supplies at run time; the plugin imports from them and bundles none of their code.
 - **Risks**:
-  - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, or one drawn below one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
+  - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, or a card drawn below one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
   - The keys reach a card's line through the plugin's own handling wherever CodeMirror would move the cursor past a widget that replaces a whole line; a key that Obsidian or another plugin binds to the same motion ahead of the plugin's would still move past it, which shows as that key skipping a card's line.
   - A later Obsidian release that opens the editor menu before a card's own handler runs would open it on a right-click on a card; this shows as a menu opening there.
   - A context in which Obsidian gives the post-processor no section shows its marked links as plain links; this shows in that context on either device.
