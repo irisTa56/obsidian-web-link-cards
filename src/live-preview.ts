@@ -305,10 +305,13 @@ function decorate(
   const path = context.pathOf(state) ?? "";
   const builder = new RangeSetBuilder<Decoration>();
   for (const line of lines) {
-    if (isTouched(state, line)) continue;
     const source = state.doc.sliceString(line.link.from, line.link.to);
     const widget = new CardWidget(line, source, path, context, titles);
-    builder.add(line.from, line.to, Decoration.replace({ widget, block: true }));
+    // A line the selection touches shows its Markdown with the card below it,
+    // as Obsidian keeps an embed drawn below its line's Markdown.
+    if (isTouched(state, line))
+      builder.add(line.to, line.to, Decoration.widget({ widget, block: true, side: 1 }));
+    else builder.add(line.from, line.to, Decoration.replace({ widget, block: true }));
   }
   return builder.finish();
 }

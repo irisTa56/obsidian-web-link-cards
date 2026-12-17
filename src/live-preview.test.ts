@@ -40,6 +40,12 @@ const note = [
   "[C](https://c.com/)",
 ].join("\n");
 
+/** The editor lines that show a card line's Markdown. */
+const markdownLines = (view: EditorView) =>
+  [...view.dom.querySelectorAll<HTMLElement>(".cm-line")].filter((line) =>
+    line.textContent?.includes("<!-- card -->"),
+  );
+
 /**
  * Gives pending timers a moment to run, before a check that something has not
  * changed; a check that something has changed waits with `eventually`.
@@ -70,7 +76,7 @@ async function eventually(check: () => void) {
 async function focusEditor(view: EditorView) {
   view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
   view.focus();
-  await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1));
+  await eventually(() => assert.equal(markdownLines(view).length, 1));
   view.dispatch({ selection: { anchor: 0 } });
 }
 
@@ -158,10 +164,12 @@ describe("livePreviewCards", () => {
     await focusEditor(view);
     assert.deepEqual([...new Set(read)].sort(), ["https://a.com/", "https://b.com/"]);
     assert.equal(listeners(), 2);
-    // The cursor on a card's line shows its Markdown in place of the card.
+    // The cursor on a card's line keeps its card drawn below the Markdown.
     view.dispatch({ selection: { anchor: note.indexOf("[A]") + 1 } });
-    assert.equal(listeners(), 1);
-    view.dispatch({ selection: { anchor: 0 } });
+    assert.equal(listeners(), 2);
+    view.dispatch({ effects: setLivePreview.of(false) });
+    assert.equal(listeners(), 0);
+    view.dispatch({ effects: setLivePreview.of(true) });
     assert.equal(listeners(), 2);
     view.destroy();
     assert.equal(listeners(), 0);
@@ -202,6 +210,7 @@ describe("livePreviewCards", () => {
     const view = open();
     assert.equal(view.state.selection.main.head, 0);
     assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    assert.equal(markdownLines(view).length, 0);
     view.destroy();
   });
 
@@ -217,7 +226,7 @@ describe("livePreviewCards", () => {
     cards[1]?.focus();
     await settle();
     assert.equal(window.document.activeElement, cards[1]);
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    assert.equal(markdownLines(view).length, 0);
     view.destroy();
   });
 
@@ -225,11 +234,11 @@ describe("livePreviewCards", () => {
     const { open } = setup();
     const view = open();
     view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    assert.equal(markdownLines(view).length, 0);
     view.focus();
-    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1));
+    await eventually(() => assert.equal(markdownLines(view).length, 1));
     view.contentDOM.blur();
-    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2));
+    await eventually(() => assert.equal(markdownLines(view).length, 0));
     view.destroy();
   });
 
@@ -239,7 +248,7 @@ describe("livePreviewCards", () => {
     const button = view.dom.querySelectorAll(".wlc-edit")[0] as HTMLElement;
     button.click();
     assert.equal(view.state.selection.main.head, view.state.doc.line(3).to);
-    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1));
+    await eventually(() => assert.equal(markdownLines(view).length, 1));
     view.destroy();
   });
 
@@ -249,18 +258,23 @@ describe("livePreviewCards", () => {
     await focusEditor(view);
     view.setState(create());
     view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
-    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1));
+    await eventually(() => assert.equal(markdownLines(view).length, 1));
     view.destroy();
   });
 
-  it("shows a line's Markdown while the cursor is at either end of it", async () => {
+  it("shows a line's Markdown with its card below it while the cursor is at either end of it", async () => {
     const { open } = setup();
     const view = open();
     await focusEditor(view);
     const line = view.state.doc.line(3);
     for (const at of [line.from, line.to]) {
       view.dispatch({ selection: { anchor: at } });
-      assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1, `cursor at ${at}`);
+      const shown = markdownLines(view);
+      assert.equal(shown.length, 1, `cursor at ${at}`);
+      assert.equal(shown[0]?.textContent, line.text);
+      const below = shown[0]?.nextElementSibling;
+      assert.ok(below?.querySelector(".wlc-card"), `card below the line, cursor at ${at}`);
+      assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
     }
     view.destroy();
   });
@@ -270,14 +284,14 @@ describe("livePreviewCards", () => {
     const view = open();
     await focusEditor(view);
     view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    assert.equal(markdownLines(view).length, 1);
     const card = view.dom.querySelector(".wlc-card") as HTMLElement;
     card.focus();
     await settle();
     assert.equal(window.document.activeElement, card);
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    assert.equal(markdownLines(view).length, 1);
     card.blur();
-    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2));
+    await eventually(() => assert.equal(markdownLines(view).length, 0));
     view.destroy();
   });
 });
