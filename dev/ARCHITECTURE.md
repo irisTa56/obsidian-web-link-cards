@@ -37,7 +37,7 @@ They are listed from the note's source to the views.
 - [`live-preview.ts`](../src/live-preview.ts): the editor extension.
   A state field holds a block widget for each card line of the note being edited, at the highest precedence, and a view plugin recomputes the lines on a settings change or a rename of the note.
   A key map, also at the highest precedence, moves the cursor onto a card line where an arrow key would move it past the widget.
-  Each widget reads its link's state when CodeMirror builds it and redraws its own holder when that state changes.
+  Each widget reads its link's state when CodeMirror builds it, starting to load the link only for a card in place of its line, so a link being typed on a line is not fetched, and redraws its own holder when that state changes.
 - [`reading-view.ts`](../src/reading-view.ts): the Markdown post-processor, and `CardChild`, a card in rendered Markdown that redraws itself when its link's state, the rendered link's text, the settings or its note's path change.
 
 ### The menus, the settings and the wiring

@@ -96,9 +96,13 @@ const livePreviewMode = StateField.define<boolean>({
 });
 
 function setup(doc = note) {
+  const fetched: string[] = [];
   const service = new CardService({
     cache: undefined,
-    fetch: () => new Promise(() => {}),
+    fetch: (url) => {
+      fetched.push(url);
+      return new Promise(() => {});
+    },
     now: () => 0,
     online: () => true,
     concurrency: 4,
@@ -142,6 +146,7 @@ function setup(doc = note) {
   const create = () => EditorState.create({ doc, extensions: [livePreviewMode, extension] });
   return {
     service,
+    fetched,
     read,
     listeners: () => listeners,
     create,
@@ -299,6 +304,28 @@ describe("livePreviewCards", () => {
     assert.equal(markdownLines(view).length, 1);
     card.blur();
     await eventually(() => assert.equal(markdownLines(view).length, 0));
+    view.destroy();
+  });
+
+  it("fetches no link typed on a card's line until the cursor leaves the line", async () => {
+    const { open, fetched } = setup();
+    const view = open();
+    await focusEditor(view);
+    const end = note.indexOf("https://a.com/") + "https://a.com/".length;
+    view.dispatch({ selection: { anchor: end } });
+    for (const [at, text] of [
+      [end, "x"],
+      [end + 1, "y"],
+    ] as const) {
+      view.dispatch({ changes: { from: at, insert: text }, selection: { anchor: at + 1 } });
+    }
+    await settle();
+    assert.deepEqual(
+      fetched.filter((url) => url.startsWith("https://a.com/x")),
+      [],
+    );
+    view.dispatch({ selection: { anchor: 0 } });
+    await eventually(() => assert.ok(fetched.includes("https://a.com/xy")));
     view.destroy();
   });
 

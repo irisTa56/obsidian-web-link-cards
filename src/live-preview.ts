@@ -152,7 +152,10 @@ class CardWidget extends WidgetType {
             view.focus();
           }
         : undefined;
-      const card = renderCard(doc, link, service.state(this.line.url), ui, { onEdit });
+      // A card below its line's Markdown loads nothing, so a link being typed
+      // on the line is fetched only once the card replaces the line.
+      const state = this.replaces ? service.state(this.line.url) : service.peek(this.line.url);
+      const card = renderCard(doc, link, state, ui, { onEdit });
       holder.replaceChildren(card);
     };
     draw();

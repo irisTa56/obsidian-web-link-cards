@@ -42,6 +42,14 @@ export class CardService {
     this.deps = deps;
   }
 
+  /**
+   * The link's state as far as it is known, starting nothing: loading, too,
+   * where nothing has started to load it.
+   */
+  peek(url: string): CardState {
+    return this.states.get(cacheKey(url)) ?? { status: "loading" };
+  }
+
   /** The link's state, starting to load it where nothing has yet. */
   state(url: string): CardState {
     const key = cacheKey(url);
