@@ -40,8 +40,39 @@ const note = [
   "[C](https://c.com/)",
 ].join("\n");
 
-/** Waits out CodeMirror's delay in telling a change of focus. */
+/**
+ * Gives pending timers a moment to run, before a check that something has not
+ * changed; a check that something has changed waits with `eventually`.
+ */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
+
+/**
+ * Retries `check` until it passes, or throws its last failure after a second:
+ * a change of focus reaches the cards only through CodeMirror's timer and the
+ * plugin's, which a loaded machine can hold past any fixed wait.
+ */
+async function eventually(check: () => void) {
+  const end = Date.now() + 1000;
+  for (;;) {
+    try {
+      return check();
+    } catch (error) {
+      if (Date.now() >= end) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+}
+
+/**
+ * Focuses an editor on `note` and waits until its cards know it, as the cursor
+ * on a card's line showing its Markdown tells; leaves the cursor at the start.
+ */
+async function focusEditor(view: EditorView) {
+  view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
+  view.focus();
+  await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1));
+  view.dispatch({ selection: { anchor: 0 } });
+}
 
 /** Stands in for Obsidian's editor mode, which a transaction can switch. */
 const setLivePreview = StateEffect.define<boolean>();
@@ -124,8 +155,7 @@ describe("livePreviewCards", () => {
   it("follows the state of each drawn card's link, and stops for a card no longer drawn", async () => {
     const { read, listeners, create } = setup();
     const view = new EditorView({ state: create(), parent: window.document.body });
-    view.focus();
-    await settle();
+    await focusEditor(view);
     assert.deepEqual([...new Set(read)].sort(), ["https://a.com/", "https://b.com/"]);
     assert.equal(listeners(), 2);
     // The cursor on a card's line shows its Markdown in place of the card.
@@ -197,11 +227,9 @@ describe("livePreviewCards", () => {
     view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
     assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
     view.focus();
-    await settle();
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1));
     view.contentDOM.blur();
-    await settle();
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2));
     view.destroy();
   });
 
@@ -210,29 +238,25 @@ describe("livePreviewCards", () => {
     const view = open();
     const button = view.dom.querySelectorAll(".wlc-edit")[0] as HTMLElement;
     button.click();
-    await settle();
     assert.equal(view.state.selection.main.head, view.state.doc.line(3).to);
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1));
     view.destroy();
   });
 
   it("shows the Markdown of the cursor's line in an editor given a new state while focused", async () => {
     const { open, create } = setup();
     const view = open();
-    view.focus();
-    await settle();
+    await focusEditor(view);
     view.setState(create());
     view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
-    await settle();
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1));
     view.destroy();
   });
 
   it("shows a line's Markdown while the cursor is at either end of it", async () => {
     const { open } = setup();
     const view = open();
-    view.focus();
-    await settle();
+    await focusEditor(view);
     const line = view.state.doc.line(3);
     for (const at of [line.from, line.to]) {
       view.dispatch({ selection: { anchor: at } });
@@ -244,8 +268,7 @@ describe("livePreviewCards", () => {
   it("keeps the Markdown of the cursor's line while focus is on a card in the editor, until focus leaves it", async () => {
     const { open } = setup();
     const view = open();
-    view.focus();
-    await settle();
+    await focusEditor(view);
     view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
     assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
     const card = view.dom.querySelector(".wlc-card") as HTMLElement;
@@ -254,8 +277,7 @@ describe("livePreviewCards", () => {
     assert.equal(window.document.activeElement, card);
     assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
     card.blur();
-    await settle();
-    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2));
     view.destroy();
   });
 });
