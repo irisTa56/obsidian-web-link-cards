@@ -5,6 +5,7 @@ import { Decoration, Direction, EditorView } from "@codemirror/view";
 import { JSDOM } from "jsdom";
 import { type CardSettings, DEFAULT_SETTINGS } from "./cards.ts";
 import { livePreviewCards } from "./live-preview.ts";
+import type { Page } from "./fetcher.ts";
 import { CardService } from "./service.ts";
 
 // CodeMirror's view reads the browser's globals when an editor is built.
@@ -97,11 +98,12 @@ const livePreviewMode = StateField.define<boolean>({
 
 function setup(doc = note) {
   const fetched: string[] = [];
+  const answers = new Map<string, (page: Page) => void>();
   const service = new CardService({
     cache: undefined,
     fetch: (url) => {
       fetched.push(url);
-      return new Promise(() => {});
+      return new Promise((resolve) => answers.set(url, resolve));
     },
     now: () => 0,
     online: () => true,
@@ -147,6 +149,8 @@ function setup(doc = note) {
   return {
     service,
     fetched,
+    /** Answers the fetch of a link with a page. */
+    answer: (url: string, page: Page) => answers.get(url)?.(page),
     read,
     listeners: () => listeners,
     create,
@@ -304,6 +308,24 @@ describe("livePreviewCards", () => {
     assert.equal(markdownLines(view).length, 1);
     card.blur();
     await eventually(() => assert.equal(markdownLines(view).length, 0));
+    view.destroy();
+  });
+
+  it("draws a card below its line's Markdown as its link is known, and again as that changes", async () => {
+    const { open, answer } = setup();
+    const view = open();
+    await focusEditor(view);
+    const page: Page = { kind: "page", title: "T", description: "About", images: [], icons: [] };
+    const described = () =>
+      markdownLines(view)[0]?.nextElementSibling?.querySelector(".wlc-description") ?? null;
+    answer("https://a.com/", page);
+    await eventually(() => assert.equal(view.dom.querySelectorAll(".wlc-description").length, 1));
+    view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
+    assert.ok(described(), "the card below a fetched link's line");
+    view.dispatch({ selection: { anchor: view.state.doc.line(5).from } });
+    assert.equal(described(), null);
+    answer("https://b.com/", page);
+    await eventually(() => assert.ok(described(), "the card below once its link is fetched"));
     view.destroy();
   });
 
