@@ -22,7 +22,7 @@ import type { CardService } from "./service.ts";
 /** Recomputes which lines are cards, as after the settings change. */
 const recomputeCards = StateEffect.define<null>();
 
-/** Tells the editor's focus, as CodeMirror's view gives it. */
+/** Tells the editor's focus, as `focusOf` reads it. */
 const setFocused = StateEffect.define<boolean>();
 
 /**
@@ -202,39 +202,63 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
   // Each editor recomputes its own cards, whichever view Obsidian built it for.
   const relay = ViewPlugin.define((view) => {
     const recompute = () => view.dispatch({ effects: recomputeCards.of(null) });
-    // A state given to the view, as Obsidian gives one for each note it opens
-    // in the editor, starts unfocused whatever the view's focus, and CodeMirror
-    // tells a change of focus only, so the plugin carries the view's focus over.
-    let syncing = false;
+    // CodeMirror tells only focus on its content element itself, not on a
+    // card inside it, and a state given to the view, as Obsidian gives one for
+    // each note it opens in the editor, starts unfocused whatever the view's
+    // focus, so the plugin reads the focus itself after each update and each
+    // move of focus, and tells it when it differs.
+    let pending: number | undefined;
+    const differs = () => {
+      const now = focusOf(view);
+      return now !== undefined && now !== view.state.field(focused);
+    };
     const sync = () => {
-      if (syncing || view.hasFocus === view.state.field(focused)) return;
-      syncing = true;
-      // A plugin may not dispatch while the view updates.
-      queueMicrotask(() => {
-        syncing = false;
-        const hasFocus = view.hasFocus;
-        if (hasFocus !== view.state.field(focused))
-          view.dispatch({ effects: setFocused.of(hasFocus) });
+      if (pending !== undefined || !differs()) return;
+      // A plugin may not dispatch while the view updates; focus moving between
+      // elements blurs the first before focusing the next, so the plugin reads
+      // the focus once both have run.
+      pending = window.setTimeout(() => {
+        pending = undefined;
+        if (differs()) view.dispatch({ effects: setFocused.of(!view.state.field(focused)) });
       });
     };
     sync();
+    // CodeMirror tells no focus leaving a card, which it never counted as the
+    // editor's, and hands its plugins no event from inside one, whose widget
+    // ignores events, so the plugin listens on the element itself.
+    view.contentDOM.addEventListener("focusout", sync);
     const stops = [
       context.onSettingsChange(recompute),
       // A note moved into or out of a chosen folder changes which of its lines are cards.
       context.onRename((path) => {
         if (context.pathOf(view.state) === path) recompute();
       }),
+      () => {
+        view.contentDOM.removeEventListener("focusout", sync);
+        window.clearTimeout(pending);
+      },
     ];
     return { update: sync, destroy: () => stops.forEach((stop) => stop()) };
   });
   return [
     focused,
-    EditorView.focusChangeEffect.of((_state, focusing) => setFocused.of(focusing)),
     // Obsidian's own decorations on link ranges otherwise win over a block
     // replacing a `[name](URL)` line, which then draws blank.
     Prec.highest(field),
     relay,
   ];
+}
+
+/**
+ * Whether the editor has focus; undefined while a card in it has, which keeps
+ * the lines as they were drawn, so a click on a card shifts no line under the
+ * pointer before the click ends.
+ */
+function focusOf(view: EditorView): boolean | undefined {
+  if (view.hasFocus) return true;
+  const inCard =
+    view.dom.ownerDocument.hasFocus() && view.contentDOM.contains(view.root.activeElement);
+  return inCard ? undefined : false;
 }
 
 function needsRecompute(transaction: Transaction, context: LivePreviewContext): boolean {

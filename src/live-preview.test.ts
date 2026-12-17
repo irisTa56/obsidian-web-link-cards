@@ -175,6 +175,22 @@ describe("livePreviewCards", () => {
     view.destroy();
   });
 
+  it("keeps the first line's card when a card takes focus in a note opened without focus", async () => {
+    const { open } = setup(
+      ["[A](https://a.com/) <!-- card -->", "", "[B](https://b.com/) <!-- card -->"].join("\n"),
+    );
+    const view = open();
+    // Each card is drawn again once its title renders.
+    await settle();
+    const cards = view.dom.querySelectorAll<HTMLElement>(".wlc-card");
+    assert.equal(cards.length, 2);
+    cards[1]?.focus();
+    await settle();
+    assert.equal(window.document.activeElement, cards[1]);
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    view.destroy();
+  });
+
   it("shows the Markdown of the cursor's line only while the editor has focus", async () => {
     const { open } = setup();
     const view = open();
@@ -222,6 +238,24 @@ describe("livePreviewCards", () => {
       view.dispatch({ selection: { anchor: at } });
       assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1, `cursor at ${at}`);
     }
+    view.destroy();
+  });
+
+  it("keeps the Markdown of the cursor's line while focus is on a card in the editor, until focus leaves it", async () => {
+    const { open } = setup();
+    const view = open();
+    view.focus();
+    await settle();
+    view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    const card = view.dom.querySelector(".wlc-card") as HTMLElement;
+    card.focus();
+    await settle();
+    assert.equal(window.document.activeElement, card);
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    card.blur();
+    await settle();
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
     view.destroy();
   });
 });
