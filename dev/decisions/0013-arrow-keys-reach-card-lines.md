@@ -12,6 +12,7 @@ Its rejection of keeping the line's Markdown visible with the card drawn below i
 
 - In Live Preview, Obsidian shows the Markdown of a line the cursor is on, such as a heading's, and the arrow keys move the cursor onto such a line (Obsidian on the Mac, checked 2026-12-17).
 - A line that holds only an embed, written as `![name](URL)` to a video, is reached by the arrow keys, and while the cursor is on it Obsidian shows the line's Markdown and keeps the embed drawn below it (Obsidian on the Mac, checked 2026-12-17).
+- A build that drew a card as a block widget after a marked `[name](URL)` line while the selection touched it, the editor having focus, showed the line's Markdown with the card directly below it, and the card alone again once the cursor left the line (a probe build run on the Mac, 2026-12-17).
 - A card the cursor turns into its Markdown changes the note's height by the card's height less the line's Markdown's, and one kept below the Markdown changes it by the Markdown's height alone, so moving through a folder of bookmarks with the arrow keys shifts the lines below by a line's Markdown at each card rather than by nearly a card (as the layout gives it, not measured).
 - Cards behave on the keys as Obsidian's own drawing of a line does (a preference).
 
@@ -22,7 +23,7 @@ The plugin never adds, moves or removes a node in the editor's lines itself.
 
 - While the editor has focus and the selection touches the line, the line shows its Markdown and the card is drawn below it; otherwise the card replaces the whole line.
 - The keys that move the cursor up, down, left and right move it onto a card's line as onto any other line, and with Shift extend the selection onto it the same way.
-- The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown, so a device without those keys reaches the line too.
+- A card replacing its line has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown, so a device without those keys reaches the line too; a card drawn below its line's Markdown has none, since the cursor is already on the line.
 - On a card whose fetch failed, a tap or a click on its broken-link icon shows the failure's reason instead of opening the link.
 - A click or a tap anywhere else on the card opens the link.
 
@@ -41,7 +42,7 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 - **Dependencies added**: none; the plugin goes on importing from `@codemirror/view` and `@codemirror/state`, which Obsidian supplies at run time, and bundles none of their code.
 - **Risks**:
   - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, or a card drawn below one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
-  - The keys reach a card's line through the plugin's own handling wherever CodeMirror would move the cursor past a widget that replaces a whole line; a key that Obsidian or another plugin binds to the same motion ahead of the plugin's would still move past it, which shows as that key skipping a card's line.
+  - CodeMirror moved the cursor past a widget that replaces a whole line in 0006's probe, so the keys reach a card's line only through handling the plugin adds; a key that Obsidian or another plugin binds to the same motion ahead of the plugin's would still move past it, which shows as that key skipping a card's line.
   - A selection that touches several card lines, such as Select all or a long selection extended with Shift, shows each of them as its Markdown with the card below, so those links show twice and take the height of both while the selection lasts; this shows as tall, doubled cards under such a selection.
   - A later Obsidian release that opens the editor menu before a card's own handler runs would open it on a right-click on a card; this shows as a menu opening there.
   - A context in which Obsidian gives the post-processor no section shows its marked links as plain links; this shows in that context on either device.
