@@ -14,6 +14,7 @@ for (const name of [
   "document",
   "Node",
   "HTMLElement",
+  "Window",
   "MutationObserver",
   "getComputedStyle",
   "requestAnimationFrame",
@@ -185,6 +186,17 @@ describe("livePreviewCards", () => {
     view.contentDOM.blur();
     await settle();
     assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    view.destroy();
+  });
+
+  it("shows a card's Markdown from its corner button in an editor without focus", async () => {
+    const { open } = setup();
+    const view = open();
+    const button = view.dom.querySelectorAll(".wlc-edit")[0] as HTMLElement;
+    button.click();
+    await settle();
+    assert.equal(view.state.selection.main.head, view.state.doc.line(3).to);
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
     view.destroy();
   });
 
