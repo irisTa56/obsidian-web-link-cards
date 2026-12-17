@@ -36,6 +36,7 @@ A right-click on any card opens no menu, so that no menu's items act on another 
 
 - **Keeping 0006's keys, which move past a card's line**: a card's line is then the one line of a note the keys do not reach, unlike a heading's or an embed's, and editing it from the keyboard takes pointing at the corner button.
 - **Letting the keys reach the line, with the card giving way to the Markdown as under 0006**: moving through a folder of bookmarks with the arrow keys shrinks and regrows each card in turn, shifting the lines below by a card's height less the line's Markdown's each time, where Obsidian keeps an embed drawn below its line.
+- **Drawing the card below only the line the selection's head is on, replacing the other lines the selection touches**: Select all would change the note's height by one line's Markdown alone, but the lines inside the selection would stay cards, so the selection would cover Markdown the note does not show, where every line the selection touches already shows its Markdown.
 
 ## Consequences
 
