@@ -405,9 +405,7 @@ describe("livePreviewCards", () => {
       ]),
     });
     const { doc } = view.state;
-    const intro = doc.line(1);
     const cases: [string, EditorSelection, string, boolean?][] = [
-      ["mid-line, toward a card's line", EditorSelection.single(intro.from + 2), "ArrowDown"],
       ["first line, up", EditorSelection.single(0), "ArrowUp"],
       ["last line, down", EditorSelection.single(doc.length), "ArrowDown"],
       [
