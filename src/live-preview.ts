@@ -191,9 +191,10 @@ interface Cards {
 }
 
 /**
- * Draws the card lines of the note being edited as block widgets replacing
- * each whole line while the selection is off it or the editor has no focus,
- * in Live Preview only.
+ * Draws the card lines of the note being edited as block widgets, in Live
+ * Preview only: below a line's Markdown while the focused editor's selection
+ * touches it, and in place of the whole line otherwise; and moves the cursor
+ * onto a card line with the arrow keys.
  */
 export function livePreviewCards(context: LivePreviewContext): Extension {
   const titles = new Titles(context.renderTitle);
@@ -271,6 +272,8 @@ function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extensi
     const { state } = view;
     if (state.selection.ranges.length > 1) return false;
     const { main } = state.selection;
+    // A key without Shift first collapses a selection, which CodeMirror does.
+    if (!extend && !main.empty) return false;
     const from = state.doc.lineAt(main.head);
     const number = from.number + by;
     if (number < 1 || number > state.doc.lines) return false;
@@ -278,18 +281,30 @@ function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extensi
     // A line the selection touches shows its Markdown, which the keys reach unaided.
     const card = linesOf(state).find((line) => line.from === to.from);
     if (card === undefined || isTouched(state, card)) return false;
+    // A fold hides a card's line inside a block that starts on an earlier line.
+    if (view.lineBlockAt(to.from).from !== to.from) return false;
     let at: number;
+    let goal: number | undefined;
     if (vertical) {
       // Between the rows of a line that wraps, the key moves within the line.
       const next = view.moveVertically(main, by === 1);
       if (state.doc.lineAt(next.head).number === from.number) return false;
+      // The card's line is not laid out to place the cursor by its x, but the
+      // next vertical move goes back to the column the cursor had.
       at = to.from + Math.min(main.head - from.from, to.length);
+      goal = next.goalColumn ?? main.goalColumn;
     } else {
       if (main.head !== (by === 1 ? from.to : from.from)) return false;
       at = by === 1 ? to.from : to.to;
     }
-    const selection = extend ? EditorSelection.range(main.anchor, at) : EditorSelection.cursor(at);
-    view.dispatch({ selection, scrollIntoView: true, userEvent: "select" });
+    const range = extend
+      ? EditorSelection.range(main.anchor, at, goal)
+      : EditorSelection.cursor(at, 0, undefined, goal);
+    view.dispatch({
+      selection: EditorSelection.create([range]),
+      scrollIntoView: true,
+      userEvent: "select",
+    });
     return true;
   };
   const bind = (key: string, by: 1 | -1, vertical: boolean) => ({

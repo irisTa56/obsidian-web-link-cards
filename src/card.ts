@@ -17,7 +17,7 @@ export interface CardLink {
 }
 
 export interface CardOptions {
-  /** Given on a card of the note being edited: its corner button shows the line's Markdown. */
+  /** Given on a card in place of its line in the note being edited: its corner button shows the line's Markdown. */
   onEdit?: () => void;
 }
 

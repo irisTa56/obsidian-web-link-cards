@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { EditorSelection, EditorState, StateEffect, StateField } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { Decoration, EditorView } from "@codemirror/view";
 import { JSDOM } from "jsdom";
 import { type CardSettings, DEFAULT_SETTINGS } from "./cards.ts";
 import { livePreviewCards } from "./live-preview.ts";
@@ -76,11 +76,12 @@ async function eventually(check: () => void) {
 }
 
 /**
- * Focuses an editor on `note` and waits until its cards know it, as the cursor
- * on a card's line showing its Markdown tells; leaves the cursor at the start.
+ * Focuses an editor whose line `card`, `note`'s first card line by default, is a
+ * card, and waits until its cards know it, as the cursor on that line showing
+ * its Markdown tells; leaves the cursor at the start.
  */
-async function focusEditor(view: EditorView) {
-  view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
+async function focusEditor(view: EditorView, card = 3) {
+  view.dispatch({ selection: { anchor: view.state.doc.line(card).from } });
   view.focus();
   await eventually(() => assert.equal(markdownLines(view).length, 1));
   view.dispatch({ selection: { anchor: 0 } });
@@ -312,6 +313,28 @@ describe("livePreviewCards", () => {
     view.destroy();
   });
 
+  it("keeps the column the cursor goes back to when it moves onto a card's line", async () => {
+    const { open } = setup();
+    const view = open();
+    await focusEditor(view);
+    const goal = 123;
+    view.dispatch({
+      selection: EditorSelection.create([
+        EditorSelection.cursor(view.state.doc.line(2).from, 0, undefined, goal),
+      ]),
+    });
+    press(view, "ArrowDown");
+    assert.equal(view.state.selection.main.goalColumn, goal);
+    view.dispatch({
+      selection: EditorSelection.create([
+        EditorSelection.range(0, view.state.doc.line(2).from, goal),
+      ]),
+    });
+    press(view, "ArrowDown", true);
+    assert.equal(view.state.selection.main.goalColumn, goal);
+    view.destroy();
+  });
+
   it("moves the cursor up onto a card's line", async () => {
     const { open } = setup();
     const view = open();
@@ -347,6 +370,109 @@ describe("livePreviewCards", () => {
     view.moveVertically = (range) => EditorSelection.cursor(range.head);
     press(view, "ArrowDown");
     assert.equal(view.state.selection.main.head, above.from);
+    view.destroy();
+  });
+
+  it("leaves a key without Shift on a selection to the editor, beside a card's line too", async () => {
+    const { open } = setup(["hello", "[A](https://a.com/) <!-- card -->", "world"].join("\n"));
+    const view = open();
+    await focusEditor(view, 2);
+    const world = view.state.doc.line(3);
+    for (const [anchor, head, key] of [
+      [0, 5, "ArrowRight"],
+      [world.to, world.from, "ArrowLeft"],
+      [0, 5, "ArrowDown"],
+      [world.to, world.from, "ArrowUp"],
+    ] as const) {
+      view.dispatch({ selection: { anchor, head } });
+      // The editor's own handling, which collapses the selection, is not loaded here.
+      assert.equal(press(view, key), true, `${key} handled`);
+      assert.deepEqual(view.state.selection.main.toJSON(), { anchor, head }, key);
+    }
+    view.destroy();
+  });
+
+  it("leaves to the editor a key that moves no cursor past a card's line", async () => {
+    const { open } = setup();
+    const view = open();
+    await focusEditor(view);
+    // CodeMirror reports what a key's handler throws only to its exception sink.
+    const thrown: unknown[] = [];
+    view.dispatch({
+      effects: StateEffect.appendConfig.of([
+        EditorState.allowMultipleSelections.of(true),
+        EditorView.exceptionSink.of((error) => thrown.push(error)),
+      ]),
+    });
+    const { doc } = view.state;
+    const intro = doc.line(1);
+    const cases: [string, EditorSelection, string, boolean?][] = [
+      ["mid-line, toward a card's line", EditorSelection.single(intro.from + 2), "ArrowDown"],
+      ["first line, up", EditorSelection.single(0), "ArrowUp"],
+      ["last line, down", EditorSelection.single(doc.length), "ArrowDown"],
+      [
+        "a selection already over the card's line",
+        EditorSelection.single(doc.line(4).from, doc.line(2).from),
+        "ArrowDown",
+        true,
+      ],
+      [
+        "several cursors",
+        EditorSelection.create([
+          EditorSelection.cursor(doc.line(2).from),
+          EditorSelection.cursor(doc.line(6).from),
+        ]),
+        "ArrowDown",
+      ],
+    ];
+    for (const [name, selection, key, shift] of cases) {
+      view.dispatch({ selection });
+      assert.equal(press(view, key, shift), true, name);
+      assert.ok(view.state.selection.eq(selection), name);
+    }
+    assert.deepEqual(thrown, []);
+    view.destroy();
+  });
+
+  it("leaves a key in the middle of a line beside a card's line to the editor", async () => {
+    const { open } = setup(["hello", "[A](https://a.com/) <!-- card -->", "world"].join("\n"));
+    const view = open();
+    await focusEditor(view, 2);
+    for (const [at, key] of [
+      [2, "ArrowRight"],
+      [view.state.doc.line(3).from + 2, "ArrowLeft"],
+    ] as const) {
+      view.dispatch({ selection: { anchor: at } });
+      assert.equal(press(view, key), true, key);
+      assert.equal(view.state.selection.main.head, at, key);
+    }
+    view.destroy();
+  });
+
+  it("puts the cursor on a card's line at the column it had on the line before", async () => {
+    const { open } = setup(["hello", "[A](https://a.com/) <!-- card -->"].join("\n"));
+    const view = open();
+    await focusEditor(view, 2);
+    view.dispatch({ selection: { anchor: 3 } });
+    press(view, "ArrowDown");
+    assert.equal(view.state.selection.main.head, view.state.doc.line(2).from + 3);
+    view.destroy();
+  });
+
+  it("leaves a card's line hidden in a folded section to the editor", async () => {
+    const { open } = setup(["# H", "[A](https://a.com/) <!-- card -->", "end"].join("\n"));
+    const view = open();
+    await focusEditor(view, 2);
+    // A fold hides the lines after its heading's end behind one replaced range.
+    const fold = Decoration.replace({}).range(view.state.doc.line(1).to, view.state.doc.line(2).to);
+    view.dispatch({
+      effects: StateEffect.appendConfig.of(EditorView.decorations.of(Decoration.set(fold))),
+    });
+    assert.equal(press(view, "ArrowDown"), true);
+    assert.equal(view.state.selection.main.head, 0);
+    view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
+    assert.equal(press(view, "ArrowUp"), true);
+    assert.equal(view.state.selection.main.head, view.state.doc.line(3).from);
     view.destroy();
   });
 
