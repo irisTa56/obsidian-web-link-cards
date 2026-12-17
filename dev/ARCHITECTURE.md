@@ -72,7 +72,7 @@ They are listed from the note's source to the views.
 
 The behavior below rests, at least in part, on Obsidian's runtime, such as its layout, its taps and its rendering, which the tests do not reach; the plans of [phase 01](plan/phase-01-cards.md#done-when) and [phase 02](plan/phase-02-paste-suggestions.md#done-when) record on which device each was checked:
 
-- In Live Preview, a card line shows as a card while the selection is off the line, and as its Markdown while the selection touches it; the card's corner button puts the cursor at the line's end [0006].
+- In Live Preview, a card line shows as its Markdown while the editor has focus and the selection touches the line, and as a card otherwise, so a note opened without focus draws its first line as a card; the card's corner button puts the cursor at the line's end [0006].
 - A single tap on a card opens the link on the iPad, and a right-click on a card opens no menu on the Mac [0006].
 - Text selected in a card, by dragging on the Mac or by a long press on the iPad, opens nothing and can be copied.
 - Cards show in notes embedded in another and in hover previews, where the folder of the note the lines belong to decides.

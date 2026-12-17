@@ -39,6 +39,9 @@ const note = [
   "[C](https://c.com/)",
 ].join("\n");
 
+/** Waits out CodeMirror's delay in telling a change of focus. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
+
 /** Stands in for Obsidian's editor mode, which a transaction can switch. */
 const setLivePreview = StateEffect.define<boolean>();
 const livePreviewMode = StateField.define<boolean>({
@@ -47,7 +50,7 @@ const livePreviewMode = StateField.define<boolean>({
     transaction.effects.find((effect) => effect.is(setLivePreview))?.value ?? value,
 });
 
-function setup() {
+function setup(doc = note) {
   const service = new CardService({
     cache: undefined,
     fetch: () => new Promise(() => {}),
@@ -91,7 +94,7 @@ function setup() {
     pathOf: () => path,
     isLivePreview: (state) => state.field(livePreviewMode, false) ?? false,
   });
-  const create = () => EditorState.create({ doc: note, extensions: [livePreviewMode, extension] });
+  const create = () => EditorState.create({ doc, extensions: [livePreviewMode, extension] });
   return {
     service,
     read,
@@ -117,9 +120,11 @@ describe("livePreviewCards", () => {
     assert.deepEqual(read, []);
   });
 
-  it("follows the state of each drawn card's link, and stops for a card no longer drawn", () => {
+  it("follows the state of each drawn card's link, and stops for a card no longer drawn", async () => {
     const { read, listeners, create } = setup();
     const view = new EditorView({ state: create(), parent: window.document.body });
+    view.focus();
+    await settle();
     assert.deepEqual([...new Set(read)].sort(), ["https://a.com/", "https://b.com/"]);
     assert.equal(listeners(), 2);
     // The cursor on a card's line shows its Markdown in place of the card.
@@ -161,9 +166,45 @@ describe("livePreviewCards", () => {
     view.destroy();
   });
 
-  it("shows a line's Markdown while the cursor is at either end of it", () => {
+  it("draws a card on the first line of a note opened without focus", () => {
+    const { open } = setup(["[A](https://a.com/) <!-- card -->", "", "Text"].join("\n"));
+    const view = open();
+    assert.equal(view.state.selection.main.head, 0);
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    view.destroy();
+  });
+
+  it("shows the Markdown of the cursor's line only while the editor has focus", async () => {
     const { open } = setup();
     const view = open();
+    view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    view.focus();
+    await settle();
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    view.contentDOM.blur();
+    await settle();
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 2);
+    view.destroy();
+  });
+
+  it("shows the Markdown of the cursor's line in an editor given a new state while focused", async () => {
+    const { open, create } = setup();
+    const view = open();
+    view.focus();
+    await settle();
+    view.setState(create());
+    view.dispatch({ selection: { anchor: view.state.doc.line(3).from } });
+    await settle();
+    assert.equal(view.dom.querySelectorAll(".wlc-card").length, 1);
+    view.destroy();
+  });
+
+  it("shows a line's Markdown while the cursor is at either end of it", async () => {
+    const { open } = setup();
+    const view = open();
+    view.focus();
+    await settle();
     const line = view.state.doc.line(3);
     for (const at of [line.from, line.to]) {
       view.dispatch({ selection: { anchor: at } });

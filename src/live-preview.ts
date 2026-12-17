@@ -22,6 +22,20 @@ import type { CardService } from "./service.ts";
 /** Recomputes which lines are cards, as after the settings change. */
 const recomputeCards = StateEffect.define<null>();
 
+/** Tells the editor's focus, as CodeMirror's view gives it. */
+const setFocused = StateEffect.define<boolean>();
+
+/**
+ * Whether the editor has focus. CodeMirror draws the cursor only then, so
+ * only then does the selection show a line's Markdown: a note opened without
+ * focus has its selection at the start, on no cursor anyone sees.
+ */
+const focused = StateField.define<boolean>({
+  create: () => false,
+  update: (value, transaction) =>
+    transaction.effects.reduce((at, effect) => (effect.is(setFocused) ? effect.value : at), value),
+});
+
 export interface LivePreviewContext {
   settings: () => CardSettings;
   service: CardService;
@@ -159,14 +173,15 @@ class CardWidget extends WidgetType {
 
 interface Cards {
   lines: CardLine[];
-  /** The lines the selection touches, which show their Markdown. */
+  /** The lines the selection touches while the editor has focus, which show their Markdown. */
   touched: string;
   decorations: DecorationSet;
 }
 
 /**
  * Draws the card lines of the note being edited as block widgets replacing
- * each whole line while the selection is off it, in Live Preview only.
+ * each whole line while the selection is off it or the editor has no focus,
+ * in Live Preview only.
  */
 export function livePreviewCards(context: LivePreviewContext): Extension {
   const titles = new Titles(context.renderTitle);
@@ -187,6 +202,22 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
   // Each editor recomputes its own cards, whichever view Obsidian built it for.
   const relay = ViewPlugin.define((view) => {
     const recompute = () => view.dispatch({ effects: recomputeCards.of(null) });
+    // A state given to the view, as Obsidian gives one for each note it opens
+    // in the editor, starts unfocused whatever the view's focus, and CodeMirror
+    // tells a change of focus only, so the plugin carries the view's focus over.
+    let syncing = false;
+    const sync = () => {
+      if (syncing || view.hasFocus === view.state.field(focused)) return;
+      syncing = true;
+      // A plugin may not dispatch while the view updates.
+      queueMicrotask(() => {
+        syncing = false;
+        const hasFocus = view.hasFocus;
+        if (hasFocus !== view.state.field(focused))
+          view.dispatch({ effects: setFocused.of(hasFocus) });
+      });
+    };
+    sync();
     const stops = [
       context.onSettingsChange(recompute),
       // A note moved into or out of a chosen folder changes which of its lines are cards.
@@ -194,11 +225,16 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
         if (context.pathOf(view.state) === path) recompute();
       }),
     ];
-    return { destroy: () => stops.forEach((stop) => stop()) };
+    return { update: sync, destroy: () => stops.forEach((stop) => stop()) };
   });
-  // Obsidian's own decorations on link ranges otherwise win over a block
-  // replacing a `[name](URL)` line, which then draws blank.
-  return [Prec.highest(field), relay];
+  return [
+    focused,
+    EditorView.focusChangeEffect.of((_state, focusing) => setFocused.of(focusing)),
+    // Obsidian's own decorations on link ranges otherwise win over a block
+    // replacing a `[name](URL)` line, which then draws blank.
+    Prec.highest(field),
+    relay,
+  ];
 }
 
 function needsRecompute(transaction: Transaction, context: LivePreviewContext): boolean {
@@ -231,6 +267,7 @@ function touchedLines(state: EditorState, lines: readonly CardLine[]): string {
 }
 
 function isTouched(state: EditorState, line: CardLine): boolean {
+  if (!state.field(focused)) return false;
   return state.selection.ranges.some((range) => range.from <= line.to && range.to >= line.from);
 }
 
