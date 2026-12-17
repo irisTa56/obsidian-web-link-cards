@@ -314,6 +314,23 @@ function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extensi
       scrollIntoView: true,
       userEvent: "select",
     });
+    // The card below the line is drawn only by that update, and the view
+    // learns its height only after, so the card is scrolled into sight by
+    // where its drawn holder sits, as far as the line stays in sight.
+    view.requestMeasure({
+      read: (view) => {
+        const { node } = view.domAtPos(to.from);
+        const line = Array.from(view.contentDOM.children).find((child) => child.contains(node));
+        const holder = line?.nextElementSibling;
+        if (!line || !holder?.classList.contains("wlc-holder")) return 0;
+        const visible = view.scrollDOM.getBoundingClientRect();
+        const below = holder.getBoundingClientRect().bottom - visible.bottom;
+        return Math.max(0, Math.min(below, line.getBoundingClientRect().top - visible.top));
+      },
+      write: (by, view) => {
+        if (by > 0) view.scrollDOM.scrollTop += by;
+      },
+    });
     return true;
   };
   const bind = (name: string, key: Key) => ({
