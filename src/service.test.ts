@@ -54,6 +54,20 @@ describe("CardService", () => {
     assert.ok(changed.includes("https://a.com/"));
   });
 
+  it("peeks at a link's state as far as it is known, starting nothing", async () => {
+    const { remote, service } = await setup();
+    assert.deepEqual(service.peek("https://a.com/"), { status: "loading" });
+    await settle();
+    assert.deepEqual(remote.asked, []);
+    service.state("https://a.com/");
+    await settle();
+    await remote.answer("https://a.com/", page("A"));
+    assert.deepEqual(service.peek("https://a.com/"), { status: "ready", fetched: page("A") });
+    assert.deepEqual(service.peek("https://b.com/"), { status: "loading" });
+    await settle();
+    assert.deepEqual(remote.asked, ["https://a.com/"]);
+  });
+
   it("shows a file link as ready, caching it as a success", async () => {
     const { cache, remote, service, time } = await setup();
     const file: Fetched = { kind: "file", contentType: "application/pdf", fileName: "a.pdf" };
