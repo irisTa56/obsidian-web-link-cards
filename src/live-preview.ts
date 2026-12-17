@@ -12,6 +12,7 @@ import {
 import {
   Decoration,
   type DecorationSet,
+  Direction,
   EditorView,
   keymap,
   ViewPlugin,
@@ -269,16 +270,24 @@ export function livePreviewCards(context: LivePreviewContext): Extension {
  * CodeMirror moves the cursor over a widget that replaces a whole line.
  */
 function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extension {
-  const move = (by: 1 | -1, vertical: boolean, extend: boolean) => (view: EditorView) => {
+  /** `down` for Down and Up; `right` for Right and Left, taken as on screen. */
+  type Key = { down: boolean } | { right: boolean };
+  const move = (key: Key, extend: boolean) => (view: EditorView) => {
     const { state } = view;
     if (state.selection.ranges.length > 1) return false;
     const { main } = state.selection;
     // A key without Shift first collapses a selection, which CodeMirror does.
     if (!extend && !main.empty) return false;
     const from = state.doc.lineAt(main.head);
-    const number = from.number + by;
-    if (number < 1 || number > state.doc.lines) return false;
-    const to = state.doc.line(number);
+    // Right moves toward a right-to-left line's start, as CodeMirror's key does.
+    const forward =
+      "down" in key ? key.down : key.right === (view.textDirectionAt(main.head) === Direction.LTR);
+    // Where CodeMirror's own move keeps the cursor on its line, as between the
+    // rows of a line that wraps or before a line's end, it passes no card.
+    const next =
+      "down" in key ? view.moveVertically(main, forward) : view.moveByChar(main, forward);
+    if (state.doc.lineAt(next.head).number === from.number) return false;
+    const to = state.doc.line(from.number + (forward ? 1 : -1));
     // A line the selection touches shows its Markdown, which the keys reach unaided.
     const card = linesOf(state).find((line) => line.from === to.from);
     if (card === undefined || isTouched(state, card)) return false;
@@ -286,17 +295,13 @@ function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extensi
     if (view.lineBlockAt(to.from).from !== to.from) return false;
     let at: number;
     let goal: number | undefined;
-    if (vertical) {
-      // Between the rows of a line that wraps, the key moves within the line.
-      const next = view.moveVertically(main, by === 1);
-      if (state.doc.lineAt(next.head).number === from.number) return false;
+    if ("down" in key) {
       // The card's line is not laid out to place the cursor by its x, but the
       // next vertical move goes back to the column the cursor had.
       at = to.from + clusterStart(to.text, Math.min(main.head - from.from, to.length));
       goal = next.goalColumn ?? main.goalColumn;
     } else {
-      if (main.head !== (by === 1 ? from.to : from.from)) return false;
-      at = by === 1 ? to.from : to.to;
+      at = forward ? to.from : to.to;
     }
     const range = extend
       ? EditorSelection.range(main.anchor, at, goal)
@@ -308,16 +313,16 @@ function cardKeys(linesOf: (state: EditorState) => readonly CardLine[]): Extensi
     });
     return true;
   };
-  const bind = (key: string, by: 1 | -1, vertical: boolean) => ({
-    key,
-    run: move(by, vertical, false),
-    shift: move(by, vertical, true),
+  const bind = (name: string, key: Key) => ({
+    key: name,
+    run: move(key, false),
+    shift: move(key, true),
   });
   return keymap.of([
-    bind("ArrowDown", 1, true),
-    bind("ArrowUp", -1, true),
-    bind("ArrowRight", 1, false),
-    bind("ArrowLeft", -1, false),
+    bind("ArrowDown", { down: true }),
+    bind("ArrowUp", { down: false }),
+    bind("ArrowRight", { right: true }),
+    bind("ArrowLeft", { right: false }),
   ]);
 }
 

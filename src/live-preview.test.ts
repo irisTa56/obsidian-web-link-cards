@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { EditorSelection, EditorState, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, EditorView } from "@codemirror/view";
+import { Decoration, Direction, EditorView } from "@codemirror/view";
 import { JSDOM } from "jsdom";
 import { type CardSettings, DEFAULT_SETTINGS } from "./cards.ts";
 import { livePreviewCards } from "./live-preview.ts";
@@ -464,6 +464,21 @@ describe("livePreviewCards", () => {
     view.dispatch({ selection: { anchor: 2 } });
     press(view, "ArrowDown");
     assert.equal(view.state.selection.main.head, view.state.doc.line(2).from + 1);
+    view.destroy();
+  });
+
+  it("moves across a line's end by the key's direction on screen in a right-to-left line", async () => {
+    const { open } = setup(["שלום", "[A](https://a.com/) <!-- card -->"].join("\n"));
+    const view = open();
+    await focusEditor(view, 2);
+    // jsdom computes no direction, so this stands in for a right-to-left note.
+    view.textDirectionAt = () => Direction.RTL;
+    view.dispatch({ selection: { anchor: 4 } });
+    // The line's end is its left edge on screen, so Right moves back into the line.
+    assert.equal(press(view, "ArrowRight"), true);
+    assert.equal(view.state.selection.main.head, 4);
+    press(view, "ArrowLeft");
+    assert.equal(view.state.selection.main.head, view.state.doc.line(2).from);
     view.destroy();
   });
 
