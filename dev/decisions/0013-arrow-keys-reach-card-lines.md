@@ -1,0 +1,45 @@
+# 0013. In Live Preview, the arrow keys reach a card's line, and the card stays drawn below the line's Markdown while the cursor is on it
+
+- Status: Accepted
+- Date: 2026-12-17
+
+## Context
+
+Supersedes [0006](0006-draw-cards-through-decorations.md).
+Under 0006, a card replaces its link's whole line while the cursor is off the line and gives way to the line's Markdown while the cursor is on it, and the arrow keys move past a card's line, reaching it only on a note's first line, so the card's corner button is the way to the line.
+0006's context and its other rejected alternatives still hold, and are not repeated here.
+
+- In Live Preview, Obsidian shows the Markdown of a line the cursor is on, such as a heading's, and the arrow keys move the cursor onto such a line (Obsidian on the Mac, checked 2026-12-17).
+- A line that holds only an embed, written as `![name](URL)` to a video, is reached by the arrow keys, and while the cursor is on it Obsidian shows the line's Markdown and keeps the embed drawn below it (Obsidian on the Mac, checked 2026-12-17).
+- A card the cursor turns into its Markdown changes the note's height by the card's height less one line, and one kept below the Markdown changes it by one line, so moving through a folder of bookmarks with the arrow keys shifts the lines below by one line at each card rather than by a card.
+- Cards behave on the keys as Obsidian's own drawing of a line does (a preference).
+
+## Decision
+
+In Live Preview, a card for a line of the note being edited is drawn through CodeMirror decorations provided from a state field given to the editor through `registerEditorExtension`, since decorations a view plugin computes may not introduce block widgets ([CodeMirror reference, `EditorView.decorations`](https://codemirror.net/docs/ref/#view.EditorView%5Edecorations), checked 2026-12-13).
+The plugin never adds, moves or removes a node in the editor's lines itself.
+
+- While the editor has focus and the selection touches the line, the line shows its Markdown and the card is drawn below it; otherwise the card replaces the whole line.
+- The keys that move the cursor up, down, left and right move it onto a card's line as onto any other line, and with Shift extend the selection onto it the same way.
+- The card has a button in its corner that puts the cursor at the end of the line, which shows the line's Markdown, so a device without those keys reaches the line too.
+- On a card whose fetch failed, a tap or a click on its broken-link icon shows the failure's reason instead of opening the link.
+- A click or a tap anywhere else on the card opens the link.
+
+Reading view draws cards through a Markdown post-processor, whose output CodeMirror does not watch, and Obsidian applies the same post-processor to embedded notes and hover previews, so cards show there too; it pairs the links of the section Obsidian gives it with the rendered links in order, replacing them only where the counts and every pair's URLs agree, and where Obsidian gives no section, it leaves the links as Obsidian shows them.
+These cards have no corner button, since no line of the note being edited is theirs; a tap opens the link, except on a failed card's broken-link icon.
+
+A right-click on any card opens no menu, so that no menu's items act on another line, and a card is handled alike wherever it is drawn.
+
+## Rejected alternatives
+
+- **Keeping 0006's keys, which move past a card's line**: a card's line is then the one line of a note the keys do not reach, unlike a heading's or an embed's, and editing it from the keyboard takes pointing at the corner button.
+- **Letting the keys reach the line, with the card giving way to the Markdown as under 0006**: moving through a folder of bookmarks with the arrow keys shrinks and regrows each card in turn, shifting the lines below by a card's height each time, where Obsidian keeps an embed drawn below its line.
+
+## Consequences
+
+- **Dependencies added**: none beyond 0006's, `@codemirror/view` and `@codemirror/state`, which Obsidian supplies at run time.
+- **Risks**:
+  - A later Obsidian release that draws link-only lines differently could hide a widget that replaces one, or one drawn below one, as it hides a widget at the end of a line that holds only an embed; this shows as cards missing in Live Preview while Reading view still shows them.
+  - The keys reach a card's line through the plugin's own handling wherever CodeMirror would move the cursor past a widget that replaces a whole line; a key that Obsidian or another plugin binds to the same motion ahead of the plugin's would still move past it, which shows as that key skipping a card's line.
+  - A later Obsidian release that opens the editor menu before a card's own handler runs would open it on a right-click on a card; this shows as a menu opening there.
+  - A context in which Obsidian gives the post-processor no section shows its marked links as plain links; this shows in that context on either device.
