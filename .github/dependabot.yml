@@ -26,11 +26,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    # One pull request for a week's action updates, majors included. Auto-merge
-    # runs on GITHUB_TOKEN, which has no `workflows` permission: once one update
-    # to a workflow file has merged, GitHub refuses to merge a second pull
-    # request branched before it that touches the same file, and disables its
-    # auto-merge.
+    # One pull request for a week's action updates, majors included: where two
+    # touch the same workflow file, merging one makes GitHub disable auto-merge
+    # on the other, since auto-merge runs on GITHUB_TOKEN, which has no
+    # `workflows` permission.
     groups:
       actions:
         patterns: ["*"]
