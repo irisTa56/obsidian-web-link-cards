@@ -26,9 +26,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    # One pull request for a week's minor and patch updates; each major comes
-    # in a pull request of its own, as for npm above.
+    # One pull request for a week's action updates, majors included: where two
+    # touch the same workflow file, merging one makes GitHub disable auto-merge
+    # on the other, since auto-merge runs on GITHUB_TOKEN, which has no
+    # `workflows` permission.
     groups:
       actions:
         patterns: ["*"]
-        update-types: ["minor", "patch"]
