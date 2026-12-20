@@ -23,6 +23,8 @@ A line that holds only a titled link, followed by the marker `<!-- card -->`, sh
 [Obsidian](https://obsidian.md) <!-- card -->
 ```
 
+A line directly below a list, quote, callout or table belongs to it, as Markdown reads it, so leave a blank line between them for the link to show as a card and for the menus below to offer their items.
+
 In a folder chosen in the plugin's settings, every line that holds only a titled link shows as a card, with or without the marker.
 The settings also pick the form of each kind of card, full or list, and clear the cache of what the cards fetched on the device.
 
