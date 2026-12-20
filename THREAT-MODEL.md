@@ -121,8 +121,8 @@ Stated by the owners: find what leaks a secret off the device or damages the mac
 - invariants:
   - I15 Workflows default to `contents: read`, and pin actions by commit SHA. Enforced: `.github/workflows/ci.yml` `permissions`.
   - I16 Auto-merge is enabled only for pull requests whose author is `dependabot[bot]`. Enforced: `.github/workflows/dependabot-auto-merge.yml` `if`.
-  - I17 A release is built in CI from a pushed tag, with an attestation of its files, and stays a draft until a maintainer publishes it. Enforced: `.github/workflows/release.yml`.
-- sinks: `GITHUB_TOKEN` with write scopes, `gh pr merge --auto`, the files of a GitHub release
+  - I17 A release is built from a pushed tag by a job that can only read the repository; another job, which installs no packages and holds the write scopes, attests the files and drafts the release, which a maintainer publishes. Enforced: `.github/workflows/release.yml` `on.push.tags`, `build`, and `draft-release` (`permissions`, `actions/attest`, `--draft`).
+- sinks: `GITHUB_TOKEN` with write scopes, the release job's OIDC token, `gh pr merge --auto`, the files of a GitHub release
 
 ## Global invariants
 
