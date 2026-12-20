@@ -1,2 +1,4 @@
 [global]
 disable = ["MD013"]
+# release-please generates this changelog, so its format is release-please's to decide.
+exclude = ["CHANGELOG.md"]

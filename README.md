@@ -2,9 +2,18 @@
 
 An Obsidian plugin that shows chosen web links as preview cards, with the page's title, description, image and icon, and opens them in the browser when tapped.
 
-The plugin is under development and has no release yet.
-
 What it is for, what it covers and the decisions behind it: [`dev/ROADMAP.md`](dev/ROADMAP.md); how the code is laid out: [`dev/ARCHITECTURE.md`](dev/ARCHITECTURE.md).
+
+## Installation
+
+The plugin needs Obsidian 1.13.0 or later, and runs on desktop and mobile.
+It is not in Obsidian's community directory; [BRAT](https://github.com/TfTHacker/obsidian42-brat), a community plugin that installs plugins from their GitHub releases, installs and updates it:
+
+1. Install and turn on BRAT from Obsidian's community plugins.
+2. Run the command "BRAT: Plugins: Add a beta plugin for testing (with or without version)", enter `irisTa56/obsidian-web-link-cards`, and pick the latest version.
+3. Turn on Web Link Cards in the community plugins' settings, where BRAT has not done so.
+
+To install it by hand, put `main.js`, `manifest.json` and `styles.css` from a [release](https://github.com/irisTa56/obsidian-web-link-cards/releases) in the vault's `.obsidian/plugins/web-link-cards/` folder.
 
 ## Usage
 
@@ -52,3 +61,5 @@ Each request asks for its URL alone, and the card loads images without a referre
 
 - `mise install` installs the tools and the git hooks, and `mise run pre-commit` runs every check.
 - `mise run vault:install` builds the plugin and copies it into the vault named by `WEB_LINK_CARDS_VAULT`, set in an untracked `mise.local.toml`.
+- To release a version, merge the pull request that [release-please](https://github.com/googleapis/release-please) keeps open once a `feat` or `fix` has merged: it sets the version and the changelog, and a workflow then builds the plugin and publishes the GitHub release.
+- A change that raises `minAppVersion` in `manifest.json` also adds the last released version, with the `minAppVersion` it had, to `versions.json`, from which an older Obsidian picks the version to install.
