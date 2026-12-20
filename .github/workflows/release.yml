@@ -16,6 +16,10 @@ name: Release
 on:
   push:
     branches: [main]
+  # Dependabot's pull requests auto-merge on GITHUB_TOKEN, whose pushes start no
+  # workflow, so this proposes a release for them, the day after its weekly run.
+  schedule:
+    - cron: "0 6 * * 2"
 
 permissions:
   contents: read
