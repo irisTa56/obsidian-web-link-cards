@@ -1,0 +1,53 @@
+name: Release
+
+# Drafts a GitHub release from a pushed version tag. Obsidian and BRAT install the
+# plugin from the three files attached to a release, whose tag has to be the
+# version in manifest.json.
+
+on:
+  push:
+    tags: ["*.*.*"]
+
+permissions:
+  contents: read
+
+env:
+  # As in ci.yml.
+  MISE_NO_HOOKS: "1"
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the release
+      id-token: write # sign the attestation
+      attestations: write # store the attestation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check that the tag is the manifest's version
+        run: |
+          version="$(jq -r .version manifest.json)"
+          [ "$version" = "$GITHUB_REF_NAME" ] || {
+            echo "Tag $GITHUB_REF_NAME does not match manifest.json's version $version" >&2
+            exit 1
+          }
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: node
+          cache: false # as in ci.yml
+      - run: mise run qa:build
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - name: Draft the release
+        run: >-
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag
+          --title "$GITHUB_REF_NAME" --notes ""
+          main.js manifest.json styles.css
+        env:
+          GH_TOKEN: ${{ github.token }}
