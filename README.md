@@ -61,4 +61,5 @@ Each request asks for its URL alone, and the card loads images without a referre
 
 - `mise install` installs the tools and the git hooks, and `mise run pre-commit` runs every check.
 - `mise run vault:install` builds the plugin and copies it into the vault named by `WEB_LINK_CARDS_VAULT`, set in an untracked `mise.local.toml`.
-- To release a version, set it in `manifest.json` and `versions.json` on `main`, then push a tag of the same name, such as `0.1.0`: a workflow builds the plugin and drafts the GitHub release, which is published by hand.
+- To release a version, merge the pull request that [release-please](https://github.com/googleapis/release-please) keeps open once a `feat` or `fix` has merged: it sets the version and the changelog, and a workflow then builds the plugin and publishes the GitHub release.
+- A change that raises `minAppVersion` in `manifest.json` also adds the last released version, with the `minAppVersion` it had, to `versions.json`, from which an older Obsidian picks the version to install.

@@ -4,6 +4,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # An update that moves a package the plugin ships is a `fix`, so release-please
+    # proposes a release that carries it.
+    commit-message:
+      prefix: "fix(deps)"
+      prefix-development: "chore(deps-dev)"
     # Version updates move only what the manifest names unless told otherwise.
     allow:
       - dependency-type: "all"
@@ -26,6 +31,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    commit-message:
+      prefix: "chore(ci)"
     # One pull request for a week's action updates, majors included: where two
     # touch the same workflow file, merging one makes GitHub disable auto-merge
     # on the other, since auto-merge runs on GITHUB_TOKEN, which has no
