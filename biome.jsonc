@@ -1,6 +1,8 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  // release-please generates this changelog, so its format is release-please's to decide.
+  "files": { "includes": ["**", "!CHANGELOG.md"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   // Biome only formats: ESLint lints with Obsidian's own config
   // (eslint.config.mjs), so no list of which of its rules to keep is needed.
