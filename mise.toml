@@ -31,7 +31,7 @@ git hook list pre-push 2>/dev/null | grep -qx secrets-push-scan || echo "warning
 # `ref` is a full sha on its `main`.
 [task_config]
 includes = [
-  "git::https://github.com/irisTa56/dotfiles.git//tasks?ref=2ef6cd052b9955a81007175d9533b3a34a0d1a08",
+  "git::https://github.com/irisTa56/dotfiles.git//tasks?ref=2ec8b9f5b63bc59f8d05e451aa65bac25d4df41a",
 ]
 
 # CI runs each `qa:` task as a job of its own (.github/workflows/ci.yml), so a new
