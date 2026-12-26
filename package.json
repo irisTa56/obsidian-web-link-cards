@@ -6,7 +6,7 @@
   "dependencies": {
     "@lezer/common": "^1.5.7",
     "@lezer/markdown": "^1.8.3",
-    "@mnaoumov/obsidian-markdown-parser": "^1.2.0"
+    "@mnaoumov/obsidian-markdown-parser": "^1.2.1"
   },
   "devDependencies": {
     "@codemirror/state": "6.7.6",
@@ -20,6 +20,6 @@
     "jsdom": "^31.3.0",
     "obsidian": "^1.16.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   }
 }
